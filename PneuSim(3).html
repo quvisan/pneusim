@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PneuSim – Pneumatik-Schaltpläne</title>
+<script>
+(function(){
+ window.onerror=function(m,src,l,c){try{var b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';
+  b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:100;background:#fff3f0;color:#7a1b00;border:2px solid #e2470e;border-radius:8px;padding:10px 12px;font:13px/1.4 -apple-system,system-ui,sans-serif;white-space:pre-wrap';
+  (document.body||document.documentElement).appendChild(b)}
+  b.textContent='PneuSim-Fehler (bitte Screenshot schicken):\n'+m+'  [Zeile '+l+':'+c+']\n'+navigator.userAgent}catch(e){}};
+ var EP=Element.prototype;
+ if(!EP.setPointerCapture){EP.setPointerCapture=function(){};EP.releasePointerCapture=function(){}}
+ if(window.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsText(b)})};
+ if(window.PointerEvent)return;
+ /* Pointer-Events aus Touch- und Mausereignissen nachbilden (iPadOS 12 und älter) */
+ var roots={},lastTouch=0,mouseRoot=null;
+ function rootOf(t){while(t&&t!==document){if(t.id==='cv'||t.id==='pal')return t;t=t.parentNode}return null}
+ function fire(type,target,x,y,id,kind,src){var e=document.createEvent('Event');e.initEvent(type,true,true);
+  e.clientX=x;e.clientY=y;e.pointerId=id;e.pointerType=kind;e.button=0;e.isPrimary=true;
+  e.ctrlKey=!!src.ctrlKey;e.metaKey=!!src.metaKey;e.shiftKey=!!src.shiftKey;target.dispatchEvent(e)}
+ function each(ev,fn){for(var i=0;i<ev.changedTouches.length;i++)fn(ev.changedTouches[i])}
+ document.addEventListener('touchstart',function(ev){lastTouch=Date.now();var onCv=false;
+  each(ev,function(t){var r=rootOf(t.target);if(!r)return;roots[t.identifier]=r;if(r.id==='cv')onCv=true;fire('pointerdown',t.target,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
+  if(onCv)ev.preventDefault()},{passive:false});
+ document.addEventListener('touchmove',function(ev){lastTouch=Date.now();var onCv=false;
+  each(ev,function(t){var r=roots[t.identifier];if(!r)return;if(r.id==='cv')onCv=true;fire('pointermove',r,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
+  if(onCv)ev.preventDefault()},{passive:false});
+ function tEnd(type){return function(ev){lastTouch=Date.now();each(ev,function(t){var r=roots[t.identifier];if(!r)return;delete roots[t.identifier];fire(type,r,t.clientX,t.clientY,t.identifier+2,'touch',ev)})}}
+ document.addEventListener('touchend',tEnd('pointerup'),{passive:false});
+ document.addEventListener('touchcancel',tEnd('pointercancel'),{passive:false});
+ document.addEventListener('mousedown',function(ev){if(Date.now()-lastTouch<1000)return;var r=rootOf(ev.target);if(!r)return;mouseRoot=r;
+  fire('pointerdown',ev.target,ev.clientX,ev.clientY,1,'mouse',ev);if(ev.button!==0)return});
+ document.addEventListener('mousemove',function(ev){if(Date.now()-lastTouch<1000)return;var r=mouseRoot||rootOf(ev.target);if(r)fire('pointermove',r,ev.clientX,ev.clientY,1,'mouse',ev)});
+ document.addEventListener('mouseup',function(ev){if(Date.now()-lastTouch<1000||!mouseRoot)return;var r=mouseRoot;mouseRoot=null;fire('pointerup',r,ev.clientX,ev.clientY,1,'mouse',ev)});
+})();
+</script>
+
+<meta name="description" content="Pneumatik-Schaltpläne nach ISO 1219 zeichnen und simulieren – direkt im Browser, auch offline.">
+<meta name="theme-color" content="#0b63c4">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPgogPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWE3YmUwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGE0ZmEzIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiA8cmVjdCB4PSI2NCIgeT0iNjQiIHdpZHRoPSI4OTYiIGhlaWdodD0iODk2IiByeD0iMjAwIiBmaWxsPSJ1cmwoI2cpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU1LC0xMCkiPiA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNDQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgPHJlY3QgeD0iMTkwIiB5PSIyNTAiIHdpZHRoPSI0NDAiIGhlaWdodD0iMTcwIi8+CiAgPGxpbmUgeDE9IjU2MCIgeTE9IjMzNSIgeDI9Ijg0MCIgeTI9IjMzNSIvPgogIDxsaW5lIHgxPSIzMDAiIHkxPSI0MjAiIHgyPSIzMDAiIHkyPSI1NjAiLz4KICA8cmVjdCB4PSIyMTAiIHk9IjU2MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiLz4KICA8cmVjdCB4PSI0MTAiIHk9IjU2MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiLz4KICA8bGluZSB4MT0iMzAwIiB5MT0iNzYwIiB4Mj0iMzAwIiB5Mj0iODYwIi8+CiA8L2c+CiA8cmVjdCB4PSI0NDAiIHk9IjI3MCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjEzMCIgZmlsbD0iI2ZmZiIvPgogPGcgZmlsbD0iI2ZmZiI+PHBhdGggZD0iTTQ1MCA3MzUgTDQ1MCA2MTAgTDQyNSA2NDAgTTQ1MCA2MTAgTDQ3NSA2NDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI3MCA1OTAgTDMzMCA1OTAgTTMwMCA1OTAgTDMwMCA2NjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogPHBvbHlnb24gcG9pbnRzPSI1NjAsNzYwIDYwMCw4MzAgNTIwLDgzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY4YTUwIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPC9zdmc+" type="image/svg+xml">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PneuSim">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nüchternes Ingenieurwerkzeug, präzise wie ein Normblatt
+   IDEA: Zeichenbrett nach ISO 1219 – Schaltplan auf Rasterpapier
+   PICTURE: die Arbeitsfläche selbst, mit einem lebenden Beispielschaltplan
+   COLOUR/TYPE: Weiß, Tinte, Druckluftblau, orange Markierung; Barlow / Barlow Condensed
+   LAYOUT: Werkzeugleiste oben, Bibliothek links, Fläche Mitte, Eigenschaften rechts */
+:root{color-scheme:light dark;--bg:#e9edf1;--panel:#fff;--cv:#fff;--dot:#c3ccd6;--ink:#1a1e23;--mute:#5d6874;--line:#d5dbe2;--wire:#8cbcf0;--hot:#0039a6;--acc:#e2470e;--brand:#0b63c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12161b;--panel:#1a1f26;--cv:#0d1116;--dot:#2a333e;--ink:#dbe2ea;--mute:#93a0ad;--line:#2a323c;--wire:#3b6896;--hot:#5aa9ff;--acc:#ff7d4a;--brand:#4b9dff}}
+:root[data-theme=dark]{--bg:#12161b;--panel:#1a1f26;--cv:#0d1116;--dot:#2a333e;--ink:#dbe2ea;--mute:#93a0ad;--line:#2a323c;--wire:#3b6896;--hot:#5aa9ff;--acc:#ff7d4a;--brand:#4b9dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;flex-wrap:wrap}
+.brand b{font:700 24px/1 Barlow;letter-spacing:-.01em}.brand b i{font-style:normal;color:var(--brand)}
+.brand span{color:var(--mute);font-size:14px}
+.tb{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px Barlow,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--brand)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#b-sim{background:var(--brand);border-color:var(--brand);color:#fff;min-width:136px}
+body.sim #b-sim{background:var(--acc);border-color:var(--acc)}
+main{display:grid;grid-template-columns:204px minmax(0,1fr) 256px;min-height:0}
+#pal{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:6px 10px 14px}
+#pal h3{font:600 13px 'Barlow Condensed',sans-serif;color:var(--mute);margin:12px 4px 6px}
+.pi{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;width:100%;padding:6px;text-align:left;min-height:52px;margin-bottom:4px;touch-action:pan-x;font-weight:500;font-size:13px;line-height:1.2}
+.pi svg{width:64px;height:40px;pointer-events:none}
+body.sim #pal{opacity:.45;pointer-events:none}
+#stage{position:relative;min-height:0}
+#cv{position:absolute;top:0;left:0;right:0;bottom:0;-webkit-touch-callout:none;width:100%;height:100%;background:var(--cv);touch-action:none;user-select:none;-webkit-user-select:none}
+#st{position:absolute;left:12px;bottom:10px;right:12px;font-size:13px;color:var(--mute);pointer-events:none;text-wrap:balance}
+.zm{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.zm button{min-width:44px;min-height:44px;padding:0}
+#props{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;overflow-y:auto}
+#props h2{font:700 19px/1.15 Barlow;margin:2px 0 6px}
+#props label{display:block;font-weight:600;font-size:13px;margin:14px 0 4px}
+#props input[type=text],#props input[type=number]{display:block;width:100%;min-height:42px;margin-top:4px;font:16px Barlow,sans-serif;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)}
+#props input[type=range]{width:100%;margin-top:8px;accent-color:var(--brand)}
+#props .chk{display:flex;gap:10px;align-items:center;min-height:44px}
+#props .chk input{width:20px;height:20px;accent-color:var(--brand)}
+.row{display:flex;gap:8px;margin-top:18px}.row button{flex:1}
+.danger{color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0}
+#props ol{padding-left:18px;margin:8px 0;font-size:14px}#props li{margin:5px 0}
+.lg{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+.lg i{display:inline-block;width:34px;height:0;border-top:2px solid var(--wire)}.lg i.h{border-top:3px solid var(--hot)}
+kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+/* Symbole */
+.sym line,.sym rect,.sym circle,.sym path,.sym polygon{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-linejoin:round}
+.sym .fill{fill:var(--ink)}
+.sym .rod{fill:var(--cv)}
+.sym .dash{stroke-dasharray:4 3}
+.sym text{fill:var(--ink);stroke:none;font:600 11px 'Barlow Condensed',sans-serif}
+.sym .pn{font-size:9px;fill:var(--mute)}
+.sym .mk{text-anchor:middle;fill:var(--acc)}
+.sym .val{fill:var(--brand);font-size:12px}
+.comp{cursor:move}body.sim .comp{cursor:pointer}
+.comp.sel line,.comp.sel rect,.comp.sel circle,.comp.sel path,.comp.sel polygon{stroke:var(--acc)}
+.comp.held line,.comp.held rect,.comp.held circle,.comp.held path,.comp.held polygon{stroke:var(--acc);stroke-width:2}.sym .comp.held .hit{fill:var(--acc);fill-opacity:.1}
+body.full{grid-template-rows:minmax(0,1fr)}
+body.full header,body.full #pal,body.full #props{display:none}
+body.full main{grid-template-columns:minmax(0,1fr)}
+.fbar{display:none;position:absolute;left:10px;top:10px;gap:6px;flex-wrap:wrap;z-index:2}
+body.full .fbar{display:flex}
+.fbar button{box-shadow:0 2px 10px rgb(0 0 0/.12)}
+.fbar .go{background:var(--brand);border-color:var(--brand);color:#fff;min-width:130px}
+body.sim .fbar .go{background:var(--acc);border-color:var(--acc)}
+#f-multi{display:none}body.sim #f-multi{display:inline-block}#f-multi[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#b-multi{display:none}body.sim #b-multi{display:inline-block}#b-multi[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sym .comp .hit{stroke:none;fill:transparent}
+.sym .comp .pthit{fill:transparent;stroke:none}body.sim .pthit{display:none}
+.sym .comp .port{fill:var(--cv);stroke:var(--brand);stroke-width:1.4;cursor:crosshair}
+.sym .comp .port.on{fill:var(--brand)}.sym .comp .port:hover{fill:var(--acc);stroke:var(--acc)}
+body.sim .port{display:none}
+.w{stroke:var(--wire);stroke-width:2;fill:none;stroke-linejoin:round}.w.hot{stroke:var(--hot);stroke-width:3}.w.sel{stroke:var(--acc)}
+.wh{stroke:transparent;stroke-width:12;fill:none;cursor:pointer}
+.sym .jn{fill:var(--wire);stroke:none}.sym .jn.hot{fill:var(--hot)}
+.pre{stroke:var(--acc);stroke-width:2;fill:none;stroke-dasharray:5 4}
+.sym .lnk{stroke:var(--acc);stroke-width:1.5;stroke-dasharray:2 4;pointer-events:none}
+.sym .smk line,.sym .smk circle{stroke:var(--brand)}.sym .smk text{fill:var(--brand)}
+.sym .smk.act line,.sym .smk.act circle{stroke:var(--acc);stroke-width:2.2}.sym .smk.act text{fill:var(--acc)}
+#props select{display:block;width:100%;min-height:42px;margin-top:4px;font:16px Barlow,sans-serif;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)}
+#props .pri{background:var(--brand);border-color:var(--brand);color:#fff}
+#props .sh{font:700 16px Barlow;margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+#props label.st{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;margin:8px 0}
+#props label.st select{margin:0}
+#props .st2{font-weight:400;font-size:14px;line-height:1.25;margin:2px 0}#props .st2 small{display:block;color:var(--mute);font-size:12px}
+#props .rl{margin:4px 0;padding-left:18px;font-size:14px}
+.ghost{opacity:.5}
+#gridp circle{fill:var(--dot)}
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
+#modal.open{display:grid}
+.box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.box h2{margin:0 0 6px;font:700 20px Barlow}
+.box textarea{width:100%;height:230px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink);resize:vertical}
+.box .row{justify-content:flex-end;flex-wrap:wrap}.box .row button{flex:none}
+.box .pri{background:var(--brand);border-color:var(--brand);color:#fff}
+@media(max-width:900px){
+ body.full{height:100vh;height:100dvh;overflow:hidden}body.full #stage{height:auto}
+ body{height:auto;overflow:auto;grid-template-rows:auto auto}
+ main{grid-template-columns:minmax(0,1fr)}
+ #pal{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ #pal h3{display:none}
+ .pi{flex:none;width:auto;grid-template-columns:52px auto;margin:0;max-width:170px}
+ .pi svg{width:52px}
+ #stage{height:64vh}
+ #props{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){.brand span{display:none}header{padding:8px}button{padding:0 9px}}
+</style>
+</head>
+<body>
+<div id="nojs" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;display:grid;place-items:center;padding:24px;background:#fff;color:#1a1e23;font:17px/1.5 system-ui,sans-serif;text-align:center">
+<div style="max-width:520px"><b style="font-size:22px">PneuSim kann hier nicht starten</b><br><br>
+Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. in der Dateivorschau von iPad/iPhone oder in der Vorschau von IServ.<br><br>
+<b>Lösung:</b> Datei herunterladen und am Computer im Browser öffnen – oder PneuSim über eine Webadresse (https://…) in Safari öffnen.</div></div>
+<script>document.getElementById('nojs').remove()</script>
+<header>
+ <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.0</span></div>
+ <div class="tb">
+  <button id="b-new" title="Leeren Schaltplan beginnen">Neu</button>
+  <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
+  <button id="b-undo" title="Rückgängig (Strg+Z)">Rückgängig</button>
+  <button id="b-exp">Exportieren</button>
+  <button id="b-imp">Importieren</button>
+  <button id="b-inst" hidden title="PneuSim als App auf diesem Gerät installieren">⤓ Installieren</button>
+  <button id="b-full" title="Nur den Schaltplan zeigen (F)">⛶ Vollbild</button>
+  <button id="b-multi" aria-pressed="false" title="Mehrfachbetätigung wie Strg+Klick (für Touch)">Mehrfach</button>
+  <button id="b-sim">▶ Simulation</button>
+ </div>
+</header>
+<main>
+ <nav id="pal" aria-label="Bauteilbibliothek"></nav>
+ <div id="stage">
+  <svg id="cv" class="sym" xmlns="http://www.w3.org/2000/svg">
+   <defs><pattern id="gridp" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.1"/></pattern></defs>
+   <g id="view"><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#gridp)" style="stroke:none"/><g id="wires"></g><g id="comps"></g><g id="tmp"></g></g>
+  </svg>
+  <div class="fbar" role="toolbar" aria-label="Vollbild-Steuerung"><button id="f-sim" class="go">▶ Simulation</button><button id="f-multi" aria-pressed="false">Mehrfach</button><button id="f-exit" title="Vollbild beenden (Esc oder F)">✕ Vollbild beenden</button></div>
+  <div class="zm"><button id="z-in" aria-label="Vergrößern">+</button><button id="z-out" aria-label="Verkleinern">−</button><button id="z-fit" aria-label="Einpassen">⤢</button></div>
+  <div id="st"></div>
+ </div>
+ <aside id="props"></aside>
+</main>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<script>
+{
+  let AR2 = function(x1, y1, x2, y2) {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 7, w = 3.4, bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    return L(x1, y1, bx, by) + PG("".concat(x2, ",").concat(y2, " ").concat(bx + px, ",").concat(by + py, " ").concat(bx - px, ",").concat(by - py), "fill");
+  }, ACT2 = function(a, x, c) {
+    if (a === "m") return L(x, 0, x - 8, 0) + L(x - 8, -7, x - 8, 7) + P("M".concat(x - 8, ",-7 A7 7 0 0 0 ").concat(x - 8, ",7"));
+    if (a === "r") return L(x, 0, x - 6, 0) + L(x - 6, 0, x - 14, -8) + C(x - 18, -11, 5) + TX(x - 18, -20, c.link == null && c.id != null ? (c.label || "") + " ?" : c.label, "mk");
+    if (a === "o") return L(x, 0, x - 6, 0) + L(x - 6, 0, x - 9, -3) + C(x - 10, -4, 1.8, "fill") + L(x - 11, -4, x - 14, -8) + L(x - 13, -1, x - 7, -7) + C(x - 18, -11, 5) + TX(x - 18, -20, c.link == null && c.id != null ? (c.label || "") + " ?" : c.label, "mk");
+    return PG("".concat(x, ",0 ").concat(x - 8, ",-5 ").concat(x - 8, ",5"));
+  }, mk322 = function(a, n) {
+    const pil = a === "p", rl = a === "r" || a === "o";
+    return {
+      n,
+      act: rl ? "r" : a,
+      ow: a === "o",
+      bb: [pil ? -75 : -66, -48, pil ? 140 : 131, 96],
+      ports: Object.assign({ "1": [10, 40, "d"], "2": [10, -40, "u"] }, pil ? { "12": [-70, 0, "l"] } : {}),
+      draw(c) {
+        const s = c.on ? 40 : 0;
+        return '<g transform="translate('.concat(s, ',0)">').concat(R(-40, -20, 40, 40) + R(0, -20, 40, 40) + AR2(-30, 20, -30, -20) + BLK(-10, 20) + AR2(10, -20, 30, 20) + BLK(10, 20) + SPR(40) + ACT2(a, -40, c), "</g>") + L(10, 20, 10, 40) + L(10, -20, 10, -40) + EXH(30, 20) + (pil ? L(-70, 0, s - 48, 0, "dash") : "") + TX(14, 37, "1", "pn") + TX(14, -31, "2", "pn") + TX(40, 33, "3", "pn") + (pil ? TX(-68, -5, "12", "pn") : "") + (rl ? "" : TX(-40, -27, c.label));
+      },
+      net(c, p, o) {
+        c.on ? o.l.push(["1", "2"]) : o.x.push("2");
+      }
+    };
+  }, mk522 = function(a, n) {
+    const i = a === "i", pil = a !== "m";
+    return {
+      n,
+      act: a,
+      bb: [pil ? -95 : -76, -48, i ? 250 : pil ? 180 : 161, 96],
+      ports: Object.assign({ "1": [30, 40, "d"], "2": [50, -40, "u"], "4": [10, -40, "u"] }, pil ? { "14": [-90, 0, "l"] } : {}, i ? { "12": [150, 0, "r"] } : {}),
+      draw(c) {
+        const s = c.on ? 60 : 0;
+        return '<g transform="translate('.concat(s, ',0)">').concat(R(-60, -20, 60, 40) + R(0, -20, 60, 40) + AR2(-30, 20, -50, -20) + AR2(-10, -20, -10, 20) + BLK(-50, 20) + AR2(30, 20, 50, -20) + AR2(10, -20, 10, 20) + BLK(50, 20) + ACT2(a === "m" ? "m" : "p", -60, c) + (i ? PG("60,0 68,-5 68,5") : SPR(60)), "</g>") + L(30, 20, 30, 40) + L(50, -20, 50, -40) + L(10, -20, 10, -40) + EXH(10, 20) + EXH(50, 20) + (pil ? L(-90, 0, s - 68, 0, "dash") : "") + (i ? L(150, 0, s + 68, 0, "dash") : "") + TX(34, 37, "1", "pn") + TX(54, -31, "2", "pn") + TX(14, -31, "4", "pn") + TX(-3, 33, "5", "pn") + TX(59, 33, "3", "pn") + (pil ? TX(-88, -5, "14", "pn") : "") + (i ? TX(136, -5, "12", "pn") : "") + TX(-60, -27, c.label);
+      },
+      net(c, p, o) {
+        if (c.on) {
+          o.l.push(["1", "4"]);
+          o.x.push("2");
+        } else {
+          o.l.push(["1", "2"]);
+          o.x.push("4");
+        }
+      }
+    };
+  }, cylBody2 = function(c, single) {
+    const px = 6 + (c.pos || 0) * 140;
+    let s = R(0, -20, 160, 40) + R(px + 8, -4, 170, 8, "rod") + R(px, -17, 8, 34, "fill") + L(160, -20, 160, 20) + L(20, 20, 20, 40) + TX(0, -26, c.label);
+    if (single) {
+      const x0 = px + 8, st = (156 - x0) / 8;
+      let d = "M".concat(x0, ",0");
+      for (let k = 0; k < 8; k++) d += " L".concat((x0 + st * (k + 0.5)).toFixed(1), ",").concat(k % 2 ? 12 : -12);
+      s += P(d + " L156,0") + L(150, -20, 150, -26);
+    } else s += L(140, 20, 140, 40);
+    const re = 184 + (c.pos || 0) * 140;
+    s += R(re - 9, -8, 7, 4, "fill");
+    if (c.id != null) {
+      const xs = [];
+      for (const r of comps.filter((r2) => DEFS[r2.k].act === "r" && r2.link === c.id).sort((a, b) => a.at - b.at)) {
+        const x = 184 + r.at * 1.4, n = xs.filter((v) => x - v < 24).length + 1;
+        xs.push(x);
+        s += '<g class="smk'.concat(r.on ? " act" : "", '">').concat(L(x, -6, x, -14) + C(x, -18, 4) + TX(x, -16 - 10 * n, r.label || "?", "mk"), "</g>");
+      }
+    }
+    return s;
+  }, nextLabel2 = function(pre) {
+    let n = 0;
+    for (const c of comps) {
+      if (c.label.startsWith(pre)) {
+        const v = +c.label.slice(pre.length);
+        if (v > n) n = v;
+      }
+    }
+    return pre + (n + 1);
+  }, newComp2 = function(k, x, y) {
+    const c = Object.assign(proto(k), { id: nid++, x, y });
+    if (PRE[k]) c.label = nextLabel2(PRE[k]);
+    if (isRoll(c)) {
+      const cs = comps.filter(isCyl);
+      if (cs.length === 1) c.link = cs[0].id;
+    }
+    return c;
+  }, load2 = function(s) {
+    const d = typeof s === "string" ? JSON.parse(s) : s;
+    if (!d || !Array.isArray(d.comps)) throw new Error("Kein PneuSim-Schaltplan");
+    comps = d.comps.filter((c) => c && DEFS[c.k]).map((c) => {
+      var _a;
+      return Object.assign(proto(c.k), { id: +c.id, x: +c.x || 0, y: +c.y || 0, r: ((+c.r || 0) % 360 + 360) % 360, label: String((_a = c.label) != null ? _a : ""), link: c.link == null || c.link === "" ? null : +c.link, at: Math.min(100, Math.max(0, +c.at || 0)), ow: c.ow === "rück" ? "rück" : "vor", pct: Math.min(100, Math.max(5, +c.pct || 50)), t: Math.max(0.2, +c.t || 1), lock: !!c.lock, start: Math.min(100, Math.max(0, +c.start || 0)), startOn: !!c.startOn, mark: c.mark });
+    });
+    for (const c of comps) {
+      if (isRoll(c) && c.link == null && typeof c.mark === "string") {
+        const m = /^(.*)([01])$/.exec(c.mark), y = m && comps.find((z) => isCyl(z) && z.label === m[1]);
+        if (y) {
+          c.link = y.id;
+          c.at = m[2] === "1" ? 100 : 0;
+        }
+      }
+      delete c.mark;
+      if (c.link != null && !(byId(c.link) && isCyl(byId(c.link)))) c.link = null;
+    }
+    const ok = (e) => e && byId(+e.c) && DEFS[byId(+e.c).k].ports[e.p];
+    wires = (d.wires || []).filter((w) => ok(w.a) && ok(w.b)).map((w, i) => ({ id: i + 1, a: { c: +w.a.c, p: String(w.a.p) }, b: { c: +w.b.c, p: String(w.b.p) }, pts: (w.pts || []).map((p) => ({ x: +p.x || 0, y: +p.y || 0 })) }));
+    nid = Math.max(0, ...comps.map((c) => c.id), wires.length) + 1;
+    sel = null;
+    wiring = null;
+  }, appSave2 = function() {
+    if (!APP) return;
+    clearTimeout(appT);
+    appT = setTimeout(() => {
+      fetch("/api/state", { method: "PUT", headers: { "X-PneuSim": "1", "Content-Type": "application/json" }, body: ser() }).catch(() => {
+      });
+    }, 300);
+  }, commit2 = function() {
+    try {
+      localStorage.setItem(KEY, ser());
+    } catch (e) {
+    }
+    appSave2();
+    if (!sim) applyStart2();
+    render2();
+    props2();
+  }, applyStart2 = function() {
+    PR = {};
+    for (const c of comps) {
+      c.press = false;
+      c.force = false;
+      c.hold = false;
+      c.on = false;
+      if (isCyl(c)) {
+        c.pos = c.prev = c.start / 100;
+        c.dir = 0;
+      }
+    }
+    for (const c of comps) {
+      const a = DEFS[c.k].act;
+      if (a === "m") {
+        c.press = c.startOn;
+        c.on = c.press;
+      } else if (a === "i") c.on = c.startOn;
+      else if (a === "r") {
+        c.force = c.startOn;
+      }
+    }
+    for (const c of comps) if (isRoll(c)) c.on = hitR2(c) || c.force;
+  }, rot2 = function(x, y, r) {
+    switch (r) {
+      case 90:
+        return [-y, x];
+      case 180:
+        return [-x, -y];
+      case 270:
+        return [y, -x];
+      default:
+        return [x, y];
+    }
+  }, portW2 = function(c, n) {
+    const [x, y, d] = DEFS[c.k].ports[n], [rx, ry] = rot2(x, y, c.r), [dx, dy] = rot2(...DV[d], c.r);
+    return { x: c.x + rx, y: c.y + ry, dx, dy };
+  }, route2 = function(a, b, way) {
+    const a1 = { x: a.x + a.dx * 10, y: a.y + a.dy * 10 }, b1 = { x: b.x + b.dx * 10, y: b.y + b.dy * 10 }, pts = [a, a1], v = a.dy !== 0;
+    let cur = a1;
+    for (const w of way || []) {
+      pts.push(v ? { x: cur.x, y: w.y } : { x: w.x, y: cur.y }, w);
+      cur = w;
+    }
+    if (v) {
+      const m = (cur.y + b1.y) / 2;
+      pts.push({ x: cur.x, y: m }, { x: b1.x, y: m });
+    } else {
+      const m = (cur.x + b1.x) / 2;
+      pts.push({ x: m, y: cur.y }, { x: m, y: b1.y });
+    }
+    pts.push(b1, b);
+    return pts;
+  }, world2 = function(e) {
+    const r = svg.getBoundingClientRect();
+    return { x: (e.clientX - r.left - T.x) / T.k, y: (e.clientY - r.top - T.y) / T.k };
+  }, UF2 = function() {
+    const m = /* @__PURE__ */ new Map();
+    const f = (k) => {
+      const r = m.get(k);
+      if (r === void 0) {
+        m.set(k, k);
+        return k;
+      }
+      if (r === k) return k;
+      const q = f(r);
+      m.set(k, q);
+      return q;
+    };
+    return { f, j(a, b) {
+      a = f(a);
+      b = f(b);
+      if (a !== b) m.set(a, b);
+    } };
+  }, solve2 = function() {
+    let P2 = PR;
+    for (let it = 0; it < 16; it++) {
+      for (const c of comps) {
+        const a = DEFS[c.k].act;
+        if (!a) continue;
+        const pp = (n) => !!P2[c.id + ":" + n];
+        if (a === "m") c.on = !!(c.press || c.hold);
+        else if (a === "r") c.on = hitR2(c) || c.force || !!c.hold;
+        else if (a === "p") c.on = pp(c.k === "v32p" ? "12" : "14");
+        else if (a === "i") {
+          const x = pp("14"), y = pp("12");
+          if (x && !y) c.on = true;
+          else if (y && !x) c.on = false;
+        }
+      }
+      const u = UF2(), u0 = UF2(), S = [];
+      for (const w of wires) {
+        const a = w.a.c + ":" + w.a.p, b = w.b.c + ":" + w.b.p;
+        u.j(a, b);
+        u0.j(a, b);
+      }
+      for (const c of comps) {
+        const o = { l: [], s: [], x: [], t: [] }, k = (n) => c.id + ":" + n;
+        DEFS[c.k].net(c, (n) => !!P2[k(n)], o);
+        for (const [a, b] of o.l) {
+          u.j(k(a), k(b));
+          u0.j(k(a), k(b));
+        }
+        for (const [a, b] of o.t) u.j(k(a), k(b));
+        for (const s of o.s) S.push(k(s));
+      }
+      const hot = new Set(S.map((k) => u.f(k))), N = {};
+      for (const c of comps) for (const n in DEFS[c.k].ports) {
+        const k = c.id + ":" + n;
+        if (hot.has(u.f(k))) N[k] = 1;
+      }
+      UF0 = u0;
+      const kn = Object.keys(N), same = kn.length === Object.keys(P2).length && kn.every((k) => P2[k]);
+      P2 = N;
+      if (same) break;
+    }
+    PR = P2;
+  }, hitR2 = function(c) {
+    const y = byId(c.link);
+    if (!y || !isCyl(y)) return false;
+    const t = c.at / 100, lo = Math.min(y.prev, y.pos) - 0.02, hi = Math.max(y.prev, y.pos) + 0.02;
+    if (t < lo || t > hi) return false;
+    return DEFS[c.k].ow ? y.dir === (c.ow === "rück" ? -1 : 1) : true;
+  }, moveCyl2 = function(dt) {
+    const thr = comps.filter((c) => c.k === "drv");
+    for (const c of comps) {
+      if (!isCyl(c)) continue;
+      c.prev = c.pos;
+      c.dir = 0;
+      const A = PR[c.id + ":A"], B = c.k === "cyl2" && PR[c.id + ":B"];
+      let dir = 0;
+      if (c.k === "cyl2") {
+        if (A && !B) dir = 1;
+        else if (B && !A) dir = -1;
+      } else dir = A ? 1 : -1;
+      if (!dir) continue;
+      let sup, ex;
+      if (c.k === "cyl2") {
+        sup = dir > 0 ? "A" : "B";
+        ex = dir > 0 ? "B" : "A";
+      } else {
+        sup = dir > 0 ? "A" : null;
+        ex = dir > 0 ? null : "A";
+      }
+      let f = 1;
+      for (const t of thr) {
+        if (ex && UF0.f(c.id + ":" + ex) === UF0.f(t.id + ":2")) f *= t.pct / 100;
+        if (sup && UF0.f(c.id + ":" + sup) === UF0.f(t.id + ":1")) f *= t.pct / 100;
+      }
+      c.pos = Math.min(1, Math.max(0, c.pos + dir * dt / c.t * Math.max(f, 0.03)));
+      c.dir = Math.sign(c.pos - c.prev);
+      if (c.dir) {
+        for (const r of comps) if (r.link === c.id) r.force = false;
+      }
+    }
+  }, render2 = function() {
+    view.setAttribute("transform", "translate(".concat(T.x, ",").concat(T.y, ") scale(").concat(T.k, ")"));
+    const cnt = {};
+    let h = "";
+    for (const w of wires) {
+      const ca = byId(w.a.c), cb = byId(w.b.c);
+      if (!ca || !cb) continue;
+      const p = ptsStr(route2(portW2(ca, w.a.p), portW2(cb, w.b.p), w.pts)), hot = sim && PR[w.a.c + ":" + w.a.p], s = sel && sel.t === "w" && sel.id === w.id;
+      h += '<polyline class="w'.concat(hot ? " hot" : "").concat(s ? " sel" : "", '" points="').concat(p, '"/><polyline class="wh" data-w="').concat(w.id, '" points="').concat(p, '"/>');
+      for (const e of [w.a, w.b]) {
+        const k = e.c + ":" + e.p;
+        cnt[k] = (cnt[k] || 0) + 1;
+      }
+    }
+    for (const k in cnt) if (cnt[k] > 1) {
+      const [ci, p] = k.split(":"), q = portW2(byId(+ci), p);
+      h += '<circle class="jn'.concat(sim && PR[k] ? " hot" : "", '" cx="').concat(q.x, '" cy="').concat(q.y, '" r="3.5"/>');
+    }
+    gW.innerHTML = h;
+    gC.innerHTML = comps.map((c) => {
+      const d = DEFS[c.k], [bx, by, bw0, bh] = d.bb, bw = bw0 + (isCyl(c) ? 140 : 0), pp = (n) => sim && !!PR[c.id + ":" + n], s = sel && sel.t === "c" && sel.id === c.id;
+      let g = '<g class="comp'.concat(s ? " sel" : "").concat(sim && c.hold ? " held" : "", '" data-c="').concat(c.id, '" transform="translate(').concat(c.x, ",").concat(c.y, ") rotate(").concat(c.r, ')"><rect class="hit" x="').concat(bx, '" y="').concat(by, '" width="').concat(bw, '" height="').concat(bh, '"/>').concat(d.draw(c, pp));
+      for (const n in d.ports) {
+        const [x, y] = d.ports[n];
+        g += (TOUCH ? '<circle class="pthit" data-pc="'.concat(c.id, '" data-p="').concat(esc(n), '" cx="').concat(x, '" cy="').concat(y, '" r="').concat(Math.max(10, 14 / T.k), '"/>') : "") + '<circle class="port'.concat(cnt[c.id + ":" + n] ? " on" : "", '" data-pc="').concat(c.id, '" data-p="').concat(esc(n), '" cx="').concat(x, '" cy="').concat(y, '" r="').concat(TOUCH ? 5 : 4, '"/>');
+      }
+      return g + "</g>";
+    }).join("");
+    drawTmp2();
+  }, drawTmp2 = function() {
+    let h = "";
+    if (wiring) {
+      const c = byId(wiring.a.c);
+      if (c) {
+        const pa = portW2(c, wiring.a.p), m = wiring.m || pa;
+        h += '<polyline class="pre" points="'.concat(ptsStr(route2(pa, { x: m.x, y: m.y, dx: 0, dy: 0 }, wiring.pts)), '"/>');
+      }
+    }
+    h += linkLines2();
+    if (ghost) h += '<g class="ghost" transform="translate('.concat(ghost.x, ",").concat(ghost.y, ')">').concat(DEFS[ghost.k].draw(proto(ghost.k), () => false), "</g>");
+    gT.innerHTML = h;
+  }, linkLines2 = function() {
+    let h = "";
+    const ln = (a, b) => '<line class="lnk" x1="'.concat(a.x, '" y1="').concat(a.y, '" x2="').concat(b.x, '" y2="').concat(b.y, '"/>');
+    if (linking) {
+      const r = byId(linking.id);
+      if (r) h += ln(rollW(r), linking.m || rollW(r));
+    }
+    if (sim || !sel || sel.t !== "c") return h;
+    const s = byId(sel.id);
+    if (!s) return h;
+    const rs = isRoll(s) ? [s] : isCyl(s) ? comps.filter((r) => isRoll(r) && r.link === s.id) : [];
+    for (const r of rs) {
+      const y = byId(r.link);
+      if (y) h += ln(rollW(r), markW(y, r.at));
+    }
+    return h;
+  }, releaseHolds2 = function() {
+    let n = 0;
+    for (const c of comps) if (c.hold) {
+      c.hold = false;
+      n++;
+    }
+    if (n) status2();
+  }, setMulti2 = function(v) {
+    multi = v;
+    for (const b of [$("#b-multi"), $("#f-multi")]) {
+      b.setAttribute("aria-pressed", v);
+      b.textContent = v ? "Mehrfach: an" : "Mehrfach";
+    }
+    if (!v) releaseHolds2();
+    status2();
+  }, status2 = function() {
+    const hc = sim ? holdCount() : 0;
+    $("#st").textContent = hc ? "".concat(hc, " Ventil").concat(hc > 1 ? "e" : "", " vorgemerkt und betätigt. ").concat(multi ? "„Mehrfach“ ausschalten" : "Strg loslassen", ", um alle gleichzeitig loszulassen.") : linking ? "Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab." : sim ? "Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken." : wiring ? "Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Esc bricht ab." : "Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt";
+  }, props2 = function() {
+    var _a;
+    const el = $("#props");
+    if (sel && sel.t === "c" && byId(sel.id)) {
+      const c = byId(sel.id), d = DEFS[c.k];
+      let h = "<h2>".concat(esc(d.n), '</h2><label>Bezeichnung<input type="text" id="f-label" value="').concat(esc(c.label), '"></label>');
+      if (isCyl(c)) {
+        const rs = comps.filter((r) => isRoll(r) && r.link === c.id).sort((a, b) => a.at - b.at);
+        h += "<label>Ausgangsstellung".concat(startSel2("f-start", c.start), '</label><label>Hubzeit in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="').concat(c.t, '"></label>\n   <label>Rollentaster an diesem Zylinder</label>').concat(rs.length ? '<ul class="rl">' + rs.map((r) => "<li><b>".concat(esc(r.label || "?"), "</b> bei ").concat(atTxt2(r.at)).concat(DEFS[r.k].ow ? ", Leerrücklauf" : "", "</li>")).join("") + "</ul>" : '<p class="hint">Noch keine. Wähle ein Rollenhebelventil und verknüpfe es mit diesem Zylinder.</p>');
+      }
+      if (isRoll(c)) {
+        const cs = comps.filter(isCyl);
+        h += '<label>Betätigt durch Zylinder<select id="f-link"><option value="">– nicht verknüpft –</option>'.concat(cs.map((y) => '<option value="'.concat(y.id, '"').concat(y.id === c.link ? " selected" : "", ">").concat(esc(y.label || "Zylinder " + y.id), "</option>")).join(""), '</select></label>\n   <label>Position auf dem Hub: <output id="o-at">').concat(atTxt2(c.at), '</output><input type="range" id="f-at" min="0" max="100" step="5" value="').concat(c.at, '"></label>\n   <div class="row"><button id="b-at0">Hintere Endlage</button><button id="b-at1">Vordere Endlage</button></div>') + (d.ow ? '<label>Schaltet nur beim<select id="f-ow"><option value="vor"'.concat(c.ow === "vor" ? " selected" : "", '>Ausfahren (Vorhub)</option><option value="rück"').concat(c.ow === "rück" ? " selected" : "", '>Einfahren (Rückhub)</option></select></label><p class="hint">Rollentaster mit Leerrücklauf geben beim Überfahren nur einen kurzen Impuls und nur in einer Richtung. Setze ihn deshalb kurz vor die Endlage, z. B. 90 %.</p>') : "") + (sim ? "" : '<div class="row"><button id="b-link" class="pri">Auf Zylinder klicken …</button></div>');
+      }
+      if (hasStartOn(c)) h += '<label class="chk"><input type="checkbox" id="f-son"'.concat(c.startOn ? " checked" : "", '> In Ausgangsstellung betätigt</label><p class="hint">').concat(SHINT[d.act], "</p>") + (isRoll(c) && c.link != null && !sim ? '<div class="row"><button id="b-cstart">Zylinder '.concat(esc(((_a = byId(c.link)) == null ? void 0 : _a.label) || ""), " hier starten lassen</button></div>") : "");
+      if (d.act === "m") h += '<label class="chk"><input type="checkbox" id="f-lock"'.concat(c.lock ? " checked" : "", "> Rastend (bleibt betätigt)</label>");
+      if (c.k === "drv") h += '<label>Drosselöffnung: <output id="o-pct">'.concat(c.pct, ' %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="').concat(c.pct, '"></label><p class="hint">Durchfluss 1→2 frei, 2→1 gedrosselt. Mit Anschluss 2 zum Zylinder ergibt sich eine Abluftdrosselung.</p>');
+      if (!sim) h += '<div class="row"><button id="b-rot">Drehen (R)</button><button id="b-del" class="danger">Löschen</button></div>';
+      el.innerHTML = h;
+      const on = (id, ev, fn) => {
+        const i = $(id);
+        if (i) i.addEventListener(ev, fn);
+      };
+      on("#f-label", "change", (e) => {
+        snap();
+        c.label = e.target.value.trim();
+        commit2();
+      });
+      on("#f-link", "change", (e) => {
+        snap();
+        c.link = e.target.value ? +e.target.value : null;
+        commit2();
+      });
+      on("#f-at", "input", (e) => {
+        c.at = +e.target.value;
+        $("#o-at").textContent = atTxt2(c.at);
+        render2();
+      });
+      on("#f-at", "pointerdown", () => snap());
+      on("#f-at", "keydown", () => snap());
+      on("#f-at", "change", () => {
+        try {
+          localStorage.setItem(KEY, ser());
+        } catch (e) {
+        }
+      });
+      on("#b-at0", "click", () => {
+        snap();
+        c.at = 0;
+        commit2();
+      });
+      on("#b-at1", "click", () => {
+        snap();
+        c.at = 100;
+        commit2();
+      });
+      on("#f-ow", "change", (e) => {
+        snap();
+        c.ow = e.target.value;
+        commit2();
+      });
+      on("#f-start", "change", (e) => {
+        snap();
+        c.start = +e.target.value;
+        commit2();
+      });
+      on("#f-son", "change", (e) => {
+        snap();
+        c.startOn = e.target.checked;
+        commit2();
+      });
+      on("#b-cstart", "click", () => {
+        const y = byId(c.link);
+        if (!y) return;
+        snap();
+        y.start = c.at;
+        commit2();
+      });
+      on("#b-link", "click", () => {
+        linking = { id: c.id };
+        status2();
+        drawTmp2();
+      });
+      on("#f-t", "change", (e) => {
+        snap();
+        c.t = Math.min(20, Math.max(0.2, +e.target.value || 1));
+        commit2();
+      });
+      on("#f-lock", "change", (e) => {
+        snap();
+        c.lock = e.target.checked;
+        commit2();
+      });
+      on("#f-pct", "input", (e) => {
+        c.pct = +e.target.value;
+        $("#o-pct").textContent = c.pct + " %";
+        render2();
+      });
+      on("#f-pct", "change", () => {
+        try {
+          localStorage.setItem(KEY, ser());
+        } catch (e) {
+        }
+      });
+      on("#b-rot", "click", rotSel2);
+      on("#b-del", "click", delSel2);
+      return;
+    }
+    if (sel && sel.t === "w") {
+      el.innerHTML = '<h2>Leitung</h2><p class="hint">Verbindet zwei Anschlüsse. Beim Verschieben eines Bauteils werden die Stützpunkte neu geführt.</p><div class="row"><button id="b-del" class="danger">Leitung löschen</button></div>';
+      $("#b-del").onclick = delSel2;
+      return;
+    }
+    el.innerHTML = '<h2>So geht’s</h2><ol>\n <li>Bauteil aus der Bibliothek auf die Fläche ziehen oder antippen.</li>\n <li>Anschluss anklicken, optional Stützpunkte setzen, Ziel-Anschluss anklicken.</li>\n <li>Bauteil anklicken für Bezeichnung, Drossel und Hubzeit.</li>\n <li>Rollentaster (1S…) im Eigenschaftenfeld mit einem Zylinder verknüpfen. Die Schaltmarke erscheint an der Kolbenstange.</li>\n <li><b>▶ Simulation</b> starten und Taster betätigen.</li>\n <li><kbd>Strg</kbd>+Klick merkt mehrere Taster oder Rollentaster vor und betätigt sie gemeinsam. Beim Loslassen von <kbd>Strg</kbd> gehen alle zurück. Auf Touch-Geräten nimmst du dafür „Mehrfach“.</li></ol>\n <div class="lg"><i></i> drucklose Leitung</div><div class="lg"><i class="h"></i> Leitung unter Druck (6 bar)</div>\n <p class="hint"><kbd>Entf</kbd> löschen · <kbd>R</kbd> drehen · <kbd>F</kbd> Vollbild · <kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig · <kbd>Esc</kbd> abbrechen</p>\n'.concat(startOverview2(), '\n <p class="hint">Der Plan wird automatisch in diesem Browser gespeichert. Mit „Exportieren“ sicherst du ihn als Datei; gespeicherte Dateien kannst du auch einfach auf die Zeichenfläche ziehen.</p>');
+  }, startSel2 = function(id, v, extra = "") {
+    const o = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+    if (!o.includes(v)) o.push(v), o.sort((a, b) => a - b);
+    return '<select id="'.concat(id, '"').concat(extra, ">").concat(o.map((p) => '<option value="'.concat(p, '"').concat(p === v ? " selected" : "", ">").concat(p === 0 ? "Hintere Endlage (eingefahren)" : p === 100 ? "Vordere Endlage (ausgefahren)" : p + " % ausgefahren", "</option>")).join(""), "</select>");
+  }, startOverview2 = function() {
+    const cs = comps.filter(isCyl), vs = comps.filter(hasStartOn);
+    if (!cs.length && !vs.length) return "";
+    return '<h3 class="sh">Ausgangsstellung vor dem Start</h3>' + cs.map((c) => '<label class="st"><span>'.concat(esc(c.label || "Zylinder"), "</span>").concat(startSel2("s" + c.id, c.start, ' data-sc="'.concat(c.id, '"')), "</label>")).join("") + vs.map((c) => '<label class="chk st2"><input type="checkbox" data-sv="'.concat(c.id, '"').concat(c.startOn ? " checked" : "", "> <span><b>").concat(esc(c.label || "?"), "</b> betätigt <small>").concat(esc(DEFS[c.k].n), "</small></span></label>")).join("") + (sim ? '<p class="hint">Gilt beim nächsten Start der Simulation.</p>' : '<div class="row"><button id="b-sreset">Alles auf Grundstellung</button></div>');
+  }, atTxt2 = function(a) {
+    return a <= 0 ? "0 % (hintere Endlage)" : a >= 100 ? "100 % (vordere Endlage)" : a + " %";
+  }, rotSel2 = function() {
+    if (!sel || sel.t !== "c" || sim) return;
+    const c = byId(sel.id);
+    if (!c) return;
+    snap();
+    c.r = (c.r + 90) % 360;
+    for (const w of wires) if (w.a.c === c.id || w.b.c === c.id) w.pts = [];
+    commit2();
+  }, delSel2 = function() {
+    if (!sel || sim) return;
+    snap();
+    if (sel.t === "c") {
+      comps = comps.filter((c) => c.id !== sel.id);
+      for (const r of comps) if (r.link === sel.id) r.link = null;
+      wires = wires.filter((w) => w.a.c !== sel.id && w.b.c !== sel.id);
+    } else wires = wires.filter((w) => w.id !== sel.id);
+    sel = null;
+    commit2();
+  }, zoomAt2 = function(mx, my, f) {
+    const k = Math.min(3, Math.max(0.3, T.k * f));
+    T.x = mx - (mx - T.x) * k / T.k;
+    T.y = my - (my - T.y) * k / T.k;
+    T.k = k;
+    render2();
+  }, fit2 = function() {
+    const r = svg.getBoundingClientRect();
+    if (!comps.length || !r.width) {
+      T = { x: 40, y: 40, k: 1 };
+      render2();
+      return;
+    }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const c of comps) {
+      let [bx, by, bw, bh] = DEFS[c.k].bb;
+      if (isCyl(c)) bw += 140;
+      for (const [px, py] of [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]]) {
+        const [rx, ry] = rot2(px, py, c.r);
+        x0 = Math.min(x0, c.x + rx);
+        y0 = Math.min(y0, c.y + ry);
+        x1 = Math.max(x1, c.x + rx);
+        y1 = Math.max(y1, c.y + ry);
+      }
+    }
+    const pad = r.width < 600 ? 16 : 40, k = Math.max(0.3, Math.min(1.6, (r.width - 2 * pad - 110) / (x1 - x0), (r.height - 2 * pad - 40) / (y1 - y0)));
+    T = { k, x: (r.width - 110 - (x1 - x0) * k) / 2 - x0 * k, y: (r.height + 16 - (y1 - y0) * k) / 2 - y0 * k };
+    render2();
+  }, setFull2 = function(v) {
+    if (v === full) return;
+    full = v;
+    document.body.classList.toggle("full", v);
+    const d = document, el = d.documentElement;
+    try {
+      if (v && !d.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {
+      });
+      else if (!v && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {
+      });
+    } catch (_) {
+    }
+    $("#b-full").textContent = v ? "✕ Vollbild" : "⛶ Vollbild";
+    requestAnimationFrame(() => requestAnimationFrame(fit2));
+  }, doUndo2 = function() {
+    if (sim || !undo.length) return;
+    load2(undo.pop());
+    commit2();
+  }, setSim2 = function(on) {
+    sim = on;
+    if (!on && multi) {
+      multi = false;
+      for (const b of [$("#b-multi"), $("#f-multi")]) {
+        b.setAttribute("aria-pressed", "false");
+        b.textContent = "Mehrfach";
+      }
+    }
+    wiring = null;
+    linking = null;
+    sel = null;
+    drag = null;
+    applyStart2();
+    document.body.classList.toggle("sim", on);
+    $("#b-sim").textContent = $("#f-sim").textContent = on ? "■ Stopp" : "▶ Simulation";
+    if (on) solve2();
+    props2();
+    render2();
+    status2();
+  }, closeM2 = function() {
+    M.classList.remove("open");
+  }, frame2 = function(t) {
+    const dt = Math.min(0.05, (t - last) / 1e3 || 0);
+    last = t;
+    if (sim) {
+      solve2();
+      moveCyl2(dt);
+      solve2();
+      render2();
+    }
+    requestAnimationFrame(frame2);
+  };
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, nextLabel = nextLabel2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, setFull = setFull2, doUndo = doUndo2, setSim = setSim2, closeM = closeM2, frame = frame2;
+  const $ = (s) => document.querySelector(s);
+  const TOUCH = matchMedia("(pointer:coarse)").matches;
+  const svg = $("#cv"), view = $("#view"), gW = $("#wires"), gC = $("#comps"), gT = $("#tmp");
+  const KEY = "pneusim-plan-v1";
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const at = (cl) => cl ? ' class="'.concat(cl, '"') : "";
+  const L = (a, b, c, d, cl) => '<line x1="'.concat(a, '" y1="').concat(b, '" x2="').concat(c, '" y2="').concat(d, '"').concat(at(cl), "/>");
+  const R = (x, y, w, h, cl) => '<rect x="'.concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '"').concat(at(cl), "/>");
+  const C = (x, y, r, cl) => '<circle cx="'.concat(x, '" cy="').concat(y, '" r="').concat(r, '"').concat(at(cl), "/>");
+  const P = (d, cl) => '<path d="'.concat(d, '"').concat(at(cl), "/>");
+  const PG = (pts, cl) => '<polygon points="'.concat(pts, '"').concat(at(cl), "/>");
+  const TX = (x, y, s, cl) => s === "" || s == null ? "" : '<text x="'.concat(x, '" y="').concat(y, '"').concat(at(cl), ">").concat(esc(s), "</text>");
+  const BLK = (x, y) => L(x, y, x, y - 8) + L(x - 5, y - 8, x + 5, y - 8);
+  const EXH = (x, y) => L(x, y, x, y + 6) + PG("".concat(x - 6, ",").concat(y + 6, " ").concat(x + 6, ",").concat(y + 6, " ").concat(x, ",").concat(y + 14));
+  const SPR = (x) => P("M".concat(x, ",0 l3,-6 l4,12 l4,-12 l4,12 l3,-6 l2,0"));
+  const DEFS = {
+    src: { n: "Druckluftquelle", bb: [-18, -34, 36, 52], ports: { "1": [0, -30, "u"] }, draw: () => C(0, 0, 14) + PG("0,-8 -7,5 7,5") + L(0, -14, 0, -30), net(c, p, o) {
+      o.s.push("1");
+    } },
+    cyl1: { n: "Einfachwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"] }, draw: (c) => cylBody2(c, true), net() {
+    } },
+    cyl2: { n: "Doppeltwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"], B: [140, 40, "d"] }, draw: (c) => cylBody2(c, false), net() {
+    } },
+    v32m: mk322("m", "3/2-Wegeventil, Taster"),
+    v32r: mk322("r", "3/2-Wegeventil, Rollenhebel"),
+    v32o: mk322("o", "3/2-Wegeventil, Rollenhebel mit Leerrücklauf"),
+    v32p: mk322("p", "3/2-Wegeventil, pneumatisch"),
+    wu: {
+      n: "Wartungseinheit (vereinfacht)",
+      bb: [-54, -48, 108, 72],
+      ports: { "1": [-50, 0, "l"], "2": [50, 0, "r"] },
+      draw: (c) => R(-32, -20, 64, 40, "dash") + L(-50, 0, -28, 0) + PG("-28,0 -18,-10 -8,0 -18,10") + L(-18, -10, -18, 10, "dash") + L(-8, 0, 2, 0) + R(2, -10, 20, 20) + AR2(5, 8, 19, -8) + L(22, 0, 50, 0) + L(12, -10, 12, -24) + C(12, -32, 8) + AR2(7, -27, 17, -37) + TX(-32, -27, c.label) + TX(-48, -5, "1", "pn") + TX(42, -5, "2", "pn"),
+      net(c, p, o) {
+        o.l.push(["1", "2"]);
+      }
+    },
+    v52m: mk522("m", "5/2-Wegeventil, Taster"),
+    v52p: mk522("p", "5/2-Wegeventil, pneumatisch"),
+    v52i: mk522("i", "5/2-Impulsventil"),
+    and: {
+      n: "Zweidruckventil (UND)",
+      bb: [-44, -34, 88, 52],
+      ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
+      draw: (c) => R(-20, -10, 40, 20) + R(-15, -6, 10, 12) + R(5, -6, 10, 12) + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "&", "pn") + TX(-40, -6, c.label),
+      net(c, p, o) {
+        p("a") && p("b") ? o.s.push("2") : o.x.push("2");
+      }
+    },
+    or: {
+      n: "Wechselventil (ODER)",
+      bb: [-44, -34, 88, 52],
+      ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
+      draw: (c) => R(-20, -10, 40, 20) + C(-9, 0, 5) + P("M-20,-7 L-15,0 L-20,7") + P("M20,-7 L15,0 L20,7") + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "≥1", "pn") + TX(-40, -6, c.label),
+      net(c, p, o) {
+        p("a") || p("b") ? o.s.push("2") : o.x.push("2");
+      }
+    },
+    drv: {
+      n: "Drosselrückschlagventil",
+      bb: [-40, -44, 90, 88],
+      ports: { "1": [0, 40, "d"], "2": [0, -40, "u"] },
+      draw: (c) => L(0, -40, 0, -12) + L(0, 12, 0, 40) + P("M-5,-12 Q2,0 -5,12") + P("M5,-12 Q-2,0 5,12") + AR2(-12, 12, 12, -14) + L(0, -24, 20, -24) + L(20, -24, 20, -7) + C(20, -2, 5) + P("M13,1 L20,8 L27,1") + L(20, 8, 20, 24) + L(20, 24, 0, 24) + R(-14, -30, 48, 60, "dash") + TX(37, 4, c.pct + " %", "pn") + TX(-40, 4, c.label) + TX(4, 37, "1", "pn") + TX(4, -31, "2", "pn"),
+      net(c, p, o) {
+        o.t.push(["1", "2"]);
+      }
+    },
+    mano: { n: "Manometer", bb: [-18, -18, 80, 52], ports: { "1": [0, 30, "d"] }, draw: (c, p) => C(0, 0, 14) + AR2(-8, 8, 8, -8) + L(0, 14, 0, 30) + TX(18, -6, (p("1") ? "6,0" : "0,0") + " bar", "val"), net() {
+    } }
+  };
+  const GROUPS = [["Versorgung", ["src", "wu"]], ["Antriebe", ["cyl1", "cyl2"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v32m", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["and", "or", "drv"]], ["Messgeräte", ["mano"]]];
+  const isCyl = (c) => c.k === "cyl1" || c.k === "cyl2";
+  let comps = [], wires = [], nid = 1, sel = null, sim = false, wiring = null, linking = null, drag = null, placing = null, ghost = null, PR = {}, UF0 = null, undo = [];
+  let T = { x: 40, y: 40, k: 1 };
+  const byId = (id) => comps.find((c) => c.id === id);
+  const isRoll = (c) => DEFS[c.k].act === "r";
+  const proto = (k) => ({ k, x: 0, y: 0, r: 0, label: "", link: null, at: 0, ow: "vor", pct: 50, t: 1, lock: false, on: false, press: false, pos: 0, prev: 0, dir: 0, start: 0, startOn: false, force: false });
+  const PRE = { cyl1: "1A", cyl2: "1A", v32m: "1S", v32r: "1S", v32o: "1S", v32p: "1V", v52m: "1V", v52p: "1V", v52i: "1V", drv: "1V", and: "1V", or: "1V", src: "0Z", wu: "0Z" };
+  const ser = () => JSON.stringify({ app: "PneuSim", v: 2, comps: comps.map(({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn }) => ({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn })), wires: wires.map(({ a, b, pts }) => ({ a, b, pts })) });
+  const snap = () => {
+    undo.push(ser());
+    if (undo.length > 80) undo.shift();
+  };
+  const APP = false;
+  let appT = 0;
+  const hasStartOn = (c) => {
+    const a = DEFS[c.k].act;
+    return a === "m" || a === "r" || a === "i";
+  };
+  const g10 = (v) => Math.round(v / 10) * 10;
+  const DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+  const ptsStr = (p) => p.map((q) => q.x + "," + q.y).join(" ");
+  const rollW = (r) => {
+    const [x, y] = rot2(-58, -11, r.r);
+    return { x: r.x + x, y: r.y + y };
+  };
+  const markW = (y, at2) => {
+    const [x, v] = rot2(184 + at2 * 1.4, -18, y.r);
+    return { x: y.x + x, y: y.y + v };
+  };
+  let multi = false;
+  const holdCount = () => comps.filter((c) => c.hold).length;
+  const SHINT = { m: "Der Taster ist beim Start gedrückt und bleibt es, bis du ihn in der Simulation anklickst.", r: "Der Rollentaster ist beim Start betätigt, bis sich der verknüpfte Zylinder bewegt. Ohne Haken ist er betätigt, wenn der Zylinder in seiner Position startet.", i: "Mit Haken startet das Impulsventil in Schaltstellung 14 (1→4), sonst in 12 (1→2)." };
+  const ptrs = /* @__PURE__ */ new Map();
+  let pinch = null;
+  const pinchInfo = () => {
+    const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect();
+    return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+  };
+  svg.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      drag = null;
+      pinch = pinchInfo();
+      e.stopImmediatePropagation();
+    }
+  }, { capture: true });
+  svg.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size === 2) {
+      const n = pinchInfo();
+      T.x += n.x - pinch.x;
+      T.y += n.y - pinch.y;
+      zoomAt2(n.x, n.y, n.d / pinch.d);
+      pinch = n;
+      e.stopImmediatePropagation();
+    }
+  }, { capture: true });
+  const pEnd = (e) => {
+    if (!ptrs.delete(e.pointerId)) return;
+    if (pinch) {
+      if (ptrs.size < 2) pinch = null;
+      drag = null;
+      e.stopImmediatePropagation();
+    }
+  };
+  svg.addEventListener("pointerup", pEnd, { capture: true });
+  svg.addEventListener("pointercancel", pEnd, { capture: true });
+  svg.addEventListener("pointerdown", (e) => {
+    if (e.button > 0) return;
+    const m = world2(e), pe = e.target.closest("[data-p]"), ce = e.target.closest("[data-c]"), we = e.target.closest("[data-w]");
+    try {
+      svg.setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+    if (sim) {
+      if (ce) {
+        const c = byId(+ce.dataset.c), a = c && DEFS[c.k].act;
+        if (c && (a === "m" || a === "r") && (e.ctrlKey || e.metaKey || multi)) {
+          c.hold = !c.hold;
+          status2();
+          return;
+        }
+        if (c && a === "m") {
+          if (c.lock) c.press = !c.press;
+          else {
+            c.press = true;
+            drag = { type: "press", c };
+          }
+          return;
+        }
+      }
+      drag = { type: "pan", sx: e.clientX, sy: e.clientY, tx: T.x, ty: T.y };
+      return;
+    }
+    if (linking) {
+      const r = byId(linking.id), y = ce && byId(+ce.dataset.c);
+      linking = null;
+      if (r && y && isCyl(y)) {
+        const [lx] = rot2(m.x - y.x, m.y - y.y, (360 - y.r) % 360);
+        snap();
+        r.link = y.id;
+        r.at = lx >= 170 ? Math.min(100, Math.max(0, Math.round((lx - 184) / 1.4 / 5) * 5)) : lx < 80 ? 0 : 100;
+        sel = { t: "c", id: r.id };
+        commit2();
+      } else {
+        drawTmp2();
+      }
+      status2();
+      return;
+    }
+    if (pe) {
+      const ref = { c: +pe.dataset.pc, p: pe.dataset.p };
+      if (!wiring) {
+        wiring = { a: ref, pts: [], m };
+        status2();
+      } else if (!(ref.c === wiring.a.c && ref.p === wiring.a.p)) {
+        snap();
+        wires.push({ id: nid++, a: wiring.a, b: ref, pts: wiring.pts });
+        wiring = null;
+        status2();
+        commit2();
+      }
+      drawTmp2();
+      return;
+    }
+    if (wiring) {
+      wiring.pts.push({ x: g10(m.x), y: g10(m.y) });
+      drawTmp2();
+      return;
+    }
+    if (ce) {
+      const c = byId(+ce.dataset.c);
+      sel = { t: "c", id: c.id };
+      drag = { type: "move", c, dx: m.x - c.x, dy: m.y - c.y, moved: false, before: ser() };
+      render2();
+      props2();
+      return;
+    }
+    if (we) {
+      sel = { t: "w", id: +we.dataset.w };
+      render2();
+      props2();
+      return;
+    }
+    if (sel) {
+      sel = null;
+      render2();
+      props2();
+    }
+    drag = { type: "pan", sx: e.clientX, sy: e.clientY, tx: T.x, ty: T.y };
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (wiring && !sim) {
+      const m = world2(e);
+      wiring.m = { x: g10(m.x), y: g10(m.y) };
+      drawTmp2();
+    }
+    if (linking) {
+      linking.m = world2(e);
+      drawTmp2();
+    }
+    if (!drag) return;
+    if (drag.type === "pan") {
+      T.x = drag.tx + e.clientX - drag.sx;
+      T.y = drag.ty + e.clientY - drag.sy;
+      render2();
+    } else if (drag.type === "move") {
+      const m = world2(e), c = drag.c, nx = g10(m.x - drag.dx), ny = g10(m.y - drag.dy);
+      if (nx !== c.x || ny !== c.y) {
+        if (!drag.moved) {
+          drag.moved = true;
+          for (const w of wires) if (w.a.c === c.id || w.b.c === c.id) w.pts = [];
+        }
+        c.x = nx;
+        c.y = ny;
+        render2();
+      }
+    }
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    if (drag.type === "move" && drag.moved) {
+      undo.push(drag.before);
+      commit2();
+    }
+    if (drag.type === "press") drag.c.press = false;
+    drag = null;
+  };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    if (wiring) {
+      wiring = null;
+      drawTmp2();
+      status2();
+    }
+  });
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt2(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 15e-4));
+  }, { passive: false });
+  const zc = (f) => {
+    const r = svg.getBoundingClientRect();
+    zoomAt2(r.width / 2, r.height / 2, f);
+  };
+  $("#z-in").onclick = () => zc(1.25);
+  $("#z-out").onclick = () => zc(0.8);
+  $("#z-fit").onclick = () => fit2();
+  $("#pal").innerHTML = GROUPS.map(([g, ks]) => "<h3>".concat(g, "</h3>") + ks.map((k) => {
+    const d = DEFS[k], [x, y, w, h] = d.bb;
+    return '<button class="pi" data-k="'.concat(k, '" title="').concat(esc(d.n), '"><svg class="sym" viewBox="').concat(x, " ").concat(y, " ").concat(w, " ").concat(h, '">').concat(d.draw(Object.assign(proto(k), { mark: "" }), () => false), "</svg><span>").concat(esc(d.n), "</span></button>");
+  }).join("")).join("");
+  const pal = $("#pal");
+  const inside = (e) => {
+    const r = svg.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  };
+  pal.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("[data-k]");
+    if (!b || sim) return;
+    placing = { k: b.dataset.k, sx: e.clientX, sy: e.clientY, moved: false };
+    try {
+      b.setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+  });
+  pal.addEventListener("pointermove", (e) => {
+    if (!placing) return;
+    if (Math.hypot(e.clientX - placing.sx, e.clientY - placing.sy) > 6) placing.moved = true;
+    if (inside(e)) {
+      const m = world2(e);
+      ghost = { k: placing.k, x: g10(m.x), y: g10(m.y) };
+    } else ghost = null;
+    drawTmp2();
+  });
+  pal.addEventListener("pointerup", (e) => {
+    if (!placing) return;
+    let pos = null;
+    if (inside(e)) {
+      const m = world2(e);
+      pos = { x: g10(m.x), y: g10(m.y) };
+    } else if (!placing.moved) {
+      const r = svg.getBoundingClientRect();
+      pos = { x: g10((r.width / 2 - T.x) / T.k), y: g10((r.height / 2 - T.y) / T.k) };
+    }
+    if (pos) {
+      snap();
+      const c = newComp2(placing.k, pos.x, pos.y);
+      comps.push(c);
+      sel = { t: "c", id: c.id };
+      commit2();
+    }
+    placing = null;
+    ghost = null;
+    drawTmp2();
+  });
+  pal.addEventListener("pointercancel", () => {
+    placing = null;
+    ghost = null;
+    drawTmp2();
+  });
+  $("#props").addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.sc) {
+      const c = byId(+t.dataset.sc);
+      if (c) {
+        snap();
+        c.start = +t.value;
+        commit2();
+      }
+    } else if (t.dataset.sv) {
+      const c = byId(+t.dataset.sv);
+      if (c) {
+        snap();
+        c.startOn = t.checked;
+        commit2();
+      }
+    }
+  });
+  $("#props").addEventListener("click", (e) => {
+    if (e.target.id === "b-sreset") {
+      snap();
+      for (const c of comps) {
+        c.start = 0;
+        c.startOn = false;
+      }
+      commit2();
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if ((e.key === "Control" || e.key === "Meta") && !multi) releaseHolds2();
+  });
+  addEventListener("blur", () => {
+    if (!multi) releaseHolds2();
+  });
+  $("#b-multi").onclick = $("#f-multi").onclick = () => setMulti2(!multi);
+  let full = false;
+  $("#b-full").onclick = () => setFull2(!full);
+  $("#f-exit").onclick = () => setFull2(false);
+  $("#f-sim").onclick = () => setSim2(!sim);
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && full) setFull2(false);
+    else requestAnimationFrame(fit2);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input,textarea,select")) return;
+    if (e.key === "Escape") {
+      if ($("#modal").classList.contains("open")) return closeM2();
+      if (full && !wiring && !linking) {
+        setFull2(false);
+        return;
+      }
+      if (linking) {
+        linking = null;
+        drawTmp2();
+        status2();
+        return;
+      }
+      wiring = null;
+      sel = null;
+      render2();
+      props2();
+      status2();
+    } else if ((e.key === "Delete" || e.key === "Backspace") && sel) {
+      e.preventDefault();
+      delSel2();
+    } else if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey) rotSel2();
+    else if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) setFull2(!full);
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      doUndo2();
+    }
+  });
+  const EX = {
+    comps: [
+      { id: 1, k: "src", x: 370, y: 600, label: "0Z1" },
+      { id: 2, k: "cyl2", x: 300, y: 80, label: "1A1", t: 1 },
+      { id: 3, k: "drv", x: 320, y: 200, pct: 40, label: "1V2" },
+      { id: 4, k: "drv", x: 440, y: 200, pct: 40, label: "1V3" },
+      { id: 5, k: "v52i", x: 340, y: 300, label: "1V1" },
+      { id: 6, k: "and", x: 250, y: 380, label: "1V4" },
+      { id: 7, k: "v32m", x: 110, y: 470, label: "1S1", lock: true },
+      { id: 8, k: "v32r", x: 300, y: 470, label: "1S2", link: 2, at: 0 },
+      { id: 9, k: "v32r", x: 560, y: 470, label: "1S3", link: 2, at: 100 }
+    ],
+    wires: [[1, "1", 5, "1"], [1, "1", 7, "1"], [1, "1", 8, "1"], [1, "1", 9, "1"], [5, "4", 3, "1"], [3, "2", 2, "A"], [5, "2", 4, "1"], [4, "2", 2, "B"], [6, "2", 5, "14"], [7, "2", 6, "a"], [8, "2", 6, "b"], [9, "2", 5, "12"]].map(([a, p, b, q]) => ({ a: { c: a, p }, b: { c: b, p: q }, pts: [] }))
+  };
+  $("#b-new").onclick = () => {
+    if (sim) setSim2(false);
+    snap();
+    comps = [];
+    wires = [];
+    sel = null;
+    wiring = null;
+    commit2();
+  };
+  $("#b-ex").onclick = () => {
+    if (sim) setSim2(false);
+    snap();
+    load2(EX);
+    commit2();
+    fit2();
+  };
+  $("#b-undo").onclick = doUndo2;
+  $("#b-sim").onclick = () => setSim2(!sim);
+  const M = $("#modal"), MB = $("#mbox");
+  M.addEventListener("pointerdown", (e) => {
+    if (e.target === M) closeM2();
+  });
+  $("#b-exp").onclick = () => {
+    MB.innerHTML = '<h2>Schaltplan exportieren</h2><label class="hint" style="display:block;margin-bottom:8px">Dateiname <input id="m-n" value="schaltplan" style="min-height:36px;font:15px Barlow;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)">.pneu.json</label><textarea id="m-t" readonly></textarea><div class="row"><span class="hint" id="m-s" style="margin-right:auto"></span>'.concat(window.top === window ? '<button id="m-d" class="pri">Als Datei speichern</button>' : "", '<button id="m-c">Text kopieren</button><button id="m-x">Schließen</button></div>');
+    if ($("#m-d")) $("#m-d").onclick = () => {
+      try {
+        const n = ($("#m-n").value.trim() || "schaltplan").replace(/[\\/:*?"<>|]/g, "_") + ".pneu.json", u = URL.createObjectURL(new Blob([$("#m-t").value], { type: "application/json" })), a = document.createElement("a");
+        a.href = u;
+        a.download = n;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 2e3);
+        $("#m-s").textContent = "Gespeichert als " + n + " (Download-Ordner).";
+      } catch (_) {
+        $("#m-s").textContent = "Speichern nicht möglich – bitte „Text kopieren“ nutzen.";
+      }
+    };
+    $("#m-t").value = JSON.stringify(JSON.parse(ser()), null, 1);
+    M.classList.add("open");
+    $("#m-x").onclick = closeM2;
+    $("#m-c").onclick = async () => {
+      const t = $("#m-t");
+      try {
+        await navigator.clipboard.writeText(t.value);
+        $("#m-s").textContent = "In die Zwischenablage kopiert.";
+      } catch (_) {
+        t.select();
+        $("#m-s").textContent = "Text markiert, jetzt mit Strg+C kopieren.";
+      }
+    };
+  };
+  $("#b-imp").onclick = () => {
+    MB.innerHTML = '<h2>Schaltplan importieren</h2><p class="hint">Exportierten Text einfügen oder eine .json-Datei wählen. Der aktuelle Plan wird ersetzt (rückgängig machbar).</p><textarea id="m-t" placeholder="{ &quot;app&quot;: &quot;PneuSim&quot;, … }"></textarea><div class="row"><input type="file" id="m-f" accept=".json,.pneu.json,application/json,text/plain" style="margin-right:auto;max-width:100%"><button id="m-l" class="pri">Laden</button><button id="m-x">Abbrechen</button></div><p class="hint" id="m-s"></p>';
+    M.classList.add("open");
+    $("#m-x").onclick = closeM2;
+    $("#m-f").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (f) $("#m-t").value = await f.text();
+    };
+    $("#m-l").onclick = () => {
+      const keep = ser();
+      try {
+        if (sim) setSim2(false);
+        load2($("#m-t").value);
+        undo.push(keep);
+        commit2();
+        fit2();
+        closeM2();
+      } catch (err) {
+        load2(keep);
+        render2();
+        $("#m-s").textContent = "Das ist kein gültiger PneuSim-Schaltplan.";
+      }
+    };
+  };
+  let instEv = null;
+  addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    instEv = e;
+    $("#b-inst").hidden = false;
+  });
+  addEventListener("appinstalled", () => {
+    $("#b-inst").hidden = true;
+    instEv = null;
+  });
+  $("#b-inst").onclick = async () => {
+    if (!instEv) return;
+    instEv.prompt();
+    try {
+      await instEv.userChoice;
+    } catch (_) {
+    }
+    instEv = null;
+    $("#b-inst").hidden = true;
+  };
+  const stg = $("#stage");
+  stg.addEventListener("dragover", (e) => {
+    if ([...e.dataTransfer.types].includes("Files")) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    }
+  });
+  stg.addEventListener("drop", async (e) => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    e.preventDefault();
+    const keep = ser();
+    try {
+      if (sim) setSim2(false);
+      load2(await f.text());
+      undo.push(keep);
+      commit2();
+      fit2();
+    } catch (_) {
+      load2(keep);
+      render2();
+      $("#st").textContent = "„" + f.name + "“ ist kein gültiger PneuSim-Schaltplan.";
+    }
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {
+  }));
+  if ("launchQueue" in window) launchQueue.setConsumer(async (p) => {
+    const h = p.files && p.files[0];
+    if (!h) return;
+    try {
+      const f = await h.getFile(), keep = ser();
+      load2(await f.text());
+      undo.push(keep);
+      commit2();
+      fit2();
+    } catch (_) {
+    }
+  });
+  let last = 0;
+  let saved = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch (_) {
+  }
+  try {
+    if (saved) load2(saved);
+    else load2(EX);
+  } catch (_) {
+    load2(EX);
+  }
+  applyStart2();
+  props2();
+  status2();
+  requestAnimationFrame(() => {
+    fit2();
+    requestAnimationFrame(frame2);
+  });
+  if (APP) {
+    const ping = () => fetch("/api/ping", { method: "POST", headers: { "X-PneuSim": "1" } }).catch(() => {
+    });
+    ping();
+    setInterval(ping, 4e3);
+    fetch("/api/state", { headers: { "X-PneuSim": "1" } }).then((r) => r.ok ? r.text() : "").then((t) => {
+      if (t && t.trim() && t !== ser()) {
+        try {
+          load2(t);
+          applyStart2();
+          props2();
+          fit2();
+        } catch (_) {
+        }
+      }
+    }).catch(() => {
+    });
+    addEventListener("pagehide", () => {
+      try {
+        navigator.sendBeacon("/api/bye");
+      } catch (_) {
+      }
+    });
+  }
+  addEventListener("resize", () => {
+    if (!comps.length) return;
+    render2();
+  });
+}
+</script>
+</body>
+</html>
