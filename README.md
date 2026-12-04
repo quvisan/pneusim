@@ -8,7 +8,8 @@ Pneumatik- und E-Pneumatik-Schaltpläne zeichnen und simulieren – direkt im Br
 
 - **Pneumatik nach ISO 1219:** Druckluftquelle, Wartungseinheit, ein- und doppeltwirkende Zylinder, 3/2- und 5/2-Wegeventile (Taster, Rollenhebel, Leerrücklauf, pneumatisch, Impulsventil), UND/ODER-Ventil, Drosselrückschlagventil, Manometer
 - **E-Pneumatik nach IEC 60617:** +24 V / 0 V, Taster (Schließer/Öffner), Grenztaster, Näherungsschalter, Relais, Zeitrelais, Relaiskontakte, Magnetspulen, Leuchtmelder sowie 3/2- und 5/2-Magnetventile und 5/2-Magnetimpulsventil
-- **Simulation:** Druck in den Leitungen, Strompfade, Zylinderbewegung, Rollen- und Grenztaster mit Schaltmarken am Zylinder, Ausgangsstellung, Strg+Klick für mehrere Taster gleichzeitig, Kurzschluss-Erkennung
+- **Druck:** jeder Leitungsabschnitt hat einen Druck von 0–6 bar; Drosselrückschlagventile bestimmen, wie schnell er sich auf- und abbaut (Manometer mit Zeiger, Druckluftspeicher, Schaltdruck 3 bar) – z. B. für pneumatische Zeitverzögerungen
+- **Simulation:** Strompfade, Zylinderbewegung, Rollen- und Grenztaster mit Schaltmarken am Zylinder, Ausgangsstellung, Strg+Klick für mehrere Taster gleichzeitig, Kurzschluss-Erkennung
 - **Assistent (offline):** prüft die Schaltung, erklärt Bauteile und Begriffe, fügt Vorlagen ein (z. B. Selbsthaltung, Zeitsteuerung, UND-Schaltung)
 - Bibliothek mit Reitern *Pneumatik* und *Elektrik*, Vollbild, Speichern als `.pneu.json`, Offline-Betrieb über `sw.js`
 
@@ -29,4 +30,4 @@ Pneumatik- und E-Pneumatik-Schaltpläne zeichnen und simulieren – direkt im Br
 
 ## Hinweis
 
-Vereinfachte Simulation für Schule und Übung: Druck ist entweder 6 bar oder 0 bar, ohne Strömungsberechnung.
+Vereinfachte Simulation für Schule und Übung: Der Druckauf- und -abbau ist ein einfaches Zeitkonstanten-Modell, keine echte Strömungsberechnung.

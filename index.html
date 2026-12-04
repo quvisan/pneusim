@@ -198,7 +198,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
 <b>Lösung:</b> Datei herunterladen und am Computer im Browser öffnen – oder PneuSim über eine Webadresse (https://…) in Safari öffnen.</div></div>
 <script>document.getElementById('nojs').remove()</script>
 <header>
- <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.2 · E-Pneumatik & Assistent</span></div>
+ <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.3 · Druck, E-Pneumatik & Assistent</span></div>
  <div class="tb">
   <button id="b-new" title="Leeren Schaltplan beginnen">Neu</button>
   <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
@@ -460,13 +460,15 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       b = f(b);
       if (a !== b) m.set(a, b);
     } };
-  }, solve2 = function() {
+  }, solve2 = function(dt = 0) {
     let P2 = PR;
-    for (let it = 0; it < 16; it++) {
+    for (let it = 0; it < 10; it++) {
+      const pb = (k) => (P2[k] || 0) >= SW;
+      let changed = false;
       for (const c of comps) {
         const a = DEFS[c.k].act;
         if (!a) continue;
-        const pp = (n) => !!P2[c.id + ":" + n];
+        const pp = (n) => pb(c.id + ":" + n), was = c.on;
         if (a === "m") c.on = !!(c.press || c.hold);
         else if (a === "r") c.on = hitR2(c) || c.force || !!c.hold;
         else if (a === "p") c.on = pp(c.k === "v32p" ? "12" : "14");
@@ -480,32 +482,70 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
           if (x && !y) c.on = true;
           else if (y && !x) c.on = false;
         }
+        if (c.on !== was) changed = true;
       }
-      const u = UF2(), u0 = UF2(), S = [];
+      const u = UF2(), u0 = UF2(), S = [], X = [], TH = [];
       for (const w of wires) {
         const a = w.a.c + ":" + w.a.p, b = w.b.c + ":" + w.b.p;
         u.j(a, b);
         u0.j(a, b);
       }
       for (const c of comps) {
+        if (DEFS[c.k].el) continue;
         const o = { l: [], s: [], x: [], t: [] }, k = (n) => c.id + ":" + n;
-        DEFS[c.k].net(c, (n) => !!P2[k(n)], o);
+        DEFS[c.k].net(c, (n) => pb(k(n)), o);
         for (const [a, b] of o.l) {
           u.j(k(a), k(b));
           u0.j(k(a), k(b));
         }
         for (const [a, b] of o.t) u.j(k(a), k(b));
-        for (const s of o.s) S.push(k(s));
+        if (o.t.length) TH.push(c);
+        for (const q of o.s) S.push(k(q));
+        for (const q of o.x) X.push(k(q));
       }
-      const hot = new Set(S.map((k) => u.f(k))), N = {};
-      for (const c of comps) for (const n in DEFS[c.k].ports) {
-        const k = c.id + ":" + n;
-        if (hot.has(u.f(k))) N[k] = 1;
+      const hot = new Set(S.map((k) => u.f(k))), vent = new Set(X.map((k) => u.f(k))), srcL = new Set(S.map((k) => u0.f(k))), exL = new Set(X.map((k) => u0.f(k)));
+      const G = /* @__PURE__ */ new Map();
+      for (const c of comps) {
+        if (DEFS[c.k].el) continue;
+        for (const n in DEFS[c.k].ports) {
+          const k = c.id + ":" + n, r = u0.f(k);
+          if (!G.has(r)) G.set(r, []);
+          G.get(r).push(k);
+        }
+      }
+      const N = {}, step = it === 0 ? dt : 0;
+      for (const [r, ks] of G) {
+        let p = 0;
+        for (const k of ks) p += P2[k] || 0;
+        p /= ks.length;
+        if (srcL.has(r)) p = PMAX;
+        else if (exL.has(r)) p = 0;
+        else if (step > 0) {
+          const R0 = u.f(ks[0]), tgt = hot.has(R0) ? PMAX : vent.has(R0) ? 0 : null;
+          if (tgt !== null) {
+            const fill = tgt > p;
+            let tau = Infinity;
+            for (const t of TH) {
+              const s1 = u0.f(t.id + ":1") === r, s2 = u0.f(t.id + ":2") === r;
+              if (!s1 && !s2) continue;
+              const thr = s1 && fill || s2 && !fill, tt = thr ? 0.5 / Math.max(0.05, t.pct / 100) : 0.03;
+              if (tt < tau) tau = tt;
+            }
+            if (tau === Infinity) tau = 0.03;
+            let V = 0;
+            for (const k of ks) {
+              const c = byId(+k.split(":")[0]);
+              if (c && c.k === "tank") V += c.t;
+            }
+            tau *= 1 + 1.5 * V;
+            p = tgt + (p - tgt) * Math.exp(-step / tau);
+          }
+        }
+        for (const k of ks) N[k] = p;
       }
       UF0 = u0;
-      const kn = Object.keys(N), same = kn.length === Object.keys(P2).length && kn.every((k) => P2[k]);
       P2 = N;
-      if (same) break;
+      if (!changed && it > 0) break;
     }
     PR = P2;
   }, esolve2 = function(dt) {
@@ -587,12 +627,17 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       if (!isCyl(c)) continue;
       c.prev = c.pos;
       c.dir = 0;
-      const A = PR[c.id + ":A"], B = c.k === "cyl2" && PR[c.id + ":B"];
-      let dir = 0;
+      const A = PR[c.id + ":A"] || 0, B = c.k === "cyl2" ? PR[c.id + ":B"] || 0 : 0;
+      let dir = 0, ps = 1;
       if (c.k === "cyl2") {
-        if (A && !B) dir = 1;
-        else if (B && !A) dir = -1;
-      } else dir = A ? 1 : -1;
+        const d = A - B;
+        if (d > 1) dir = 1;
+        else if (d < -1) dir = -1;
+        ps = Math.min(1, (Math.abs(d) - 1) / 2.5);
+      } else if (A > 1.5) {
+        dir = 1;
+        ps = Math.min(1, (A - 1.5) / 2.5);
+      } else if (A < 1) dir = -1;
       if (!dir) continue;
       let sup, ex;
       if (c.k === "cyl2") {
@@ -607,7 +652,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         if (ex && UF0.f(c.id + ":" + ex) === UF0.f(t.id + ":2")) f *= t.pct / 100;
         if (sup && UF0.f(c.id + ":" + sup) === UF0.f(t.id + ":1")) f *= t.pct / 100;
       }
-      c.pos = Math.min(1, Math.max(0, c.pos + dir * dt / c.t * Math.max(f, 0.03)));
+      c.pos = Math.min(1, Math.max(0, c.pos + dir * dt / c.t * Math.max(f, 0.03) * Math.max(ps, 0.05)));
       c.dir = Math.sign(c.pos - c.prev);
       if (c.dir) {
         for (const r of comps) if (r.link === c.id) r.force = false;
@@ -620,8 +665,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     for (const w of wires) {
       const ca = byId(w.a.c), cb = byId(w.b.c);
       if (!ca || !cb) continue;
-      const el = !!DEFS[ca.k].el, p = ptsStr(route2(portW2(ca, w.a.p), portW2(cb, w.b.p), w.pts)), hot = sim && (el ? ER : PR)[w.a.c + ":" + w.a.p], s = sel && sel.t === "w" && sel.id === w.id;
-      h += '<polyline class="w'.concat(el ? " el" : "").concat(hot ? el ? " live" : " hot" : "").concat(s ? " sel" : "", '" points="').concat(p, '"/><polyline class="wh" data-w="').concat(w.id, '" points="').concat(p, '"/>');
+      const el = !!DEFS[ca.k].el, p = ptsStr(route2(portW2(ca, w.a.p), portW2(cb, w.b.p), w.pts)), pv2 = el ? 0 : PR[w.a.c + ":" + w.a.p] || 0, hot = sim && (el ? ER[w.a.c + ":" + w.a.p] : pv2 > 0.2), s = sel && sel.t === "w" && sel.id === w.id;
+      h += '<polyline class="w'.concat(el ? " el" : "").concat(hot ? el ? " live" : " hot" : "").concat(s ? " sel" : "", '"').concat(hot && !el ? ' style="stroke-opacity:'.concat((0.35 + 0.65 * Math.min(1, pv2 / PMAX)).toFixed(2), '"') : "", ' points="').concat(p, '"/><polyline class="wh" data-w="').concat(w.id, '" points="').concat(p, '"/>');
       for (const e of [w.a, w.b]) {
         const k = e.c + ":" + e.p;
         cnt[k] = (cnt[k] || 0) + 1;
@@ -630,11 +675,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     for (const k in cnt) if (cnt[k] > 1) {
       const [ci, p] = k.split(":"), q = portW2(byId(+ci), p);
       const jc = byId(+ci), je = jc && DEFS[jc.k].el;
-      h += '<circle class="jn'.concat(je ? " el" : "").concat(sim && (je ? ER : PR)[k] ? je ? " live" : " hot" : "", '" cx="').concat(q.x, '" cy="').concat(q.y, '" r="3.5"/>');
+      h += '<circle class="jn'.concat(je ? " el" : "").concat(sim && (je ? ER[k] : (PR[k] || 0) > 0.2) ? je ? " live" : " hot" : "", '" cx="').concat(q.x, '" cy="').concat(q.y, '" r="3.5"/>');
     }
     gW.innerHTML = h;
     gC.innerHTML = comps.map((c) => {
-      const d = DEFS[c.k], [bx, by, bw0, bh] = d.bb, bw = bw0 + (isCyl(c) ? 140 : 0), pp = (n) => sim && !!PR[c.id + ":" + n], s = sel && sel.t === "c" && sel.id === c.id;
+      const d = DEFS[c.k], [bx, by, bw0, bh] = d.bb, bw = bw0 + (isCyl(c) ? 140 : 0), pp = (n) => sim ? PR[c.id + ":" + n] || 0 : 0, s = sel && sel.t === "c" && sel.id === c.id;
       let g = '<g class="comp'.concat(s ? " sel" : "").concat(sim && c.hold ? " held" : "", '" data-c="').concat(c.id, '" transform="translate(').concat(c.x, ",").concat(c.y, ") rotate(").concat(c.r, ')"><rect class="hit" x="').concat(bx, '" y="').concat(by, '" width="').concat(bw, '" height="').concat(bh, '"/>').concat(d.draw(c, pp));
       for (const n in d.ports) {
         const [x, y] = d.ports[n];
@@ -712,7 +757,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       }
       if (hasStartOn(c)) h += '<label class="chk"><input type="checkbox" id="f-son"'.concat(c.startOn ? " checked" : "", '> In Ausgangsstellung betätigt</label><p class="hint">').concat(SHINT[d.act], "</p>") + (isRoll(c) && c.link != null && !sim ? '<div class="row"><button id="b-cstart">Zylinder '.concat(esc(((_a = byId(c.link)) == null ? void 0 : _a.label) || ""), " hier starten lassen</button></div>") : "");
       if (d.act === "m") h += '<label class="chk"><input type="checkbox" id="f-lock"'.concat(c.lock ? " checked" : "", "> Rastend (bleibt betätigt)</label>");
-      if (c.k === "drv") h += '<label>Drosselöffnung: <output id="o-pct">'.concat(c.pct, ' %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="').concat(c.pct, '"></label><p class="hint">Durchfluss 1→2 frei, 2→1 gedrosselt. Mit Anschluss 2 zum Zylinder ergibt sich eine Abluftdrosselung.</p>');
+      if (c.k === "drv") h += '<label>Drosselöffnung: <output id="o-pct">'.concat(c.pct, ' %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="').concat(c.pct, '"></label><p class="hint">Die Drossel bestimmt, wie schnell sich der Druck hinter ihr auf- und abbaut: von 1 nach 2 frei, von 2 nach 1 gedrosselt. Je kleiner die Öffnung, desto langsamer (ein Manometer zeigt den Druckverlauf). Am Zylinder mit Anschluss 2 zum Zylinder: Abluftdrosselung. Mit Speicher und pneumatisch betätigtem Ventil (schaltet ab 3 bar): Zeitverzögerung.</p>');
+      if (c.k === "tank") h += '<label>Volumen in Litern<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="'.concat(c.t, '"></label><p class="hint">Ein größerer Speicher braucht länger, bis er über eine Drossel gefüllt oder entleert ist – so lässt sich eine Verzögerung verlängern.</p>');
       if (!sim) h += '<div class="row"><button id="b-rot">Drehen (R)</button><button id="b-del" class="danger">Löschen</button></div>';
       el.innerHTML = h;
       const on = (id, ev, fn) => {
@@ -1002,7 +1048,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       delete n.mark;
     }
     comps.push(...added);
-    for (const w of t.wires) wires.push({ id: nid++, a: { c: idm[w.a.c], p: w.a.p }, b: { c: idm[w.b.c], p: w.b.p }, pts: [] });
+    for (const w of t.wires) wires.push({ id: nid++, a: { c: idm[w.a.c], p: w.a.p }, b: { c: idm[w.b.c], p: w.b.p }, pts: (w.pts || []).map((q) => ({ x: q.x + bx, y: q.y + by })) });
     sel = null;
     commit2();
     fit2();
@@ -1033,7 +1079,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       for (const p in d.ports) {
         if (has(c, p)) continue;
         if (isCyl(c)) add("err", "".concat(nm, ": Anschluss ").concat(p, " ist nicht angeschlossen."), c.id);
-        else if (p === "1" && c.k !== "mano" && c.k !== "drv" && c.k !== "wu") add("err", "".concat(nm, ": Anschluss 1 (Druckluft) ist nicht angeschlossen."), c.id);
+        else if (p === "1" && c.k !== "mano" && c.k !== "drv" && c.k !== "wu" && c.k !== "tank") add("err", "".concat(nm, ": Anschluss 1 (Druckluft) ist nicht angeschlossen."), c.id);
         else if (p === "12" || p === "14") add("warn", "".concat(nm, ": Steueranschluss ").concat(p, " ist frei – über diese Seite kann das Ventil nicht schalten."), c.id);
         else if (c.k === "src") add("warn", "".concat(nm, " ist mit nichts verbunden."), c.id);
         else add("warn", "".concat(nm, ": Anschluss ").concat(p, " ist nicht angeschlossen."), c.id);
@@ -1100,6 +1146,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     if (rr.length) L2.push("Betätigte Roll-/Grenztaster: " + rr.map((c) => c.label).join(", "));
     const co = comps.filter((c) => (DEFS[c.k].coil || DEFS[c.k].load) && c.en);
     if (co.length) L2.push("Strom haben: " + co.map((c) => c.label || DEFS[c.k].n).join(", "));
+    for (const c of comps.filter((c2) => c2.k === "mano")) L2.push("Manometer ".concat(c.label || "", ": ").concat((PR[c.id + ":1"] || 0).toFixed(1).replace(".", ","), " bar"));
     const td = comps.filter((c) => c.k === "ktd" && c.en && !c.on);
     for (const c of td) L2.push("Zeitrelais ".concat(c.label, " läuft: ").concat(Math.max(0, c.t - c.tacc).toFixed(1), " s bis zum Schalten"));
     if (SHORT) L2.push("⚠ Kurzschluss im Stromlaufplan!");
@@ -1204,7 +1251,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     last = t;
     if (sim) {
       esolve2(dt);
-      solve2();
+      solve2(dt);
       for (const c of comps) if (c.rel) {
         c.rel = false;
         c.press = false;
@@ -1315,11 +1362,16 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     v32e: mk322("e", "3/2-Magnetventil, Federrückstellung"),
     v52e: mk522("e", "5/2-Magnetventil, Federrückstellung"),
     v52ee: mk522("ee", "5/2-Magnetimpulsventil"),
-    mano: { n: "Manometer", bb: [-18, -18, 80, 52], ports: { "1": [0, 30, "d"] }, draw: (c, p) => C(0, 0, 14) + AR2(-8, 8, 8, -8) + L(0, 14, 0, 30) + TX(18, -6, (p("1") ? "6,0" : "0,0") + " bar", "val"), net() {
+    mano: { n: "Manometer", bb: [-18, -18, 80, 52], ports: { "1": [0, 30, "d"] }, draw: (c, p) => {
+      const v = Math.max(0, +p("1") || 0), a = (-135 + 270 * Math.min(v, 10) / 10) * Math.PI / 180;
+      return C(0, 0, 14) + L(-9.9, 9.9, -8.5, 8.5) + L(9.9, 9.9, 8.5, 8.5) + L(0, -14, 0, -11) + AR2(0, 0, +(10 * Math.sin(a)).toFixed(2), +(-10 * Math.cos(a)).toFixed(2)) + L(0, 14, 0, 30) + TX(18, -6, v.toFixed(1).replace(".", ",") + " bar", "val") + TX(18, 8, c.label);
+    }, net() {
+    } },
+    tank: { n: "Druckluftspeicher", bb: [-30, -34, 74, 64], ports: { "1": [0, -30, "u"] }, draw: (c) => '<rect x="-25" y="-16" width="50" height="32" rx="16" ry="16"/>' + L(0, -16, 0, -30) + TX(-25, 29, c.label) + TX(29, 4, String(c.t).replace(".", ",") + " l", "pn"), net() {
     } },
     ...EDEFS
   };
-  const GROUPS = [["Versorgung", ["src", "wu"]], ["Antriebe", ["cyl1", "cyl2"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v32m", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["and", "or", "drv"]], ["Messgeräte", ["mano"]], ["Magnetventile (E-Pneumatik)", ["v32e", "v52e", "v52ee"]], ["Elektrik: Versorgung und Taster", ["p24", "p0", "es", "eo"]], ["Elektrik: Grenztaster und Sensoren", ["gso", "gsc", "prox"]], ["Elektrik: Relais und Ausgänge", ["krel", "ktd", "kno", "knc", "ys", "lamp"]]];
+  const GROUPS = [["Versorgung", ["src", "wu"]], ["Antriebe", ["cyl1", "cyl2"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v32m", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["and", "or", "drv"]], ["Messgeräte und Speicher", ["mano", "tank"]], ["Magnetventile (E-Pneumatik)", ["v32e", "v52e", "v52ee"]], ["Elektrik: Versorgung und Taster", ["p24", "p0", "es", "eo"]], ["Elektrik: Grenztaster und Sensoren", ["gso", "gsc", "prox"]], ["Elektrik: Relais und Ausgänge", ["krel", "ktd", "kno", "knc", "ys", "lamp"]]];
   const isCyl = (c) => c.k === "cyl1" || c.k === "cyl2";
   const pv = (k) => {
     const c = proto(k), d = DEFS[k];
@@ -1331,7 +1383,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   const byId = (id) => comps.find((c) => c.id === id);
   const isRoll = (c) => DEFS[c.k].act === "r";
   const proto = (k) => ({ k, x: 0, y: 0, r: 0, label: "", link: null, at: 0, ow: "vor", pct: 50, t: 1, lock: false, on: false, press: false, pos: 0, prev: 0, dir: 0, start: 0, startOn: false, force: false, sol: "Y1", sol2: "Y2", en: false, cl: false, tacc: 0 });
-  const PRE = { cyl1: "1A", cyl2: "1A", v32m: "1S", v32r: "1S", v32o: "1S", v32p: "1V", v52m: "1V", v52p: "1V", v52i: "1V", drv: "1V", and: "1V", or: "1V", src: "0Z", wu: "0Z", v32e: "1V", v52e: "1V", v52ee: "1V", es: "S", eo: "S", gso: "1B", gsc: "1B", prox: "1B", krel: "K", ktd: "K", ys: "Y", lamp: "H" };
+  const PRE = { cyl1: "1A", cyl2: "1A", v32m: "1S", v32r: "1S", v32o: "1S", v32p: "1V", v52m: "1V", v52p: "1V", v52i: "1V", drv: "1V", and: "1V", or: "1V", src: "0Z", wu: "0Z", v32e: "1V", v52e: "1V", v52ee: "1V", es: "S", eo: "S", gso: "1B", gsc: "1B", prox: "1B", krel: "K", ktd: "K", ys: "Y", lamp: "H", tank: "1Z", mano: "1Z" };
   const ser = () => JSON.stringify({ app: "PneuSim", v: 2, comps: comps.map(({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn, sol, sol2 }) => ({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn, sol, sol2 })), wires: wires.map(({ a, b, pts }) => ({ a, b, pts })) });
   const snap = () => {
     undo.push(ser());
@@ -1346,6 +1398,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   const g10 = (v) => Math.round(v / 10) * 10;
   const DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
   const ptsStr = (p) => p.map((q) => q.x + "," + q.y).join(" ");
+  const PMAX = 6, SW = 3;
   const rollW = (r) => {
     const q = DEFS[r.k].rp || [-58, -11], [x, y] = rot2(q[0], q[1], r.r);
     return { x: r.x + x, y: r.y + y };
@@ -1808,7 +1861,9 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     v52i: { k: ["impulsventil", "impuls", "speicherventil", "bistabil"], t: "Das Impulsventil (bistabil) hat keine Feder: Ein Druckimpuls an 14 schaltet auf 1→4, ein Impuls an 12 zurück auf 1→2. Die Stellung bleibt gespeichert, auch wenn der Impuls wieder weg ist." },
     and: { k: ["und", "zweidruck", "zweihand"], t: "Das Zweidruckventil (UND) gibt nur dann Druck an Ausgang 2, wenn an beiden Eingängen Druck anliegt. Beispiel: Zweihandsteuerung – der Zylinder fährt nur, wenn beide Taster gedrückt sind." },
     or: { k: ["oder", "wechselventil"], t: "Das Wechselventil (ODER) gibt Druck an Ausgang 2, sobald an mindestens einem Eingang Druck anliegt. Beispiel: Ein Zylinder soll von zwei Stellen aus gestartet werden können." },
-    drv: { k: ["drossel", "drosselrückschlag", "geschwindigkeit", "abluftdrossel", "zuluftdrossel"], t: "Das Drosselrückschlagventil lässt die Luft in eine Richtung frei durch (1→2) und drosselt sie in die andere (2→1). Mit Anschluss 2 zum Zylinder wird die Abluft gedrosselt (Abluftdrosselung) – so stellt man die Zylindergeschwindigkeit gleichmäßig ein." },
+    drv: { k: ["drossel", "drosselrückschlag", "geschwindigkeit", "abluftdrossel", "zuluftdrossel"], t: "Das Drosselrückschlagventil lässt die Luft in eine Richtung frei durch (1→2) und drosselt sie in die andere (2→1). Damit bestimmt es, wie schnell sich der Druck dahinter auf- und abbaut – der Enddruck bleibt aber 6 bar. Am Zylinder (Anschluss 2 zum Zylinder) bremst es die Abluft und damit die Geschwindigkeit; mit Speicher und pneumatisch betätigtem Ventil entsteht eine Zeitverzögerung." },
+    tank: { k: ["speicher", "druckluftspeicher", "behälter", "volumen", "kessel"], t: "Der Druckluftspeicher ist ein Behälter mit Volumen. Hinter einer Drossel braucht er länger, bis er gefüllt ist – zusammen mit einem pneumatisch betätigten Ventil (schaltet ab 3 bar) ergibt das ein pneumatisches Zeitglied." },
+    c_druck: { n: "Druck in PneuSim", k: ["druck", "bar", "schaltdruck", "druckverlauf", "druckaufbau"], t: "Jeder Leitungsabschnitt hat einen Druck zwischen 0 und 6 bar. Direkt an der Quelle sind es sofort 6 bar, an einer Entlüftung 0 bar. Über eine Drossel baut sich der Druck langsam auf oder ab – je kleiner die Öffnung und je größer ein Speicher, desto langsamer. Pneumatisch betätigte Ventile schalten ab 3 bar, Zylinder bewegen sich ab etwa 1 bar Druckunterschied. Ein Manometer zeigt den Druck an." },
     mano: { k: ["manometer", "druckanzeige"], t: "Das Manometer zeigt den Druck an der Stelle an, an der es angeschlossen ist (in PneuSim 0 oder 6 bar)." },
     v32e: { k: ["3/2 magnet", "magnetventil 3/2"], t: "3/2-Magnetventil: schaltet, solange seine Magnetspule (z. B. Y1) im Stromlaufplan Strom hat; die Feder stellt es zurück." },
     v52e: { k: ["magnetventil", "5/2 magnet", "elektromagnetisch"], t: "5/2-Magnetventil mit Federrückstellung: Die Magnetspule (z. B. Y1) schaltet es auf 1→4, ohne Strom geht es in die Ruhestellung 1→2 zurück. Fällt der Strom aus, fährt der Zylinder also zurück." },
@@ -1841,6 +1896,29 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     and: { n: "UND-Schaltung (Zweihand)", k: ["und", "zweihand", "zweidruck"], comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "1A1" }, { id: 2, k: "v52p", x: 0, y: 150, label: "1V1" }, { id: 3, k: "and", x: -150, y: 230, label: "1V2" }, { id: 4, k: "v32m", x: -260, y: 330, label: "1S1" }, { id: 5, k: "v32m", x: -60, y: 330, label: "1S2" }, { id: 6, k: "src", x: 30, y: 460, label: "0Z1" }], wires: TW([[2, "4", 1, "A"], [2, "2", 1, "B"], [3, "2", 2, "14"], [4, "2", 3, "a"], [5, "2", 3, "b"], [6, "1", 2, "1"], [6, "1", 4, "1"], [6, "1", 5, "1"]]) },
     or: { n: "ODER-Schaltung", k: ["oder", "wechsel"], comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "1A1" }, { id: 2, k: "v52p", x: 0, y: 150, label: "1V1" }, { id: 3, k: "or", x: -150, y: 230, label: "1V2" }, { id: 4, k: "v32m", x: -260, y: 330, label: "1S1" }, { id: 5, k: "v32m", x: -60, y: 330, label: "1S2" }, { id: 6, k: "src", x: 30, y: 460, label: "0Z1" }], wires: TW([[2, "4", 1, "A"], [2, "2", 1, "B"], [3, "2", 2, "14"], [4, "2", 3, "a"], [5, "2", 3, "b"], [6, "1", 2, "1"], [6, "1", 4, "1"], [6, "1", 5, "1"]]) },
     pendel: { n: "Pendelzylinder (Impulsventil, Rollentaster)", k: ["pendel", "hin und her", "automatisch", "dauerlauf", "rollentaster"], comps: null },
+    pzeit: {
+      n: "Pneumatische Zeitverzögerung (Drossel + Speicher)",
+      k: ["pneumatische zeit", "pneumatisches zeitglied", "zeitglied", "drossel und speicher", "speicher"],
+      comps: [
+        { id: 1, k: "cyl2", x: 0, y: 0, label: "1A1" },
+        { id: 2, k: "v52p", x: 0, y: 150, label: "1V1" },
+        { id: 3, k: "drv", x: -180, y: 190, label: "1V2", pct: 30 },
+        { id: 4, k: "tank", x: -180, y: 320, label: "1Z1", t: 1 },
+        { id: 5, k: "v32m", x: -320, y: 330, label: "1S1", lock: true },
+        { id: 6, k: "src", x: 30, y: 440, label: "0Z1" },
+        { id: 7, k: "mano", x: -300, y: 200, label: "1Z2" }
+      ],
+      wires: [
+        { a: { c: 2, p: "4" }, b: { c: 1, p: "A" }, pts: [] },
+        { a: { c: 2, p: "2" }, b: { c: 1, p: "B" }, pts: [] },
+        { a: { c: 6, p: "1" }, b: { c: 2, p: "1" }, pts: [] },
+        { a: { c: 6, p: "1" }, b: { c: 5, p: "1" }, pts: [] },
+        { a: { c: 5, p: "2" }, b: { c: 3, p: "2" }, pts: [{ x: -180, y: 120 }] },
+        { a: { c: 3, p: "1" }, b: { c: 2, p: "14" }, pts: [{ x: -100, y: 260 }] },
+        { a: { c: 4, p: "1" }, b: { c: 3, p: "1" }, pts: [] },
+        { a: { c: 7, p: "1" }, b: { c: 3, p: "1" }, pts: [] }
+      ]
+    },
     edir: { n: "Elektrisch direkt (Taster → Magnetventil)", k: ["elektrisch direkt", "magnetventil direkt", "e direkt", "elektro direkt"], comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "1A1" }, { id: 2, k: "v52e", x: 40, y: 180, label: "1V1", sol: "Y1" }, { id: 3, k: "src", x: 70, y: 320, label: "0Z1" }, { id: 4, k: "p24", x: 420, y: 20 }, { id: 5, k: "es", x: 420, y: 110, label: "S1" }, { id: 6, k: "ys", x: 420, y: 220, label: "Y1" }, { id: 7, k: "p0", x: 420, y: 300 }], wires: TW([[2, "4", 1, "A"], [2, "2", 1, "B"], [3, "1", 2, "1"], [4, "1", 5, "1"], [5, "2", 6, "1"], [6, "2", 7, "1"]]) },
     selbst: { n: "Selbsthaltung mit Relais", k: ["selbsthalt", "relais"], comps: null },
     zeit: {
