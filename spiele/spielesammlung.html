@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pneumatik-Spiele</title>
+<script>
+(function(){
+ window.onerror=function(m,src,l,c){try{var b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';
+  b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:100;background:#fff3f0;color:#7a1b00;border:2px solid #e2470e;border-radius:8px;padding:10px 12px;font:13px/1.4 -apple-system,system-ui,sans-serif;white-space:pre-wrap';
+  (document.body||document.documentElement).appendChild(b)}
+  b.textContent='PneuSim-Fehler (bitte Screenshot schicken):\n'+m+'  [Zeile '+l+':'+c+']\n'+navigator.userAgent}catch(e){}};
+ var EP=Element.prototype;
+ if(!EP.setPointerCapture){EP.setPointerCapture=function(){};EP.releasePointerCapture=function(){}}
+ if(window.Blob&&!Blob.prototype.text)Blob.prototype.text=function(){var b=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsText(b)})};
+ if(window.PointerEvent)return;
+ /* Pointer-Events aus Touch- und Mausereignissen nachbilden (iPadOS 12 und älter) */
+ var roots={},lastTouch=0,mouseRoot=null;
+ function rootOf(t){while(t&&t!==document){if(t.id==='cv'||t.id==='pal')return t;t=t.parentNode}return null}
+ function fire(type,target,x,y,id,kind,src){var e=document.createEvent('Event');e.initEvent(type,true,true);
+  e.clientX=x;e.clientY=y;e.pointerId=id;e.pointerType=kind;e.button=0;e.isPrimary=true;
+  e.ctrlKey=!!src.ctrlKey;e.metaKey=!!src.metaKey;e.shiftKey=!!src.shiftKey;target.dispatchEvent(e)}
+ function each(ev,fn){for(var i=0;i<ev.changedTouches.length;i++)fn(ev.changedTouches[i])}
+ document.addEventListener('touchstart',function(ev){lastTouch=Date.now();var onCv=false;
+  each(ev,function(t){var r=rootOf(t.target);if(!r)return;roots[t.identifier]=r;if(r.id==='cv')onCv=true;fire('pointerdown',t.target,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
+  if(onCv)ev.preventDefault()},{passive:false});
+ document.addEventListener('touchmove',function(ev){lastTouch=Date.now();var onCv=false;
+  each(ev,function(t){var r=roots[t.identifier];if(!r)return;if(r.id==='cv')onCv=true;fire('pointermove',r,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
+  if(onCv)ev.preventDefault()},{passive:false});
+ function tEnd(type){return function(ev){lastTouch=Date.now();each(ev,function(t){var r=roots[t.identifier];if(!r)return;delete roots[t.identifier];fire(type,r,t.clientX,t.clientY,t.identifier+2,'touch',ev)})}}
+ document.addEventListener('touchend',tEnd('pointerup'),{passive:false});
+ document.addEventListener('touchcancel',tEnd('pointercancel'),{passive:false});
+ document.addEventListener('mousedown',function(ev){if(Date.now()-lastTouch<1000)return;var r=rootOf(ev.target);if(!r)return;mouseRoot=r;
+  fire('pointerdown',ev.target,ev.clientX,ev.clientY,1,'mouse',ev);if(ev.button!==0)return});
+ document.addEventListener('mousemove',function(ev){if(Date.now()-lastTouch<1000)return;var r=mouseRoot||rootOf(ev.target);if(r)fire('pointermove',r,ev.clientX,ev.clientY,1,'mouse',ev)});
+ document.addEventListener('mouseup',function(ev){if(Date.now()-lastTouch<1000||!mouseRoot)return;var r=mouseRoot;mouseRoot=null;fire('pointerup',r,ev.clientX,ev.clientY,1,'mouse',ev)});
+})();
+</script>
+
+<meta name="theme-color" content="#1f2a36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: Arbeitsheft-Spielebogen – locker, aber fachlich genau
+   IDEA: kariertes Heft mit Marker, wie das Pneumatik-Labor
+   PICTURE: echte Schaltzeichen (ISO 1219) als Spielsteine
+   COLOUR/TYPE: Papier, Tinte, Druckluftblau, Marker-Gelb; Kalam + Atkinson Hyperlegible
+   LAYOUT: Spielauswahl als Karten, dann ein Spielbogen pro Spiel */
+:root{--paper:#fbfbf8;--grid:#dfe6ec;--ink:#1f2a36;--soft:#4e5b68;--marker:#ffe36e;--markerlt:#fff4bd;--blue:#2d6cb5;--bluelt:#dce8f6;
+ --good:#2f8a4c;--goodlt:#dcefe1;--bad:#c2412d;--badlt:#f8e0da;--line:#c9d2db;--card:#fff;--shade:rgba(31,42,54,.09);
+ --hand:"Kalam","Comic Sans MS","Segoe Print",cursive;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#1b2229;--grid:#26313b;--ink:#e8edf2;--soft:#a7b3bf;--marker:#8a7420;--markerlt:#3d3618;--blue:#7fb2ec;--bluelt:#22344a;
+ --good:#6cc98a;--goodlt:#1f3a28;--bad:#f08a76;--badlt:#432520;--line:#3a4753;--card:#222b34;--shade:rgba(0,0,0,.35)}}
+:root[data-theme=dark]{--paper:#1b2229;--grid:#26313b;--ink:#e8edf2;--soft:#a7b3bf;--marker:#8a7420;--markerlt:#3d3618;--blue:#7fb2ec;--bluelt:#22344a;
+ --good:#6cc98a;--goodlt:#1f3a28;--bad:#f08a76;--badlt:#432520;--line:#3a4753;--card:#222b34;--shade:rgba(0,0,0,.35)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+ color:var(--ink);font:17px/1.5 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--hand);font-weight:700;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.6rem}h3{font-size:1.25rem}
+.hl{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 90%,transparent 90%);padding:0 .12em}
+.sub{color:var(--soft);margin:.3rem 0 0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.sheet{background:var(--card);border:2px solid var(--ink);border-radius:6px 10px 7px 12px/10px 6px 12px 7px;box-shadow:4px 5px 0 var(--shade);padding:20px}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:8px 12px 9px 13px/12px 8px 13px 9px;padding:.5em 1.05em;font-weight:700;box-shadow:2px 3px 0 var(--shade);min-height:44px}
+.btn:active{transform:translate(1px,1px);box-shadow:none}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.small{padding:.3em .8em;font-size:.92rem;min-height:40px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;align-items:center}.row>*{margin:0 10px 8px 0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top>*{margin-bottom:6px}
+.tag{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.score{font-family:var(--hand);font-size:1.3rem;font-weight:700;border:2px solid var(--ink);border-radius:10px;padding:0 .6em;background:var(--markerlt)}
+.hint{font-size:.92rem;color:var(--soft)}
+/* Startseite */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:18px}
+.gcard{display:flex;flex-direction:column;text-align:left;border:2px solid var(--ink);border-radius:10px 14px 11px 15px/14px 10px 15px 11px;background:var(--card);padding:14px;box-shadow:3px 4px 0 var(--shade);margin:0 14px 14px 0;min-height:200px}
+.gcard:active{transform:translate(1px,1px)}
+.gcard .pic{height:84px;display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px dashed var(--line);border-radius:8px;margin-bottom:10px}
+.gcard .pic svg{height:70px;width:auto;max-width:100%}
+.gcard b{font-family:var(--hand);font-size:1.35rem;line-height:1.15}
+.gcard small{color:var(--soft);font-size:.9rem;margin-top:4px}
+.gcard .best{margin-top:auto;padding-top:8px;font-size:.85rem;font-weight:700}
+/* Schaltzeichen */
+.sym{overflow:visible}
+.sym line,.sym rect,.sym circle,.sym path,.sym polygon{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sym .fill{fill:var(--ink)}.sym .rod{fill:var(--card)}.sym .dash{stroke-dasharray:4 3}
+.sym text{fill:var(--ink);stroke:none;font:700 11px var(--body)}
+.sym .pn{font-size:9px;fill:var(--soft)}.sym .mk{text-anchor:middle;fill:var(--blue)}.sym .val{fill:var(--blue);font-size:11px}
+.sym .wire{stroke:var(--blue);stroke-width:2;fill:none}
+.sym .slot{stroke:var(--soft);stroke-dasharray:6 5;fill:var(--paper);stroke-width:2}
+.sym .slot.sel{stroke:var(--blue);fill:var(--bluelt)}
+.sym .slotq{font:700 28px var(--hand);fill:var(--soft);text-anchor:middle}
+.sym g.tap{cursor:pointer}.sym .hit{fill:transparent;stroke:none}
+.sym g.ok line,.sym g.ok rect,.sym g.ok circle,.sym g.ok path,.sym g.ok polygon{stroke:var(--good)}
+.sym g.no line,.sym g.no rect,.sym g.no circle,.sym g.no path,.sym g.no polygon{stroke:var(--bad)}
+.sym g.found .hit{fill:var(--goodlt)}
+.noport .pn{display:none}
+/* Memory */
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.mcard{position:relative;height:120px;margin:0 10px 10px 0;border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:.95rem;line-height:1.2}
+.mcard.back{background:var(--ink);color:var(--paper);font-family:var(--hand);font-size:2rem}
+.mcard.back::after{content:"?"}
+.mcard.open{background:var(--markerlt)}
+.mcard.done{background:var(--goodlt);border-color:var(--good);cursor:default}
+.mcard svg{max-height:96px;width:100%}
+.players{display:flex;flex-wrap:wrap;margin:6px 0 12px}
+.pl{display:flex;align-items:center;border:2px solid var(--line);border-radius:999px;padding:.15em .8em .15em .3em;margin:0 8px 6px 0;font-weight:700;background:var(--card)}
+.pl i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;display:inline-block}
+.pl.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--marker)}
+/* Anschlüsse */
+.ports svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.pm circle{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.pm text{font:700 13px var(--body);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.pm.sel circle{fill:var(--marker)}.pm.ok circle{fill:var(--goodlt);stroke:var(--good)}.pm.no circle{fill:var(--badlt);stroke:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.chip{border:2px solid var(--ink);border-radius:10px;background:var(--card);min-width:54px;min-height:48px;margin:0 8px 8px 0;font-weight:700;font-size:1.15rem;padding:0 .7em}
+.chip.sel{background:var(--marker)}.chip.used{opacity:.4}
+.mean{width:100%;border-collapse:collapse;margin-top:8px}
+.mean td{border-bottom:1px solid var(--line);padding:6px 4px}
+.mean select{width:100%;min-height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--card);padding:0 .4em}
+.mean select.ok{border-color:var(--good);background:var(--goodlt)}.mean select.no{border-color:var(--bad);background:var(--badlt)}
+/* Schaltplan */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 260px;align-items:start}
+.board>*{margin-right:14px}
+@media(max-width:820px){.board{grid-template-columns:1fr}}
+.plan{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px;margin-bottom:12px}
+.plan svg{width:100%;height:auto;max-height:62vh;display:block}
+.task{font-size:1.1rem;font-weight:700;margin:6px 0 10px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.part{border:2px solid var(--ink);border-radius:10px;background:var(--card);margin:0 8px 8px 0;padding:6px;display:flex;flex-direction:column;align-items:center;font-size:.8rem;font-weight:700;line-height:1.15;text-align:center;min-height:104px}
+.part svg{height:62px;width:100%;margin-bottom:4px}
+.part.sel{background:var(--marker)}
+.fb{margin-top:12px;border-left:6px solid var(--ink);padding:10px 14px;background:var(--paper);border-radius:4px}
+.fb.ok{border-color:var(--good);background:var(--goodlt)}.fb.no{border-color:var(--bad);background:var(--badlt)}
+.fb h3{margin-bottom:2px}
+/* Logik */
+.tt{border-collapse:collapse;margin:10px 0;font-size:1.2rem;text-align:center}
+.tt th,.tt td{border:2px solid var(--ink);padding:6px 16px}
+.tt th{background:var(--markerlt);font-family:var(--hand)}
+.tt td button{min-width:52px;min-height:44px;border:2px dashed var(--soft);border-radius:8px;background:var(--card);font-weight:700;font-size:1.2rem}
+.tt td button.ok{border-style:solid;border-color:var(--good);background:var(--goodlt)}.tt td button.no{border-style:solid;border-color:var(--bad);background:var(--badlt)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:10px}
+.opt{text-align:left;border:2px solid var(--ink);border-radius:10px;padding:.65em .9em;background:var(--card);margin:0 10px 10px 0;font-weight:700;min-height:52px}
+.opt.ok{border-color:var(--good);background:var(--goodlt)}.opt.no{border-color:var(--bad);background:var(--badlt);text-decoration:line-through}
+.seq{list-style:none;padding:0;margin:10px 0;counter-reset:s}
+.seq li{counter-increment:s;padding:6px 10px;border:2px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--card)}
+.seq li::before{content:counter(s) ". ";font-family:var(--hand);font-weight:700}
+.gate{max-width:320px}
+/* Blitz */
+.blitz{text-align:center}
+.timer{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:10px auto 14px;max-width:520px}
+.timer i{display:block;height:100%;background:var(--ink);width:100%}
+.stmt{font-size:1.35rem;font-weight:700;min-height:3.2em;display:flex;align-items:center;justify-content:center;margin:10px 0}
+.stmt-sym svg{height:110px;width:auto;max-width:100%}
+.tf{display:flex;justify-content:center;flex-wrap:wrap}
+.tf button{min-width:150px;min-height:64px;font-size:1.3rem;margin:0 10px 10px}
+.flash-ok{animation:fo .35s}.flash-no{animation:fn .35s}
+@keyframes fo{0%{background:var(--goodlt)}}@keyframes fn{0%{background:var(--badlt)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.big{font-family:var(--hand);font-size:2.4rem;font-weight:700}
+@media(max-width:560px){.sheet{padding:14px}.mcard{height:104px}.tt th,.tt td{padding:4px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+  let AR2 = function(x1, y1, x2, y2) {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 7, w = 3.4, bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    return L(x1, y1, bx, by) + PG("".concat(x2, ",").concat(y2, " ").concat(bx + px, ",").concat(by + py, " ").concat(bx - px, ",").concat(by - py), "fill");
+  }, ACT2 = function(a, x, c) {
+    if (a === "m") return L(x, 0, x - 8, 0) + L(x - 8, -7, x - 8, 7) + P("M".concat(x - 8, ",-7 A7 7 0 0 0 ").concat(x - 8, ",7"));
+    if (a === "r") return L(x, 0, x - 6, 0) + L(x - 6, 0, x - 14, -8) + C(x - 18, -11, 5) + TX(x - 18, -20, c.link == null && c.id != null ? (c.label || "") + " ?" : c.label, "mk");
+    if (a === "o") return L(x, 0, x - 6, 0) + L(x - 6, 0, x - 9, -3) + C(x - 10, -4, 1.8, "fill") + L(x - 11, -4, x - 14, -8) + L(x - 13, -1, x - 7, -7) + C(x - 18, -11, 5) + TX(x - 18, -20, c.link == null && c.id != null ? (c.label || "") + " ?" : c.label, "mk");
+    if (a === "e") return SOL(x - 12, c.sol);
+    return PG("".concat(x, ",0 ").concat(x - 8, ",-5 ").concat(x - 8, ",5"));
+  }, mk322 = function(a, n) {
+    const pil = a === "p", rl = a === "r" || a === "o", el = a === "e";
+    return {
+      n,
+      act: rl ? "r" : a,
+      ow: a === "o",
+      bb: [pil ? -75 : -66, -48, pil ? 140 : 131, 96],
+      ports: Object.assign({ "1": [10, 40, "d"], "2": [10, -40, "u"] }, pil ? { "12": [-70, 0, "l"] } : {}),
+      draw(c) {
+        const s = c.on ? 40 : 0;
+        return '<g transform="translate('.concat(s, ',0)">').concat(R(-40, -20, 40, 40) + R(0, -20, 40, 40) + AR2(-30, 20, -30, -20) + BLK(-10, 20) + AR2(10, -20, 30, 20) + BLK(10, 20) + SPR(40) + ACT2(a, -40, c), "</g>") + L(10, 20, 10, 40) + L(10, -20, 10, -40) + EXH(30, 20) + (pil ? L(-70, 0, s - 48, 0, "dash") : "") + TX(14, 37, "1", "pn") + TX(14, -31, "2", "pn") + TX(40, 33, "3", "pn") + (pil ? TX(-68, -5, "12", "pn") : "") + (rl ? "" : TX(el ? -14 : -40, -27, c.label));
+      },
+      net(c, p, o) {
+        c.on ? o.l.push(["1", "2"]) : o.x.push("2");
+      }
+    };
+  }, mk522 = function(a, n) {
+    const i = a === "i", pil = a === "p" || i, el = a === "e" || a === "ee", ee = a === "ee";
+    return {
+      n,
+      act: a,
+      bb: [pil ? -95 : -76, -48, i ? 250 : pil ? 180 : ee ? 152 : 161, 96],
+      ports: Object.assign({ "1": [30, 40, "d"], "2": [50, -40, "u"], "4": [10, -40, "u"] }, pil ? { "14": [-90, 0, "l"] } : {}, i ? { "12": [150, 0, "r"] } : {}),
+      draw(c) {
+        const s = c.on ? 60 : 0;
+        return '<g transform="translate('.concat(s, ',0)">').concat(R(-60, -20, 60, 40) + R(0, -20, 60, 40) + AR2(-30, 20, -50, -20) + AR2(-10, -20, -10, 20) + BLK(-50, 20) + AR2(30, 20, 50, -20) + AR2(10, -20, 10, 20) + BLK(50, 20) + ACT2(a === "m" ? "m" : el ? "e" : "p", -60, c) + (i ? PG("60,0 68,-5 68,5") : ee ? SOL(60, c.sol2) : SPR(60)), "</g>") + L(30, 20, 30, 40) + L(50, -20, 50, -40) + L(10, -20, 10, -40) + EXH(10, 20) + EXH(50, 20) + (pil ? L(-90, 0, s - 68, 0, "dash") : "") + (i ? L(150, 0, s + 68, 0, "dash") : "") + TX(34, 37, "1", "pn") + TX(54, -31, "2", "pn") + TX(14, -31, "4", "pn") + TX(-3, 33, "5", "pn") + TX(59, 33, "3", "pn") + (pil ? TX(-88, -5, "14", "pn") : "") + (i ? TX(136, -5, "12", "pn") : "") + TX(el ? -30 : -60, -27, c.label);
+      },
+      net(c, p, o) {
+        if (c.on) {
+          o.l.push(["1", "4"]);
+          o.x.push("2");
+        } else {
+          o.l.push(["1", "2"]);
+          o.x.push("4");
+        }
+      }
+    };
+  }, cylBody2 = function(c, single) {
+    const px = 6 + (c.pos || 0) * 140;
+    let s = R(0, -20, 160, 40) + R(px + 8, -4, 170, 8, "rod") + R(px, -17, 8, 34, "fill") + L(160, -20, 160, 20) + L(20, 20, 20, 40) + TX(0, -26, c.label);
+    if (single) {
+      const x0 = px + 8, st = (156 - x0) / 8;
+      let d = "M".concat(x0, ",0");
+      for (let k = 0; k < 8; k++) d += " L".concat((x0 + st * (k + 0.5)).toFixed(1), ",").concat(k % 2 ? 12 : -12);
+      s += P(d + " L156,0") + L(150, -20, 150, -26);
+    } else s += L(140, 20, 140, 40);
+    const re = 184 + (c.pos || 0) * 140;
+    s += R(re - 9, -8, 7, 4, "fill");
+    if (c.id != null) {
+      const xs = [];
+      for (const r of comps.filter((r2) => DEFS[r2.k].act === "r" && r2.link === c.id).sort((a, b) => a.at - b.at)) {
+        const x = 184 + r.at * 1.4, n = xs.filter((v) => x - v < 24).length + 1;
+        xs.push(x);
+        s += '<g class="smk'.concat(r.on ? " act" : "", '">').concat(L(x, -6, x, -14) + C(x, -18, 4) + TX(x, -16 - 10 * n, r.label || "?", "mk"), "</g>");
+      }
+    }
+    return s;
+  }, CT2 = function(nc, cl) {
+    let s = L(0, -30, 0, -10) + L(0, 10, 0, 30);
+    if (nc) s += L(0, -10, 8, -10) + (cl ? L(0, 10, 9, -12) : L(0, 10, -7, -11));
+    else s += cl ? L(0, 10, 0, -10) : L(0, 10, -9, -11);
+    return s;
+  }, rot2 = function(x, y, r) {
+    switch (r) {
+      case 90:
+        return [-y, x];
+      case 180:
+        return [-x, -y];
+      case 270:
+        return [y, -x];
+      default:
+        return [x, y];
+    }
+  }, portW2 = function(c, n) {
+    const [x, y, d] = DEFS[c.k].ports[n], [rx, ry] = rot2(x, y, c.r), [dx, dy] = rot2(...DV[d], c.r);
+    return { x: c.x + rx, y: c.y + ry, dx, dy };
+  }, route2 = function(a, b, way) {
+    const a1 = { x: a.x + a.dx * 10, y: a.y + a.dy * 10 }, b1 = { x: b.x + b.dx * 10, y: b.y + b.dy * 10 }, pts = [a, a1], v = a.dy !== 0;
+    let cur = a1;
+    for (const w of way || []) {
+      pts.push(v ? { x: cur.x, y: w.y } : { x: w.x, y: cur.y }, w);
+      cur = w;
+    }
+    if (v) {
+      const m = (cur.y + b1.y) / 2;
+      pts.push({ x: cur.x, y: m }, { x: b1.x, y: m });
+    } else {
+      const m = (cur.x + b1.x) / 2;
+      pts.push({ x: m, y: cur.y }, { x: m, y: b1.y });
+    }
+    pts.push(b1, b);
+    return pts;
+  }, sym2 = function(k, o) {
+    o = o || {};
+    const d = DEFS[k], c = Object.assign(proto(k), o.c || {});
+    if (k === "v32r" && !o.c) c.label = "";
+    const [x, y, w, h] = d.bb;
+    return '<svg class="sym'.concat(o.noport ? " noport" : "", '" viewBox="').concat(x - 4, " ").concat(y - 4, " ").concat(w + 8, " ").concat(h + 8, '" role="img" aria-label="').concat(esc(NAME[k] || d.n), '">').concat(d.draw(c, () => 0), "</svg>");
+  }, circuit2 = function(cir, st) {
+    st = st || {};
+    const cs = cir.comps.map((d) => Object.assign(proto(d.k), d));
+    const by = (id) => cs.find((c) => c.id === id);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const c of cs) {
+      const [bx, byy, bw, bh] = DEFS[c.k].bb;
+      const pts = [[bx, byy], [bx + bw, byy], [bx, byy + bh], [bx + bw, byy + bh]];
+      for (const [px, py] of pts) {
+        const q = rot2(px, py, c.r);
+        x0 = Math.min(x0, c.x + q[0]);
+        y0 = Math.min(y0, c.y + q[1]);
+        x1 = Math.max(x1, c.x + q[0]);
+        y1 = Math.max(y1, c.y + q[1]);
+      }
+    }
+    x0 -= 24;
+    y0 -= 24;
+    x1 += 24;
+    y1 += 24;
+    let h = "";
+    for (const w of cir.wires) {
+      const a = by(w[0]), b = by(w[2]);
+      if (!a || !b) continue;
+      h += '<polyline class="wire" points="'.concat(ptsStr(route2(portW2(a, w[1]), portW2(b, w[3]), w[4] || [])), '"/>');
+    }
+    for (const c of cs) {
+      const d = DEFS[c.k], [bx, byy, bw, bh] = d.bb, slot = st.slots && c.id in st.slots, put = slot ? st.slots[c.id] : null, cls = st.cls && st.cls[c.id] || "";
+      h += '<g class="'.concat(st.tap || slot ? "tap " : "").concat(cls, '" data-i="').concat(c.id, '" transform="translate(').concat(c.x, ",").concat(c.y, ") rotate(").concat(c.r, ')"><rect class="hit" x="').concat(bx, '" y="').concat(byy, '" width="').concat(bw, '" height="').concat(bh, '"/>');
+      if (slot && !put) h += '<rect class="slot'.concat(st.sel === c.id ? " sel" : "", '" x="').concat(bx + 4, '" y="').concat(byy + 4, '" width="').concat(bw - 8, '" height="').concat(bh - 8, '" rx="10"/><text class="slotq" x="').concat(bx + bw / 2, '" y="').concat(byy + bh / 2 + 10, '">?</text>');
+      else {
+        const k = put || c.k;
+        h += DEFS[k].draw(Object.assign(proto(k), { label: c.label, pct: c.pct, set: c.set, t: c.t }), () => 0);
+      }
+      h += "</g>";
+    }
+    return '<svg class="sym" viewBox="'.concat(x0, " ").concat(y0, " ").concat(x1 - x0, " ").concat(y1 - y0, '">').concat(h, "</svg>");
+  }, saveBest2 = function(id, v) {
+    if (!(BEST[id] >= v)) {
+      BEST[id] = v;
+      try {
+        localStorage.setItem("pn-spiele-best", JSON.stringify(BEST));
+      } catch (_) {
+      }
+    }
+  }, head2 = function(title, tag, score) {
+    return '<div class="top"><div><span class="tag">'.concat(tag, "</span><h2>").concat(title, '</h2></div><div class="row"><span class="score" id="sc">').concat(score == null ? "" : score + " P.", '</span><button class="btn small" id="home">← Alle Spiele</button></div></div>');
+  }, bindHome2 = function() {
+    $("#home").onclick = () => {
+      stopAll2();
+      home2();
+    };
+  }, stopAll2 = function() {
+    TIMERS.forEach(clearInterval);
+    TIMERS = [];
+  }, home2 = function() {
+    window.scrollTo(0, 0);
+    app.innerHTML = '<span class="tag">Steuerungstechnik · Pneumatik</span><h1><span class="hl">Pneumatik</span>-Spiele</h1>\n <p class="sub">Sechs Spiele zu Schaltzeichen, Anschlüssen, Zylindern, Drosseln und Logik – mit den Schaltzeichen nach ISO 1219 aus PneuSim.</p>\n <div class="games">'.concat(GAMES.map((g) => '<button class="gcard" data-g="'.concat(g.id, '"><div class="pic">').concat(g.pic(), "</div><b>").concat(g.n, "</b><small>").concat(g.d, '</small><span class="best">').concat(BEST[g.id] != null ? "Bestwert: " + BEST[g.id] + (g.id === "mem" ? " Züge" : " P.") : " ", "</span></button>")).join(""), '</div>\n <p class="hint">Alles läuft offline im Browser, auch auf dem iPad. Bestwerte werden nur auf diesem Gerät gespeichert.</p>');
+    app.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
+      window.scrollTo(0, 0);
+      GAMES.find((g) => g.id === b.dataset.g).start();
+    });
+  }, memSetup2 = function() {
+    app.innerHTML = head2("Symbol-Memory", "Spiel 1") + '<div class="sheet"><h3>Wie viele Paare und Spieler?</h3>\n <div class="row" style="margin-top:10px"><span>Paare:</span>'.concat([6, 8, 10].map((n) => '<button class="btn small" data-p="'.concat(n, '">').concat(n, "</button>")).join(""), '</div>\n <div class="row"><span>Spieler:</span>').concat([1, 2, 3, 4].map((n) => '<button class="btn small" data-s="'.concat(n, '">').concat(n, "</button>")).join(""), '</div>\n <p class="hint">Pro Zug zwei Karten aufdecken. Passt das Schaltzeichen zum Namen, gibt es einen Punkt und du bist nochmal dran.</p>\n <div class="row"><button class="btn primary" id="go">Los geht\'s</button></div></div>');
+    bindHome2();
+    let P2 = 8, S = 1;
+    const mark = () => {
+      app.querySelectorAll("[data-p]").forEach((b) => b.classList.toggle("primary", +b.dataset.p === P2));
+      app.querySelectorAll("[data-s]").forEach((b) => b.classList.toggle("primary", +b.dataset.s === S));
+    };
+    app.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
+      P2 = +b.dataset.p;
+      mark();
+    });
+    app.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => {
+      S = +b.dataset.s;
+      mark();
+    });
+    mark();
+    $("#go").onclick = () => memStart2(P2, S);
+  }, memStart2 = function(P2, S) {
+    const ks = shuf(MEMPOOL).slice(0, P2);
+    M = { cards: shuf(ks.flatMap((k) => [{ k, t: "s" }, { k, t: "n" }])).map((c, i) => Object.assign(c, { i, open: false, done: false })), open: [], lock: false, moves: 0, pl: Array.from({ length: S }, (_, i) => ({ n: S === 1 ? "Du" : "Spieler " + (i + 1), c: PCOL[i], p: 0 })), turn: 0 };
+    memDraw2();
+  }, memDraw2 = function() {
+    const done = M.cards.every((c) => c.done);
+    app.innerHTML = head2("Symbol-Memory", "Spiel 1", null) + '<div class="players">'.concat(M.pl.map((p, i) => '<span class="pl'.concat(i === M.turn && !done ? " on" : "", '"><i style="background:').concat(p.c, '"></i>').concat(esc(p.n), ": ").concat(p.p, "</span>")).join(""), '<span class="pl">Züge: ').concat(M.moves, "</span></div>\n ").concat(done ? memEnd2() : "", '<div class="mem">').concat(M.cards.map((c) => c.open || c.done ? '<button class="mcard '.concat(c.done ? "done" : "open", '" data-c="').concat(c.i, '" aria-label="').concat(esc(NAME[c.k]), '">').concat(c.t === "s" ? sym2(c.k) : esc(NAME[c.k]), "</button>") : '<button class="mcard back" data-c="'.concat(c.i, '" aria-label="verdeckte Karte"></button>')).join(""), "</div>");
+    bindHome2();
+    $("#sc").hidden = true;
+    app.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => memFlip2(+b.dataset.c));
+    if (done && $("#again")) $("#again").onclick = memSetup2;
+  }, memFlip2 = function(i) {
+    const c = M.cards[i];
+    if (M.lock || c.open || c.done) return;
+    c.open = true;
+    M.open.push(c);
+    if (M.open.length === 2) {
+      M.moves++;
+      const [a, b] = M.open;
+      if (a.k === b.k) {
+        a.done = b.done = true;
+        a.open = b.open = false;
+        M.open = [];
+        M.pl[M.turn].p++;
+        memDraw2();
+      } else {
+        M.lock = true;
+        memDraw2();
+        setTimeout(() => {
+          a.open = b.open = false;
+          M.open = [];
+          M.lock = false;
+          M.turn = (M.turn + 1) % M.pl.length;
+          memDraw2();
+        }, 1100);
+      }
+    } else memDraw2();
+  }, memEnd2 = function() {
+    const n = M.cards.length / 2;
+    if (M.pl.length === 1) saveBest2("mem", Math.min(BEST.mem || 999, M.moves));
+    const best = Math.max(...M.pl.map((p) => p.p)), win = M.pl.filter((p) => p.p === best).map((p) => p.n);
+    return '<div class="fb ok" style="margin-bottom:12px"><h3>Geschafft!</h3>'.concat(M.pl.length === 1 ? "Alle ".concat(n, " Paare in ").concat(M.moves, " Zügen (perfekt wären ").concat(n, ").") : "".concat(esc(win.join(" und ")), " ").concat(win.length > 1 ? "gewinnen" : "gewinnt", " mit ").concat(best, " Paaren."), ' <button class="btn small" id="again" style="margin-left:8px">Nochmal</button></div>');
+  }, portGame2 = function(lv) {
+    PG2 = { lv, put: {}, sel: null, chip: null, checked: false, score: PG2.score || 0 };
+    portDraw2();
+  }, portDraw2 = function() {
+    const L2 = PORTLV[PG2.lv];
+    if (!L2) {
+      return portMeaning2();
+    }
+    const ids = L2.marks.map((m) => m[0]), chips = shuf(ids);
+    if (!PG2.order) PG2.order = chips;
+    const svg = '<svg class="sym noport" viewBox="'.concat(L2.vb.join(" "), '">').concat(DEFS[L2.k].draw(proto(L2.k), () => 0)).concat(L2.marks.map((m, i) => {
+      const v = PG2.put[i], cls = PG2.checked ? v === m[0] ? "ok" : "no" : PG2.sel === i ? "sel" : "";
+      return '<g class="pm '.concat(cls, '" data-m="').concat(i, '" style="cursor:pointer"><circle cx="').concat(m[1], '" cy="').concat(m[2], '" r="11"/><text x="').concat(m[1], '" y="').concat(m[2], '">').concat(v || "?", "</text></g>");
+    }).join(""), "</svg>");
+    app.innerHTML = head2("Anschluss-Detektiv", "Spiel 2 · Stufe " + (PG2.lv + 1) + " von 4", PG2.score) + '<div class="sheet ports">\n <p class="task">'.concat(esc(L2.n), ': Setze die Anschlussnummern ein.</p><p class="hint">Erst einen Kreis antippen, dann die passende Nummer – oder umgekehrt.</p>').concat(svg, '\n <div class="chips">').concat(PG2.order.map((n) => '<button class="chip'.concat(PG2.chip === n ? " sel" : "").concat(Object.values(PG2.put).includes(n) ? " used" : "", '" data-n="').concat(n, '">').concat(n, "</button>")).join(""), '</div>\n <div id="fb"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="clr">Leeren</button><button class="btn primary" id="chk"').concat(Object.keys(PG2.put).length < L2.marks.length ? " disabled" : "", ">Prüfen</button></div></div>");
+    bindHome2();
+    const place = () => {
+      if (PG2.sel != null && PG2.chip) {
+        for (const k in PG2.put) if (PG2.put[k] === PG2.chip) delete PG2.put[k];
+        PG2.put[PG2.sel] = PG2.chip;
+        PG2.sel = null;
+        PG2.chip = null;
+      }
+      portDraw2();
+    };
+    app.querySelectorAll("[data-m]").forEach((g) => g.onclick = () => {
+      if (PG2.checked) return;
+      PG2.sel = +g.dataset.m;
+      place();
+    });
+    app.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => {
+      if (PG2.checked) return;
+      PG2.chip = b.dataset.n;
+      place();
+    });
+    $("#clr").onclick = () => {
+      PG2.put = {};
+      PG2.sel = null;
+      PG2.chip = null;
+      PG2.checked = false;
+      portDraw2();
+    };
+    $("#chk").onclick = () => {
+      PG2.checked = true;
+      const ok = L2.marks.filter((m, i) => PG2.put[i] === m[0]).length;
+      const all = ok === L2.marks.length;
+      PG2.score += ok * 5;
+      portDraw2();
+      $("#fb").innerHTML = '<div class="fb '.concat(all ? "ok" : "no", '"><h3>').concat(all ? "Alles richtig!" : ok + " von " + L2.marks.length + " richtig", "</h3>").concat(L2.n === "3/2-Wegeventil" ? "1 = Druckluft, 2 = Arbeitsleitung, 3 = Entlüftung." : "1 = Druckluft, 2 und 4 = Arbeitsanschlüsse, 3 und 5 = Entlüftung" + (PG2.lv === 2 ? ", 12 und 14 = Steueranschlüsse (14 verbindet 1 mit 4, 12 verbindet 1 mit 2)." : "."), '\n  <div class="row" style="margin-top:8px"><button class="btn primary" id="nx">').concat(PG2.lv < 2 ? "Nächste Stufe →" : "Zu den Bedeutungen →", "</button></div></div>");
+      $("#chk").hidden = true;
+      $("#clr").hidden = true;
+      $("#sc").textContent = PG2.score + " P.";
+      $("#nx").onclick = () => {
+        PG2 = { lv: PG2.lv + 1, put: {}, sel: null, chip: null, checked: false, score: PG2.score };
+        portDraw2();
+      };
+    };
+  }, portMeaning2 = function() {
+    const nums = ["1", "2", "3", "4", "5", "12", "14"], opts = ["Druckluftversorgung", "Arbeitsanschluss", "Entlüftung", "Steueranschluss (1 → 2)", "Steueranschluss (1 → 4)"];
+    app.innerHTML = head2("Anschluss-Detektiv", "Spiel 2 · Stufe 4 von 4", PG2.score) + '<div class="sheet"><p class="task">Was bedeuten die Anschlüsse? (DIN ISO 5599)</p>\n <table class="mean">'.concat(shuf(nums).map((n) => '<tr><td style="width:70px"><b style="font-size:1.3rem">'.concat(n, '</b></td><td><select data-q="').concat(n, '"><option value="">– wählen –</option>').concat(opts.map((o) => "<option>".concat(o, "</option>")).join(""), "</select></td></tr>")).join(""), '</table>\n <div id="fb"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" id="chk">Prüfen</button></div></div>');
+    bindHome2();
+    $("#chk").onclick = () => {
+      let ok = 0;
+      app.querySelectorAll("select").forEach((s) => {
+        const r = s.value === MEANING[s.dataset.q];
+        s.className = r ? "ok" : "no";
+        if (r) ok++;
+        s.disabled = true;
+      });
+      PG2.score += ok * 5;
+      $("#sc").textContent = PG2.score + " P.";
+      saveBest2("port", PG2.score);
+      $("#fb").innerHTML = '<div class="fb '.concat(ok === 7 ? "ok" : "no", '"><h3>').concat(ok, ' von 7 richtig</h3>Merksatz: Die Zahl am Steueranschluss sagt, was verbunden wird – 14 heißt „1 mit 4“, 12 heißt „1 mit 2“. Früher hießen die Anschlüsse P (1), A/B (4/2), R/S (5/3) und Z/Y (14/12).\n  <div class="row" style="margin-top:8px"><button class="btn primary" id="nx">Nochmal spielen</button></div></div>');
+      $("#chk").hidden = true;
+      $("#nx").onclick = () => {
+        PG2 = { score: 0 };
+        portGame2(0);
+      };
+    };
+  }, puzGame2 = function(lv, score) {
+    PZ = { lv, put: {}, sel: null, card: null, checked: false, score: score || 0 };
+    puzDraw2();
+  }, puzDraw2 = function() {
+    const L2 = PUZ[PZ.lv];
+    if (!L2) {
+      saveBest2("puz", PZ.score);
+      app.innerHTML = head2("Schaltplan-Puzzle", "Spiel 3", PZ.score) + '<div class="sheet"><h2>Alle 6 Schaltpläne geschafft!</h2><p class="big">'.concat(PZ.score, ' Punkte</p><div class="row"><button class="btn primary" id="again">Nochmal</button></div></div>');
+      bindHome2();
+      $("#again").onclick = () => puzGame2(0);
+      return;
+    }
+    const cls = {};
+    if (PZ.checked) for (const id of L2.slots) {
+      const c = L2.c.comps.find((z) => z.id === id);
+      cls[id] = PZ.put[id] === c.k ? "ok" : "no";
+    }
+    const slots = {};
+    for (const id of L2.slots) slots[id] = PZ.put[id] || null;
+    app.innerHTML = head2("Schaltplan-Puzzle", "Spiel 3 · Plan " + (PZ.lv + 1) + " von " + PUZ.length, PZ.score) + '<div class="board"><div><div class="plan" id="plan">'.concat(circuit2(L2.c, { slots, sel: PZ.sel, cls }), '</div></div>\n <div><div class="sheet"><span class="tag">').concat(esc(L2.n), '</span><p class="task">').concat(esc(L2.t), '</p><p class="hint">Bauteil antippen, dann ein Feld mit „?“ – oder umgekehrt. Ein Bauteil kann mehrfach passen.</p>\n <div class="parts">').concat(L2.cards.map((k) => '<button class="part'.concat(PZ.card === k ? " sel" : "", '" data-k="').concat(k, '">').concat(sym2(k, { noport: 1 })).concat(esc(NAME[k]), "</button>")).join(""), '</div>\n <div id="fb"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn primary" id="chk"').concat(L2.slots.every((id) => PZ.put[id]) && !PZ.checked ? "" : " disabled", ">Prüfen</button></div></div></div></div>");
+    bindHome2();
+    const place = () => {
+      if (PZ.sel != null && PZ.card) {
+        PZ.put[PZ.sel] = PZ.card;
+        PZ.sel = null;
+        PZ.card = null;
+      }
+      puzDraw2();
+    };
+    app.querySelectorAll("#plan g[data-i]").forEach((g) => g.onclick = () => {
+      const id = +g.dataset.i;
+      if (PZ.checked || !L2.slots.includes(id)) return;
+      if (PZ.put[id] && !PZ.card) {
+        delete PZ.put[id];
+        PZ.sel = id;
+        return puzDraw2();
+      }
+      PZ.sel = id;
+      place();
+    });
+    app.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => {
+      if (PZ.checked) return;
+      PZ.card = b.dataset.k;
+      place();
+    });
+    if (PZ.checked) puzFb2(L2);
+    $("#chk").onclick = () => {
+      PZ.checked = true;
+      const ok = L2.slots.filter((id) => PZ.put[id] === L2.c.comps.find((z) => z.id === id).k).length;
+      PZ.score += ok * 10 + (ok === L2.slots.length ? 10 : 0);
+      puzDraw2();
+    };
+  }, puzFb2 = function(L2) {
+    const ok = L2.slots.every((id) => PZ.put[id] === L2.c.comps.find((z) => z.id === id).k);
+    $("#fb").innerHTML = '<div class="fb '.concat(ok ? "ok" : "no", '"><h3>').concat(ok ? "Richtig!" : "Noch nicht ganz.", "</h3>").concat(ok ? "" : "Grün = richtig, Rot = falsch. ").concat(esc(L2.e), '\n <div class="row" style="margin-top:8px">').concat(ok ? "" : '<button class="btn" id="retry">Nochmal versuchen</button>', '<button class="btn primary" id="nx">Weiter →</button></div></div>');
+    if ($("#retry")) $("#retry").onclick = () => {
+      PZ.checked = false;
+      for (const id of L2.slots) if (PZ.put[id] !== L2.c.comps.find((z) => z.id === id).k) delete PZ.put[id];
+      puzDraw2();
+    };
+    $("#nx").onclick = () => puzGame2(PZ.lv + 1, PZ.score);
+  }, errGame2 = function(i, score) {
+    EG = { i, score: score || 0, tries: 0, found: false };
+    errDraw2();
+  }, errDraw2 = function() {
+    const S = ERR[EG.i];
+    if (!S) {
+      saveBest2("err", EG.score);
+      app.innerHTML = head2("Fehler-Detektiv", "Spiel 4", EG.score) + '<div class="sheet"><h2>Alle Fehler gefunden!</h2><p class="big">'.concat(EG.score, ' Punkte</p><div class="row"><button class="btn primary" id="again">Nochmal</button></div></div>');
+      bindHome2();
+      $("#again").onclick = () => errGame2(0);
+      return;
+    }
+    const cls = {};
+    if (EG.found) cls[S.bad] = "found ok";
+    (EG.wrong || []).forEach((id) => cls[id] = "no");
+    app.innerHTML = head2("Fehler-Detektiv", "Spiel 4 · Fall " + (EG.i + 1) + " von " + ERR.length, EG.score) + '<div class="board"><div><div class="plan" id="plan">'.concat(circuit2(S.c, { tap: 1, cls }), '</div></div>\n <div><div class="sheet"><p class="task">').concat(esc(S.t), '</p><p class="hint">').concat(EG.found ? "" : "Tippe auf das Bauteil, das hier falsch ist oder falsch angeschlossen wurde. Erster Versuch: 20 Punkte, danach weniger.", '</p><div id="fb"></div></div></div></div>');
+    bindHome2();
+    if (EG.found) {
+      $("#fb").innerHTML = '<div class="fb ok"><h3>Gefunden!</h3>'.concat(esc(S.e), '<div class="row" style="margin-top:8px"><button class="btn primary" id="nx">Nächster Fall →</button></div></div>');
+      $("#nx").onclick = () => errGame2(EG.i + 1, EG.score);
+      return;
+    }
+    app.querySelectorAll("#plan g[data-i]").forEach((g) => g.onclick = () => {
+      const id = +g.dataset.i;
+      if (id === S.bad) {
+        EG.found = true;
+        EG.score += Math.max(5, 20 - EG.tries * 5);
+      } else {
+        EG.tries++;
+        EG.wrong = (EG.wrong || []).concat(id);
+      }
+      errDraw2();
+      if (!EG.found) $("#fb").innerHTML = '<div class="fb no"><h3>Das passt so.</h3>Lies die Aufgabe nochmal: Welches Bauteil erfüllt sie nicht?</div>';
+    });
+  }, logGame2 = function() {
+    LG = { round: 0, score: 0, list: shuf(["fill-and", "fill-or", "which", "which", "mem", "mem", "cyl", "cyl"]).concat(["fill-" + pick(["and", "or"])]) };
+    logNext2();
+  }, logNext2 = function() {
+    if (LG.round >= LG.list.length) {
+      saveBest2("log", LG.score);
+      app.innerHTML = head2("Logik-Labor", "Spiel 5", LG.score) + '<div class="sheet"><h2>Labor abgeschlossen!</h2><p class="big">'.concat(LG.score, ' Punkte</p><div class="row"><button class="btn primary" id="again">Nochmal</button></div></div>');
+      bindHome2();
+      $("#again").onclick = logGame2;
+      return;
+    }
+    const t = LG.list[LG.round];
+    if (t.startsWith("fill")) logFill2(t.slice(5));
+    else if (t === "which") logWhich2();
+    else if (t === "mem") logMem2();
+    else logCyl2();
+  }, logShell2 = function(title, inner) {
+    app.innerHTML = head2("Logik-Labor", "Spiel 5 · Aufgabe " + (LG.round + 1) + " von " + LG.list.length, LG.score) + '<div class="sheet"><span class="tag">'.concat(title, "</span>").concat(inner, '<div id="fb"></div></div>');
+    bindHome2();
+  }, logDone2 = function(ok, txt) {
+    LG.score += ok ? 10 : 0;
+    $("#sc").textContent = LG.score + " P.";
+    $("#fb").innerHTML = '<div class="fb '.concat(ok ? "ok" : "no", '"><h3>').concat(ok ? "Richtig!" : "Leider falsch.", "</h3>").concat(txt, '<div class="row" style="margin-top:8px"><button class="btn primary" id="nx">Weiter →</button></div></div>');
+    $("#nx").onclick = () => {
+      LG.round++;
+      logNext2();
+    };
+  }, logFill2 = function(g) {
+    const G = GATES[g], rows = [[0, 0], [0, 1], [1, 0], [1, 1]], val = [null, null, null, null];
+    const draw = () => {
+      logShell2("Wertetabelle", '<div class="row"><div class="gate">'.concat(sym2(g), '</div><p class="task">').concat(G.v, " (").concat(G.n, '): Fülle die Spalte „Ausgang 2“ aus.</p></div>\n  <table class="tt"><tr><th>SJ1</th><th>SJ2</th><th>Ausgang 2</th></tr>').concat(rows.map((r, i) => "<tr><td>".concat(r[0], "</td><td>").concat(r[1], '</td><td><button data-r="').concat(i, '">').concat(val[i] == null ? "?" : val[i], "</button></td></tr>")).join(""), '</table>\n  <p class="hint">Antippen wechselt zwischen 0 und 1.</p><div class="row"><button class="btn primary" id="chk"').concat(val.includes(null) ? " disabled" : "", ">Prüfen</button></div>"));
+      app.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => {
+        const i = +b.dataset.r;
+        val[i] = val[i] === 1 ? 0 : 1;
+        draw();
+      });
+      $("#chk").onclick = () => {
+        let ok = true;
+        app.querySelectorAll("[data-r]").forEach((b) => {
+          const i = +b.dataset.r, r = +G.f(rows[i][0], rows[i][1]);
+          b.classList.add(val[i] === r ? "ok" : "no");
+          if (val[i] !== r) ok = false;
+          b.disabled = true;
+        });
+        $("#chk").hidden = true;
+        logDone2(ok, g === "and" ? "UND: Nur wenn beide Eingänge 1 sind, ist der Ausgang 1. Das Zweidruckventil braucht Druck an beiden Eingängen." : "ODER: Sobald mindestens ein Eingang 1 ist, ist der Ausgang 1. Beim Wechselventil reicht Druck an einem Eingang.");
+      };
+    };
+    draw();
+  }, logWhich2 = function() {
+    const g = pick(["and", "or"]), G = GATES[g], rows = [[0, 0], [0, 1], [1, 0], [1, 1]];
+    const opts = shuf([["and", "Zweidruckventil (UND)"], ["or", "Wechselventil (ODER)"], ["v52i", "Impulsventil (Speicher)"], ["drv", "Drosselrückschlagventil"]]);
+    logShell2("Welches Ventil?", '<p class="task">Welches Ventil hat diese Wertetabelle?</p><table class="tt"><tr><th>Eingang 1</th><th>Eingang 2</th><th>Ausgang 2</th></tr>'.concat(rows.map((r) => "<tr><td>".concat(r[0], "</td><td>").concat(r[1], "</td><td><b>").concat(+G.f(r[0], r[1]), "</b></td></tr>")).join(""), '</table>\n <div class="opts">').concat(opts.map((o) => '<button class="opt" data-o="'.concat(o[0], '">').concat(o[1], "</button>")).join(""), "</div>"));
+    app.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
+      const ok = b.dataset.o === g;
+      app.querySelectorAll("[data-o]").forEach((x) => {
+        x.disabled = true;
+        if (x.dataset.o === g) x.classList.add("ok");
+      });
+      if (!ok) b.classList.add("no");
+      logDone2(ok, g === "and" ? "Nur in der letzten Zeile (1 und 1) kommt eine 1 heraus – das ist UND, also das Zweidruckventil." : "Schon eine 1 an einem Eingang reicht – das ist ODER, also das Wechselventil.");
+    });
+  }, logMem2 = function() {
+    const ev = [];
+    let q = 0;
+    const n = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) {
+      const e = pick(["S", "R", "S", "L"]);
+      ev.push(e);
+      if (e === "S") q = 1;
+      else if (e === "R") q = 0;
+    }
+    const txt = { S: "SJ1 (Setzen, Anschluss 14) wird kurz gedrückt und losgelassen.", R: "SJ2 (Rücksetzen, Anschluss 12) wird kurz gedrückt und losgelassen.", L: "Eine Weile passiert nichts – alle Taster sind losgelassen." };
+    logShell2("Speicher (Impulsventil)", '<div class="row"><div class="gate">'.concat(sym2("v52i", { noport: 1 }), '</div><p class="task">Am Anfang ist −MM1 eingefahren. Dann passiert der Reihe nach:</p></div>\n <ol class="seq">').concat(ev.map((e) => "<li>".concat(txt[e], "</li>")).join(""), '</ol><p class="task">Wo steht −MM1 jetzt?</p>\n <div class="opts"><button class="opt" data-o="1">ausgefahren</button><button class="opt" data-o="0">eingefahren</button></div>'));
+    app.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
+      const ok = +b.dataset.o === q;
+      app.querySelectorAll("[data-o]").forEach((x) => {
+        x.disabled = true;
+        if (+x.dataset.o === q) x.classList.add("ok");
+      });
+      if (!ok) b.classList.add("no");
+      logDone2(ok, "Das Impulsventil merkt sich den letzten Impuls: Setzen (14) → ausgefahren, Rücksetzen (12) → eingefahren. Loslassen ändert nichts.");
+    });
+  }, logCyl2 = function() {
+    const g = pick(["and", "or"]), G = GATES[g], a = Math.random() < 0.5 ? 1 : 0, b = Math.random() < 0.5 ? 1 : 0, out = G.f(a, b);
+    logShell2("Was macht der Zylinder?", '<div class="row"><div class="gate">'.concat(sym2(g), '</div><p class="task">Das ').concat(G.v, " (").concat(G.n, ") steuert −QM1 an. SJ1 ist ").concat(a ? '<span class="hl">gedrückt</span>' : "nicht gedrückt", ", SJ2 ist ").concat(b ? '<span class="hl">gedrückt</span>' : "nicht gedrückt", '. Fährt −MM1 aus?</p></div>\n <div class="opts"><button class="opt" data-o="1">Ja, fährt aus</button><button class="opt" data-o="0">Nein, bleibt eingefahren</button></div>'));
+    app.querySelectorAll("[data-o]").forEach((x) => x.onclick = () => {
+      const ok = +x.dataset.o === +out;
+      app.querySelectorAll("[data-o]").forEach((y) => {
+        y.disabled = true;
+        if (+y.dataset.o === +out) y.classList.add("ok");
+      });
+      if (!ok) x.classList.add("no");
+      logDone2(ok, "".concat(G.n, ": SJ1 = ").concat(a, ", SJ2 = ").concat(b, " → Ausgang = ").concat(+out, "."));
+    });
+  }, blitzStart2 = function() {
+    app.innerHTML = head2("Blitzrunde", "Spiel 6") + '<div class="sheet blitz"><h2>60 Sekunden – richtig oder falsch?</h2>\n <p>Richtig: +10 Punkte, ab 3 richtigen in Folge +5 extra. Falsch: −5 Punkte.<br>Tastatur: <b>R</b> = richtig, <b>F</b> = falsch.</p>\n '.concat(BEST.blitz != null ? '<p class="hint">Dein Bestwert: '.concat(BEST.blitz, " Punkte</p>") : "", '<button class="btn primary" id="go" style="font-size:1.3rem">Start</button></div>');
+    bindHome2();
+    $("#go").onclick = blitzRun2;
+  }, blitzQ2 = function() {
+    if (Math.random() < 0.4) {
+      const k = pick(SYMQ), right = Math.random() < 0.5, shown = right ? k : pick(SYMQ.filter((x) => x !== k && !(NAME[x] === NAME[k])));
+      return { s: "Das ist: ".concat(NAME[shown]), sym: k, a: right ? 1 : 0 };
+    }
+    const f = pick(FACTS);
+    return { s: f[0], a: f[1] };
+  }, blitzRun2 = function() {
+    BZ = { score: 0, streak: 0, t: 60, n: 0, ok: 0, q: blitzQ2(), wrong: [] };
+    const end = Date.now() + 6e4;
+    const draw = () => {
+      app.innerHTML = head2("Blitzrunde", "Spiel 6", BZ.score) + '<div class="sheet blitz" id="bz"><div class="timer"><i id="tm" style="width:'.concat(BZ.t / 60 * 100, '%"></i></div>\n  <div class="hint">Serie: ').concat(BZ.streak, " · beantwortet: ").concat(BZ.n, "</div>").concat(BZ.q.sym ? '<div class="stmt-sym">'.concat(sym2(BZ.q.sym, { noport: 1 }), "</div>") : "", '<div class="stmt">').concat(esc(BZ.q.s), '</div>\n  <div class="tf"><button class="btn" data-a="1">✓ Richtig</button><button class="btn" data-a="0">✗ Falsch</button></div></div>');
+      bindHome2();
+      app.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => answer(+b.dataset.a));
+    };
+    const answer = (a) => {
+      if (BZ.t <= 0) return;
+      BZ.n++;
+      const ok = a === BZ.q.a;
+      if (ok) {
+        BZ.ok++;
+        BZ.streak++;
+        BZ.score += 10 + (BZ.streak >= 3 ? 5 : 0);
+      } else {
+        BZ.streak = 0;
+        BZ.score = Math.max(0, BZ.score - 5);
+        BZ.wrong.push(BZ.q);
+      }
+      BZ.q = blitzQ2();
+      draw();
+      const el = $("#bz");
+      if (el) el.classList.add(ok ? "flash-ok" : "flash-no");
+    };
+    BZ.key = (e) => {
+      if (e.key === "r" || e.key === "R") answer(1);
+      else if (e.key === "f" || e.key === "F") answer(0);
+    };
+    document.addEventListener("keydown", BZ.key);
+    draw();
+    const iv = setInterval(() => {
+      BZ.t = Math.max(0, (end - Date.now()) / 1e3);
+      const tm = $("#tm");
+      if (tm) tm.style.width = BZ.t / 60 * 100 + "%";
+      if (BZ.t <= 0) {
+        clearInterval(iv);
+        blitzEnd2();
+      }
+    }, 200);
+    TIMERS.push(iv);
+  }, blitzEnd2 = function() {
+    document.removeEventListener("keydown", BZ.key);
+    const rec = !(BEST.blitz >= BZ.score);
+    saveBest2("blitz", BZ.score);
+    const sol = (q) => q.sym ? "".concat(NAME[q.sym], " (Aussage war ").concat(q.a ? "richtig" : "falsch", ")") : "".concat(q.s, " → ").concat(q.a ? "richtig" : "falsch");
+    app.innerHTML = head2("Blitzrunde", "Spiel 6", BZ.score) + '<div class="sheet blitz"><h2>'.concat(rec && BZ.score > 0 ? "Neuer Bestwert!" : "Zeit abgelaufen!", '</h2><p class="big">').concat(BZ.score, " Punkte</p><p>").concat(BZ.ok, " von ").concat(BZ.n, " richtig</p>\n ").concat(BZ.wrong.length ? '<div style="text-align:left"><h3>Das solltest du dir merken:</h3><ul>'.concat(BZ.wrong.slice(0, 8).map((q) => "<li>".concat(esc(sol(q)), "</li>")).join(""), "</ul></div>") : "", '\n <div class="row" style="justify-content:center"><button class="btn primary" id="again">Nochmal</button></div></div>');
+    bindHome2();
+    $("#again").onclick = blitzRun2;
+  };
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, rot = rot2, portW = portW2, route = route2, sym = sym2, circuit = circuit2, saveBest = saveBest2, head = head2, bindHome = bindHome2, stopAll = stopAll2, home = home2, memSetup = memSetup2, memStart = memStart2, memDraw = memDraw2, memFlip = memFlip2, memEnd = memEnd2, portGame = portGame2, portDraw = portDraw2, portMeaning = portMeaning2, puzGame = puzGame2, puzDraw = puzDraw2, puzFb = puzFb2, errGame = errGame2, errDraw = errDraw2, logGame = logGame2, logNext = logNext2, logShell = logShell2, logDone = logDone2, logFill = logFill2, logWhich = logWhich2, logMem = logMem2, logCyl = logCyl2, blitzStart = blitzStart2, blitzQ = blitzQ2, blitzRun = blitzRun2, blitzEnd = blitzEnd2;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const comps = [];
+  const sim = false;
+  const TOUCH = false;
+  const at = (cl) => cl ? ' class="'.concat(cl, '"') : "";
+  const L = (a, b, c, d, cl) => '<line x1="'.concat(a, '" y1="').concat(b, '" x2="').concat(c, '" y2="').concat(d, '"').concat(at(cl), "/>");
+  const R = (x, y, w, h, cl) => '<rect x="'.concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '"').concat(at(cl), "/>");
+  const C = (x, y, r, cl) => '<circle cx="'.concat(x, '" cy="').concat(y, '" r="').concat(r, '"').concat(at(cl), "/>");
+  const P = (d, cl) => '<path d="'.concat(d, '"').concat(at(cl), "/>");
+  const PG = (pts, cl) => '<polygon points="'.concat(pts, '"').concat(at(cl), "/>");
+  const TX = (x, y, s, cl) => s === "" || s == null ? "" : '<text x="'.concat(x, '" y="').concat(y, '"').concat(at(cl), ">").concat(esc(s), "</text>");
+  const BLK = (x, y) => L(x, y, x, y - 8) + L(x - 5, y - 8, x + 5, y - 8);
+  const EXH = (x, y) => L(x, y, x, y + 6) + PG("".concat(x - 6, ",").concat(y + 6, " ").concat(x + 6, ",").concat(y + 6, " ").concat(x, ",").concat(y + 14));
+  const SPR = (x) => P("M".concat(x, ",0 l3,-6 l4,12 l4,-12 l4,12 l3,-6 l2,0"));
+  const SOL = (x, lbl) => R(x, -7, 12, 14) + L(x, 7, x + 12, -7) + TX(x + 6, -11, lbl, "mk");
+  const V32N = {
+    n: "3/2-Wegeventil, Taster, Ruhestellung offen",
+    act: "m",
+    bb: [-66, -48, 131, 96],
+    ports: { "1": [10, 40, "d"], "2": [10, -40, "u"] },
+    draw(c) {
+      const s = c.on ? 40 : 0;
+      return '<g transform="translate('.concat(s, ',0)">').concat(R(-40, -20, 40, 40) + R(0, -20, 40, 40) + AR2(-30, -20, -10, 20) + BLK(-30, 20) + AR2(10, 20, 10, -20) + BLK(30, 20) + SPR(40) + ACT2("m", -40, c), "</g>") + L(10, 20, 10, 40) + L(10, -20, 10, -40) + EXH(30, 20) + TX(14, 37, "1", "pn") + TX(14, -31, "2", "pn") + TX(40, 33, "3", "pn") + TX(-40, -27, c.label);
+    },
+    net(c, p, o) {
+      c.on ? o.x.push("2") : o.l.push(["1", "2"]);
+    }
+  };
+  const V22 = {
+    n: "2/2-Wegeventil, Taster",
+    act: "m",
+    bb: [-66, -48, 131, 96],
+    ports: { "1": [10, 40, "d"], "2": [10, -40, "u"] },
+    draw(c) {
+      const s = c.on ? 40 : 0;
+      return '<g transform="translate('.concat(s, ',0)">').concat(R(-40, -20, 40, 40) + R(0, -20, 40, 40) + AR2(-30, 20, -30, -20) + BLK(10, 20) + L(10, -20, 10, -12) + L(5, -12, 15, -12) + SPR(40) + ACT2("m", -40, c), "</g>") + L(10, 20, 10, 40) + L(10, -20, 10, -40) + TX(14, 37, "1", "pn") + TX(14, -31, "2", "pn") + TX(-40, -27, c.label);
+    },
+    net(c, p, o) {
+      if (c.on) o.l.push(["1", "2"]);
+    }
+  };
+  let YS = {}, ER = {}, SHORT = false, PS = {};
+  const EP = { "1": [0, -30, "u"], "2": [0, 30, "d"] };
+  const eL = (c, x) => TX(x || 12, 4, c.label);
+  const BTN = (c) => L(-4, 0, -18, 0, "dash") + L(-18, -6, -18, 6) + L(-18, -6, -23, -6) + L(-18, 6, -23, 6) + (c.lock ? P("M-13,-6 L-11,-2 L-9,-6") : "");
+  const ROL = () => L(-4, 0, -17, 0, "dash") + C(-21, 0, 4);
+  const PRX = () => L(-4, 0, -15, 0, "dash") + PG("-24,-8 -16,0 -24,8 -32,0") + R(-27, -2, 6, 4, "fill");
+  const COIL = (c, extra) => L(0, -30, 0, -7) + L(0, 7, 0, 30) + R(-12, -7, 24, 14, c.en ? "en" : "") + (extra || "");
+  const eDef = (n, o) => Object.assign({ n, el: 1, bb: [-34, -34, 80, 68], ports: EP, net() {
+  } }, o);
+  const EDEFS = {
+    p24: eDef("Spannung +24 V", { bb: [-20, -20, 44, 44], ports: { "1": [0, 20, "d"] }, draw: () => L(-14, 0, 14, 0, "bar") + L(0, 0, 0, 20) + TX(-14, -7, "+24 V", "pn") }),
+    p0: eDef("Spannung 0 V", { bb: [-20, -24, 44, 44], ports: { "1": [0, -20, "u"] }, draw: () => L(0, -20, 0, 0) + L(-14, 0, 14, 0, "bar") + TX(-9, 15, "0 V", "pn") }),
+    es: eDef("Taster (Schließer)", { act: "m", sw: (c) => !!c.on, draw: (c) => CT2(0, c.cl) + BTN(c) + eL(c) }),
+    nh: eDef("Not-Halt-Taster (Öffner, rastend)", { act: "m", sw: (c) => !c.on, draw: (c) => CT2(1, c.cl) + L(-4, 0, -16, 0, "dash") + P("M-16,-9 A9 9 0 0 0 -16,9") + L(-16, -9, -16, 9) + P("M-11,-5 L-9,-1 L-7,-5") + eL(c, 14) }),
+    eo: eDef("Taster (Öffner)", { act: "m", sw: (c) => !c.on, draw: (c) => CT2(1, c.cl) + BTN(c) + eL(c, 14) }),
+    gso: eDef("Grenztaster (Schließer)", { act: "r", rp: [-21, 0], sw: (c) => !!c.on, draw: (c) => CT2(0, c.cl) + ROL() + eL(c) }),
+    gsc: eDef("Grenztaster (Öffner)", { act: "r", rp: [-21, 0], sw: (c) => !c.on, draw: (c) => CT2(1, c.cl) + ROL() + eL(c, 14) }),
+    prox: eDef("Näherungsschalter (Schließer)", { act: "r", rp: [-24, 0], sw: (c) => !!c.on, draw: (c) => CT2(0, c.cl) + PRX() + eL(c) }),
+    krel: eDef("Relais (Spule)", { coil: 1, draw: (c) => COIL(c) + eL(c, 16) }),
+    ktd: eDef("Relais, anzugsverzögert", { coil: 1, bb: [-34, -34, 84, 68], draw: (c) => COIL(c, R(-26, -7, 14, 14, c.en ? "en" : "") + L(-26, -7, -12, 7) + L(-26, 7, -12, -7)) + eL(c, 16) + TX(16, 16, c.t + " s", "pn") }),
+    kno: eDef("Relaiskontakt (Schließer)", { kref: 1, sw: (c, K) => !!K[c.label], draw: (c) => CT2(0, c.cl) + eL(c) }),
+    knc: eDef("Relaiskontakt (Öffner)", { kref: 1, sw: (c, K) => !K[c.label], draw: (c) => CT2(1, c.cl) + eL(c, 14) }),
+    ys: eDef("Magnetspule (Ventil)", { load: 1, draw: (c) => COIL(c, L(-12, 7, 12, -7)) + eL(c, 16) }),
+    ktf: eDef("Relais, abfallverzögert", { coil: 1, bb: [-34, -34, 84, 68], draw: (c) => COIL(c, R(-26, -7, 14, 14, "fill")) + eL(c, 16) + TX(16, 16, c.t + " s", "pn") }),
+    pscon: eDef("Druckschalter (Kontakt, Schließer)", { pref: 1, sw: (c) => !!PS[c.label], draw: (c) => CT2(0, c.cl) + L(-4, 0, -14, 0, "dash") + R(-27, -7, 13, 14) + TX(-24, 4, "p", "pn") + eL(c) }),
+    horn: eDef("Hupe", { load: 1, draw: (c) => L(0, -30, 0, -8) + L(0, 8, 0, 30) + P("M-6,-8 L6,-8 L11,8 L-11,8 Z", c.en ? "lit" : "") + eL(c, 16) }),
+    emot: eDef("Elektromotor", { load: 1, draw: (c) => L(0, -30, 0, -11) + L(0, 11, 0, 30) + C(0, 0, 11, c.en ? "lit" : "") + TX(-5, 4, "M") + eL(c, 16) }),
+    lamp: eDef("Leuchtmelder", { load: 1, draw: (c) => L(0, -30, 0, -10) + L(0, 10, 0, 30) + C(0, 0, 10, c.en ? "lit" : "") + L(-7, -7, 7, 7) + L(-7, 7, 7, -7) + eL(c, 16) })
+  };
+  const DEFS = {
+    src: { n: "Druckluftquelle", bb: [-18, -34, 36, 52], ports: { "1": [0, -30, "u"] }, draw: () => C(0, 0, 14) + PG("0,-8 -7,5 7,5") + L(0, -14, 0, -30), net(c, p, o) {
+      o.s.push("1");
+    } },
+    cyl1: { n: "Einfachwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"] }, draw: (c) => cylBody2(c, true), net() {
+    } },
+    cyl2d: { n: "Doppeltwirkender Zylinder mit Endlagendämpfung", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"], B: [140, 40, "d"] }, draw: (c) => {
+      const px = 6 + (c.pos || 0) * 140;
+      return cylBody2(c, false) + R(px - 7, -6, 7, 12) + R(px + 8, -6, 7, 12) + AR2(2, 32, 16, 8) + AR2(144, 32, 158, 8);
+    }, net() {
+    } },
+    cyl2: { n: "Doppeltwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"], B: [140, 40, "d"] }, draw: (c) => cylBody2(c, false), net() {
+    } },
+    v32m: mk322("m", "3/2-Wegeventil, Taster"),
+    v32r: mk322("r", "3/2-Wegeventil, Rollenhebel"),
+    v32o: mk322("o", "3/2-Wegeventil, Rollenhebel mit Leerrücklauf"),
+    v32p: mk322("p", "3/2-Wegeventil, pneumatisch"),
+    wu: {
+      n: "Wartungseinheit (vereinfacht)",
+      bb: [-54, -48, 108, 72],
+      ports: { "1": [-50, 0, "l"], "2": [50, 0, "r"] },
+      draw: (c) => R(-32, -20, 64, 40, "dash") + L(-50, 0, -28, 0) + PG("-28,0 -18,-10 -8,0 -18,10") + L(-18, -10, -18, 10, "dash") + L(-8, 0, 2, 0) + R(2, -10, 20, 20) + AR2(5, 8, 19, -8) + L(22, 0, 50, 0) + L(12, -10, 12, -24) + C(12, -32, 8) + AR2(7, -27, 17, -37) + TX(-32, -27, c.label) + TX(-2, 30, String(c.set).replace(".", ",") + " bar", "pn") + TX(-48, -5, "1", "pn") + TX(42, -5, "2", "pn"),
+      net(c, p, o, v) {
+        o.s.push(["2", Math.min(c.set, v("1"))]);
+      }
+    },
+    v52m: mk522("m", "5/2-Wegeventil, Taster"),
+    v52p: mk522("p", "5/2-Wegeventil, pneumatisch"),
+    v52i: mk522("i", "5/2-Impulsventil"),
+    cmp: { n: "Kompressor (Druckerzeuger)", bb: [-30, -34, 52, 66], ports: { "1": [0, -30, "u"] }, draw: (c) => C(0, 0, 14) + PG("0,-14 -7,-3 7,-3") + L(-14, -1.5, -26, -1.5) + L(-14, 1.5, -26, 1.5) + L(0, -14, 0, -30) + TX(-14, 28, c.label), net(c, p, o) {
+      o.s.push("1");
+    } },
+    sil: { n: "Schalldämpfer", bb: [-14, -24, 40, 44], ports: { "1": [0, -20, "u"] }, draw: (c) => L(0, -20, 0, -8) + R(-9, -8, 18, 16) + L(-9, -3, 9, -3) + L(-9, 2, 9, 2) + PG("-6,8 6,8 0,15"), net(c, p, o) {
+      o.x.push("1");
+    } },
+    chk: { n: "Rückschlagventil", bb: [-16, -34, 56, 68], ports: { "1": [0, 30, "d"], "2": [0, -30, "u"] }, draw: (c) => L(0, 30, 0, 10) + P("M-8,2 L0,10 L8,2") + C(0, -4, 6) + L(0, -10, 0, -30) + TX(12, 4, c.label) + TX(4, 27, "1", "pn") + TX(4, -21, "2", "pn"), net(c, p, o) {
+      o.t.push(["1", "2"]);
+    } },
+    thr: {
+      n: "Drosselventil (einstellbar)",
+      bb: [-20, -44, 70, 88],
+      ports: { "1": [0, 40, "d"], "2": [0, -40, "u"] },
+      draw: (c) => L(0, -40, 0, -12) + L(0, 12, 0, 40) + P("M-5,-12 Q2,0 -5,12") + P("M5,-12 Q-2,0 5,12") + AR2(-12, 12, 12, -14) + TX(14, 4, c.pct + " %", "pn") + TX(14, -14, c.label),
+      net(c, p, o) {
+        o.t.push(["1", "2"]);
+      }
+    },
+    ball: {
+      n: "Absperrventil (Kugelhahn)",
+      act: "m",
+      bb: [-30, -34, 70, 68],
+      ports: { "1": [0, 30, "d"], "2": [0, -30, "u"] },
+      draw: (c) => L(0, 30, 0, 10) + L(0, -10, 0, -30) + PG("-8,-10 8,-10 0,0", c.on ? "" : "fill") + PG("-8,10 8,10 0,0", c.on ? "" : "fill") + L(0, 0, -16, 0) + L(-16, -6, -16, 6) + TX(12, 4, c.label) + TX(12, 16, c.on ? "offen" : "zu", "pn"),
+      net(c, p, o) {
+        if (c.on) o.l.push(["1", "2"]);
+      }
+    },
+    prv: {
+      n: "Druckregelventil",
+      bb: [-30, -44, 84, 88],
+      ports: { "1": [0, 40, "d"], "2": [0, -40, "u"] },
+      draw: (c) => L(0, 40, 0, 18) + L(0, -18, 0, -40) + R(-12, -18, 24, 36) + AR2(-3, 14, -3, -14) + L(3, 14, 3, 8) + L(-1, 8, 7, 8) + P("M12,0 l3,-6 l4,12 l4,-12 l4,12 l3,-6") + AR2(14, 10, 28, -10) + L(0, -28, -20, -28, "dash") + L(-20, -28, -20, 0, "dash") + L(-20, 0, -12, 0, "dash") + TX(30, 4, String(c.set).replace(".", ",") + " bar", "pn") + TX(30, -10, c.label) + TX(4, 37, "1", "pn") + TX(4, -31, "2", "pn"),
+      net(c, p, o, v) {
+        o.s.push(["2", Math.min(c.set, v("1"))]);
+      }
+    },
+    psen: {
+      n: "Druckschalter (pneumatischer Teil)",
+      bb: [-20, -26, 80, 60],
+      ports: { "1": [0, 30, "d"] },
+      draw: (c) => L(0, 30, 0, 12) + R(-14, -12, 28, 24) + L(-8, 6, 8, -6) + TX(-4, -15, "p", "pn") + TX(18, -2, c.label) + TX(18, 10, "ab " + String(c.set).replace(".", ",") + " bar", "pn"),
+      net() {
+      }
+    },
+    mot: {
+      n: "Druckluftmotor",
+      bb: [-22, -24, 58, 58],
+      ports: { "1": [0, 30, "d"] },
+      draw: (c) => {
+        const a = (c.ang || 0) * Math.PI / 180;
+        return C(0, 0, 14) + PG("0,14 -6,4 6,4") + L(14, -1.5, 28, -1.5) + L(14, 1.5, 28, 1.5) + L(0, 0, +(9 * Math.cos(a)).toFixed(2), +(9 * Math.sin(a)).toFixed(2)) + L(0, 14, 0, 30) + TX(-18, -18, c.label);
+      },
+      net() {
+      }
+    },
+    v22m: V22,
+    v32n: V32N,
+    and: {
+      n: "Zweidruckventil (UND)",
+      bb: [-44, -34, 88, 52],
+      ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
+      draw: (c) => R(-20, -10, 40, 20) + R(-15, -6, 10, 12) + R(5, -6, 10, 12) + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "&", "pn") + TX(-40, -6, c.label),
+      net(c, p, o, v) {
+        p("a") && p("b") ? o.s.push(["2", Math.min(v("a"), v("b"))]) : o.x.push("2");
+      }
+    },
+    or: {
+      n: "Wechselventil (ODER)",
+      bb: [-44, -34, 88, 52],
+      ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
+      draw: (c) => R(-20, -10, 40, 20) + C(-9, 0, 5) + P("M-20,-7 L-15,0 L-20,7") + P("M20,-7 L15,0 L20,7") + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "≥1", "pn") + TX(-40, -6, c.label),
+      net(c, p, o, v) {
+        p("a") || p("b") ? o.s.push(["2", Math.max(v("a"), v("b"))]) : o.x.push("2");
+      }
+    },
+    drv: {
+      n: "Drosselrückschlagventil",
+      bb: [-40, -44, 90, 88],
+      ports: { "1": [0, 40, "d"], "2": [0, -40, "u"] },
+      draw: (c) => L(0, -40, 0, -12) + L(0, 12, 0, 40) + P("M-5,-12 Q2,0 -5,12") + P("M5,-12 Q-2,0 5,12") + AR2(-12, 12, 12, -14) + L(0, -24, 20, -24) + L(20, -24, 20, -7) + C(20, -2, 5) + P("M13,1 L20,8 L27,1") + L(20, 8, 20, 24) + L(20, 24, 0, 24) + R(-14, -30, 48, 60, "dash") + TX(37, 4, c.pct + " %", "pn") + TX(-40, 4, c.label) + TX(4, 37, "1", "pn") + TX(4, -31, "2", "pn"),
+      net(c, p, o) {
+        o.t.push(["1", "2"]);
+      }
+    },
+    v32e: mk322("e", "3/2-Magnetventil, Federrückstellung"),
+    v52e: mk522("e", "5/2-Magnetventil, Federrückstellung"),
+    v52ee: mk522("ee", "5/2-Magnetimpulsventil"),
+    mano: { n: "Manometer", bb: [-18, -18, 80, 52], ports: { "1": [0, 30, "d"] }, draw: (c, p) => {
+      const v = Math.max(0, +p("1") || 0), a = (-135 + 270 * Math.min(v, 10) / 10) * Math.PI / 180;
+      return C(0, 0, 14) + L(-9.9, 9.9, -8.5, 8.5) + L(9.9, 9.9, 8.5, 8.5) + L(0, -14, 0, -11) + AR2(0, 0, +(10 * Math.sin(a)).toFixed(2), +(-10 * Math.cos(a)).toFixed(2)) + L(0, 14, 0, 30) + TX(18, -6, v.toFixed(1).replace(".", ",") + " bar", "val") + TX(18, 8, c.label);
+    }, net() {
+    } },
+    tank: { n: "Druckluftspeicher", bb: [-30, -34, 74, 64], ports: { "1": [0, -30, "u"] }, draw: (c) => '<rect x="-25" y="-16" width="50" height="32" rx="16" ry="16"/>' + L(0, -16, 0, -30) + TX(-25, 29, c.label) + TX(29, 4, String(c.t).replace(".", ",") + " l", "pn"), net() {
+    } },
+    ...EDEFS
+  };
+  const DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+  const ptsStr = (p) => p.map((q) => q.x + "," + q.y).join(" ");
+  const proto = (k) => ({ k, x: 0, y: 0, r: 0, label: "", link: null, at: 0, pct: 50, t: 1, set: 6, on: false, pos: 0, cl: false, sol: "Y1", sol2: "Y2", id: null });
+  const shuf = (a) => {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const NAME = {
+    src: "Druckluftquelle",
+    cmp: "Kompressor",
+    wu: "Wartungseinheit",
+    sil: "Schalldämpfer",
+    cyl1: "Einfachwirkender Zylinder",
+    cyl2: "Doppeltwirkender Zylinder",
+    v32m: "3/2-Wegeventil (Taster)",
+    v32r: "3/2-Wegeventil (Rollenhebel)",
+    v32p: "3/2-Wegeventil (pneumatisch)",
+    v52m: "5/2-Wegeventil (Taster)",
+    v52p: "5/2-Wegeventil (pneumatisch)",
+    v52i: "5/2-Impulsventil",
+    chk: "Rückschlagventil",
+    thr: "Drosselventil",
+    drv: "Drosselrückschlagventil",
+    and: "Zweidruckventil (UND)",
+    or: "Wechselventil (ODER)",
+    mano: "Manometer",
+    prv: "Druckregelventil",
+    tank: "Druckluftspeicher"
+  };
+  let TOTAL = 0;
+  const BEST = {};
+  try {
+    Object.assign(BEST, JSON.parse(localStorage.getItem("pn-spiele-best") || "{}"));
+  } catch (_) {
+  }
+  const app = $("#app");
+  let TIMERS = [];
+  const GAMES = [
+    { id: "mem", n: "Symbol-Memory", d: "Finde die Paare: Schaltzeichen und Name. Für 1 bis 4 Spieler.", pic: () => sym2("v52m", { noport: 1 }), start: () => memSetup2() },
+    { id: "port", n: "Anschluss-Detektiv", d: "Wo ist 1, 2, 3, 4, 5, 12, 14? Nummern an das Ventil setzen und Bedeutungen zuordnen.", pic: () => sym2("v32m"), start: () => portGame2(0) },
+    { id: "puz", n: "Schaltplan-Puzzle", d: "Setze die fehlenden Bauteile in den Schaltplan – vom einfachen Zylinder bis zur Speicherschaltung.", pic: () => sym2("drv"), start: () => puzGame2(0) },
+    { id: "err", n: "Fehler-Detektiv", d: "In jedem Schaltplan steckt ein Fehler. Tippe auf das falsche Bauteil.", pic: () => sym2("cyl2"), start: () => errGame2(0) },
+    { id: "log", n: "Logik-Labor", d: "UND, ODER und Speicher: Wertetabellen ausfüllen und Ventile erkennen.", pic: () => sym2("and"), start: () => logGame2() },
+    { id: "blitz", n: "Blitzrunde", d: "60 Sekunden: Richtig oder falsch? So viele wie möglich – mit Highscore.", pic: () => sym2("chk"), start: () => blitzStart2() }
+  ];
+  const MEMPOOL = ["src", "cmp", "wu", "sil", "cyl1", "cyl2", "v32m", "v32r", "v52m", "v52p", "v52i", "chk", "thr", "drv", "and", "or", "mano", "prv", "tank"];
+  const PCOL = ["#e4572e", "#2d6cb5", "#2f8a4c", "#f2b134"];
+  let M = {};
+  const PORTLV = [
+    { n: "3/2-Wegeventil", k: "v32m", vb: [-74, -70, 150, 140], marks: [["1", 10, 56], ["2", 10, -56], ["3", 40, 48]] },
+    { n: "5/2-Wegeventil", k: "v52m", vb: [-84, -70, 170, 140], marks: [["1", 30, 56], ["2", 50, -56], ["4", 10, -56], ["5", 4, 50], ["3", 58, 50]] },
+    { n: "5/2-Impulsventil", k: "v52i", vb: [-110, -72, 280, 144], marks: [["1", 30, 56], ["2", 50, -56], ["4", 10, -56], ["5", 4, 50], ["3", 58, 50], ["14", -92, -20], ["12", 148, -20]] }
+  ];
+  const MEANING = { "1": "Druckluftversorgung", "2": "Arbeitsanschluss", "4": "Arbeitsanschluss", "3": "Entlüftung", "5": "Entlüftung", "12": "Steueranschluss (1 → 2)", "14": "Steueranschluss (1 → 4)" };
+  let PG2 = {};
+  const W = (a, p, b, q, pts) => [a, p, b, q, pts];
+  const PUZ = [
+    {
+      n: "Einfachwirkender Zylinder, direkt",
+      t: "Der Zylinder −MM1 soll ausfahren, solange der Taster gedrückt ist, und mit der Feder zurückfahren.",
+      slots: [1, 2],
+      cards: ["cyl1", "cyl2", "v32m", "v52m", "and", "drv"],
+      c: { comps: [{ id: 1, k: "cyl1", x: -20, y: 0, label: "MM1" }, { id: 2, k: "v32m", x: -10, y: 110, label: "QM1" }, { id: 3, k: "src", x: 0, y: 220 }], wires: [W(2, "2", 1, "A"), W(3, "1", 2, "1")] },
+      e: "Ein einfachwirkender Zylinder hat nur einen Anschluss – dafür reicht ein 3/2-Wegeventil (1 Druckluft, 2 Zylinder, 3 Entlüftung)."
+    },
+    {
+      n: "Doppeltwirkender Zylinder, direkt",
+      t: "Taster drücken: −MM1 fährt aus. Loslassen: −MM1 fährt mit Druckluft wieder ein.",
+      slots: [1, 2],
+      cards: ["cyl1", "cyl2", "v32m", "v52m", "v52i", "chk"],
+      c: { comps: [{ id: 1, k: "cyl2", x: -20, y: 0, label: "MM1" }, { id: 2, k: "v52m", x: -20, y: 140, label: "QM1" }, { id: 3, k: "src", x: 10, y: 260 }], wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "1", 2, "1")] },
+      e: "Ein doppeltwirkender Zylinder braucht zwei Arbeitsanschlüsse – also ein 5/2-Wegeventil. Die Feder im Ventil sorgt dafür, dass er beim Loslassen zurückfährt."
+    },
+    {
+      n: "Abluftdrosselung",
+      t: "−MM1 soll in beide Richtungen langsam und gleichmäßig fahren. Setze Ventil und Drosseln richtig ein.",
+      slots: [3, 4, 5],
+      cards: ["drv", "thr", "chk", "v52m", "v32m", "and"],
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 300, y: 80, label: "MM1" }, { id: 3, k: "drv", x: 320, y: 200, pct: 40 }, { id: 4, k: "drv", x: 440, y: 200, pct: 40 }, { id: 5, k: "v52m", x: 340, y: 300, label: "QM1" }, { id: 6, k: "src", x: 370, y: 440 }],
+        wires: [W(5, "4", 3, "1"), W(3, "2", 1, "A"), W(5, "2", 4, "1"), W(4, "2", 1, "B"), W(6, "1", 5, "1")]
+      },
+      e: "Drosselrückschlagventile mit Anschluss 2 zum Zylinder drosseln die Abluft: Zuluft strömt frei über das Rückschlagventil, die Abluft muss durch die Drossel. Der Kolben ist zwischen zwei Luftpolstern eingespannt und ruckelt nicht (kein Stick-Slip)."
+    },
+    {
+      n: "Zweihandbedienung (UND)",
+      t: "−MM1 darf nur ausfahren, wenn SJ1 UND SJ2 gleichzeitig gedrückt sind.",
+      slots: [2, 3],
+      cards: ["and", "or", "v52p", "v52m", "v52i", "chk"],
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "MM1" }, { id: 2, k: "v52p", x: 0, y: 150, label: "QM1" }, { id: 3, k: "and", x: -150, y: 230 }, { id: 4, k: "v32m", x: -260, y: 330, label: "SJ1" }, { id: 5, k: "v32m", x: -60, y: 330, label: "SJ2" }, { id: 6, k: "src", x: 30, y: 460 }],
+        wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "2", 2, "14"), W(4, "2", 3, "a"), W(5, "2", 3, "b"), W(6, "1", 2, "1"), W(6, "1", 4, "1"), W(6, "1", 5, "1")]
+      },
+      e: "Das Zweidruckventil ist das UND-Glied: Nur mit Druck an beiden Eingängen kommt ein Signal an Steueranschluss 14. Weil das Stellglied über Steuerluft schaltet, braucht es ein pneumatisch betätigtes 5/2-Wegeventil (indirekte Ansteuerung)."
+    },
+    {
+      n: "Start von zwei Stellen (ODER)",
+      t: "−MM1 soll ausfahren, wenn SJ1 ODER SJ2 gedrückt wird.",
+      slots: [3, 4],
+      cards: ["and", "or", "v32m", "v52m", "drv", "sil"],
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "MM1" }, { id: 2, k: "v52p", x: 0, y: 150, label: "QM1" }, { id: 3, k: "or", x: -150, y: 230 }, { id: 4, k: "v32m", x: -260, y: 330, label: "SJ1" }, { id: 5, k: "v32m", x: -60, y: 330, label: "SJ2" }, { id: 6, k: "src", x: 30, y: 460 }],
+        wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "2", 2, "14"), W(4, "2", 3, "a"), W(5, "2", 3, "b"), W(6, "1", 2, "1"), W(6, "1", 4, "1"), W(6, "1", 5, "1")]
+      },
+      e: "Das Wechselventil ist das ODER-Glied: Druck an einem Eingang genügt. Die Kugel sperrt dabei den anderen Eingang, damit die Luft nicht über den zweiten Taster entweicht."
+    },
+    {
+      n: "Speicherschaltung (Setzen/Rücksetzen)",
+      t: "SJ1 kurz drücken: −MM1 fährt aus und bleibt draußen. SJ2 kurz drücken: −MM1 fährt ein.",
+      slots: [1, 2],
+      cards: ["cyl2", "cyl1", "v52i", "v52p", "v52m", "or"],
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "MM1" }, { id: 2, k: "v52i", x: 0, y: 150, label: "QM1" }, { id: 3, k: "v32m", x: -200, y: 300, label: "SJ1" }, { id: 4, k: "v32m", x: 240, y: 300, label: "SJ2" }, { id: 5, k: "src", x: 30, y: 420 }],
+        wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "2", 2, "14"), W(4, "2", 2, "12"), W(5, "1", 2, "1"), W(5, "1", 3, "1"), W(5, "1", 4, "1")]
+      },
+      e: "Das Impulsventil (ohne Feder) speichert die Schaltstellung: Ein Impuls an 14 setzt (1 → 4, Zylinder fährt aus), ein Impuls an 12 setzt zurück (1 → 2, Zylinder fährt ein)."
+    }
+  ];
+  let PZ = {};
+  const ERR = [
+    {
+      t: "Aufgabe: Ein doppeltwirkender Zylinder soll per Taster aus- und wieder einfahren.",
+      bad: 2,
+      c: { comps: [{ id: 1, k: "cyl2", x: -20, y: 0, label: "MM1" }, { id: 2, k: "v32m", x: -10, y: 120, label: "QM1" }, { id: 3, k: "src", x: 0, y: 230 }], wires: [W(2, "2", 1, "A"), W(3, "1", 2, "1")] },
+      e: "Das 3/2-Wegeventil hat nur einen Arbeitsanschluss. Anschluss B des doppeltwirkenden Zylinders bleibt frei – er kann nicht mit Druckluft einfahren. Richtig: 5/2-Wegeventil."
+    },
+    {
+      t: "Aufgabe: Zweihandbedienung – −MM1 darf nur fahren, wenn beide Hände an den Tastern sind.",
+      bad: 3,
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "MM1" }, { id: 2, k: "v52p", x: 0, y: 150, label: "QM1" }, { id: 3, k: "or", x: -150, y: 230 }, { id: 4, k: "v32m", x: -260, y: 330, label: "SJ1" }, { id: 5, k: "v32m", x: -60, y: 330, label: "SJ2" }, { id: 6, k: "src", x: 30, y: 460 }],
+        wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "2", 2, "14"), W(4, "2", 3, "a"), W(5, "2", 3, "b"), W(6, "1", 2, "1"), W(6, "1", 4, "1"), W(6, "1", 5, "1")]
+      },
+      e: "Hier sitzt ein Wechselventil (ODER) – schon ein Taster genügt, eine Hand wäre frei und in Gefahr. Für die Zweihandbedienung braucht man das Zweidruckventil (UND)."
+    },
+    {
+      t: "Aufgabe: −MM1 soll von zwei Stellen aus gestartet werden können (SJ1 oder SJ2).",
+      bad: 3,
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "MM1" }, { id: 2, k: "v52p", x: 0, y: 150, label: "QM1" }, { id: 3, k: "and", x: -150, y: 230 }, { id: 4, k: "v32m", x: -260, y: 330, label: "SJ1" }, { id: 5, k: "v32m", x: -60, y: 330, label: "SJ2" }, { id: 6, k: "src", x: 30, y: 460 }],
+        wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "2", 2, "14"), W(4, "2", 3, "a"), W(5, "2", 3, "b"), W(6, "1", 2, "1"), W(6, "1", 4, "1"), W(6, "1", 5, "1")]
+      },
+      e: "Das Zweidruckventil (UND) gibt nur ein Signal, wenn beide Taster gedrückt sind. Für „von zwei Stellen“ braucht man das Wechselventil (ODER)."
+    },
+    {
+      t: "Aufgabe: −MM1 fährt aus, solange SJ1 gedrückt ist – beim Loslassen soll er sofort zurückfahren.",
+      bad: 2,
+      c: {
+        comps: [{ id: 1, k: "cyl2", x: 0, y: 0, label: "MM1" }, { id: 2, k: "v52i", x: 0, y: 150, label: "QM1" }, { id: 3, k: "v32m", x: -200, y: 300, label: "SJ1" }, { id: 5, k: "src", x: 30, y: 420 }],
+        wires: [W(2, "4", 1, "A"), W(2, "2", 1, "B"), W(3, "2", 2, "14"), W(5, "1", 2, "1"), W(5, "1", 3, "1")]
+      },
+      e: "Das Impulsventil hat keine Feder und speichert seine Stellung – der Zylinder bleibt nach dem Loslassen draußen. Richtig wäre ein 5/2-Wegeventil mit Federrückstellung."
+    },
+    {
+      t: "Aufgabe: Der einfachwirkende Zylinder −MM1 soll beim Drücken von SJ1 ausfahren.",
+      bad: 4,
+      c: { comps: [{ id: 1, k: "cyl1", x: -20, y: 0, label: "MM1" }, { id: 4, k: "chk", x: 0, y: 100, r: 180 }, { id: 2, k: "v32m", x: -10, y: 210, label: "SJ1" }, { id: 3, k: "src", x: 0, y: 320 }], wires: [W(4, "1", 1, "A"), W(2, "2", 4, "2"), W(3, "1", 2, "1")] },
+      e: "Das Rückschlagventil ist falsch herum eingebaut: Es lässt nur von 1 nach 2 durch, hier also nur vom Zylinder weg. Die Druckluft kommt nie im Zylinder an."
+    },
+    {
+      t: "Aufgabe: −MM1 fährt aus, solange SJ1 gedrückt ist.",
+      bad: 4,
+      c: { comps: [{ id: 1, k: "cyl1", x: -20, y: 0, label: "MM1" }, { id: 2, k: "v32m", x: -10, y: 120, label: "SJ1" }, { id: 3, k: "src", x: 0, y: 230 }, { id: 4, k: "sil", x: 110, y: 100 }], wires: [W(2, "2", 1, "A"), W(4, "1", 2, "2"), W(3, "1", 2, "1")] },
+      e: "Der Schalldämpfer gehört an die Entlüftung (3 oder 5), nicht an die Arbeitsleitung. Hier bläst die Druckluft ins Freie, statt den Zylinder auszufahren."
+    },
+    {
+      t: "Aufgabe: Doppeltwirkender Zylinder, direkt mit 5/2-Wegeventil.",
+      bad: 2,
+      c: { comps: [{ id: 1, k: "cyl2", x: -20, y: 0, label: "MM1" }, { id: 2, k: "v52m", x: -20, y: 140, label: "QM1" }, { id: 3, k: "src", x: -120, y: 200 }], wires: [W(2, "4", 1, "A"), W(2, "1", 1, "B", [{ x: 120, y: 210 }]), W(3, "1", 2, "2", [{ x: -120, y: 80 }])] },
+      e: "Am Ventil ist falsch angeschlossen: Die Druckluft gehört an Anschluss 1, der Zylinder an die Arbeitsanschlüsse 2 und 4."
+    }
+  ];
+  let EG = {};
+  const GATES = { and: { n: "UND", v: "Zweidruckventil", f: (a, b) => a && b }, or: { n: "ODER", v: "Wechselventil", f: (a, b) => a || b } };
+  let LG = {};
+  const FACTS = [
+    ["Pneumatik überträgt Energie mit Druckluft.", 1],
+    ["Pneumatik überträgt Energie mit Öl.", 0],
+    ["Der Kompressor erzeugt die Druckluft.", 1],
+    ["Der Zylinder erzeugt die Druckluft.", 0],
+    ["Ein Ventil steuert oder regelt den Luftstrom.", 1],
+    ["Bei einer Regelung gibt es einen geschlossenen Wirkungskreis.", 1],
+    ["Bei einer Steuerung wird die Ausgangsgröße gemessen und zurückgeführt.", 0],
+    ["Die Wartungseinheit filtert die Luft und stellt den Druck ein.", 1],
+    ["Ein 3/2-Wegeventil hat drei Schaltstellungen.", 0],
+    ["Ein 3/2-Wegeventil hat drei Anschlüsse.", 1],
+    ["Die Anzahl der Kästchen im Schaltzeichen ist die Anzahl der Schaltstellungen.", 1],
+    ["Anschluss 1 ist die Druckluftversorgung.", 1],
+    ["Anschluss 3 ist ein Arbeitsanschluss.", 0],
+    ["Die Anschlüsse 2 und 4 führen zum Zylinder.", 1],
+    ["Die Anschlüsse 3 und 5 sind Entlüftungen.", 1],
+    ["Ein Signal an 14 verbindet 1 mit 4.", 1],
+    ["Ein Signal an 12 verbindet 1 mit 4.", 0],
+    ["Ein doppeltwirkender Zylinder wird in beide Richtungen mit Druckluft bewegt.", 1],
+    ["Ein einfachwirkender Zylinder fährt meist mit einer Feder zurück.", 1],
+    ["Für einen doppeltwirkenden Zylinder nimmt man ein 5/2-Wegeventil.", 1],
+    ["Für einen einfachwirkenden Zylinder reicht ein 3/2-Wegeventil.", 1],
+    ["Ein Drosselrückschlagventil drosselt in beide Richtungen gleich stark.", 0],
+    ["Man drosselt meist die Abluft, damit der Zylinder gleichmäßig fährt.", 1],
+    ["Stick-Slip ist ein Ruckeln durch Wechsel von Haften und Gleiten.", 1],
+    ["Das Zweidruckventil ist ein ODER-Glied.", 0],
+    ["Das Wechselventil ist ein ODER-Glied.", 1],
+    ["Für eine Zweihandbedienung braucht man ein UND-Glied.", 1],
+    ["Das Logikzeichen ≥1 steht für UND.", 0],
+    ["Das Logikzeichen & steht für UND.", 1],
+    ["Bei einem Speicher fährt der Zylinder sofort ein, wenn man den Setz-Taster loslässt.", 0],
+    ["Das Impulsventil behält seine Stellung ohne Feder.", 1],
+    ["Ein offenes Dreieck im Schaltzeichen steht für Pneumatik.", 1],
+    ["Ein ausgefülltes Dreieck steht für Pneumatik.", 0],
+    ["Ein Rückschlagventil lässt Luft nur in eine Richtung durch.", 1],
+    ["Der Schalldämpfer gehört an die Entlüftung.", 1],
+    ["Das Manometer zeigt den Druck an.", 1],
+    ["Ein Druckregelventil kann den Druck hinter sich auf z. B. 4 bar begrenzen.", 1]
+  ];
+  const SYMQ = ["src", "cmp", "wu", "sil", "cyl1", "cyl2", "v32m", "v52m", "v52i", "chk", "thr", "drv", "and", "or", "mano", "prv", "tank"];
+  let BZ = {};
+  const _stop = stopAll2;
+  stopAll2 = function() {
+    _stop();
+    if (BZ.key) document.removeEventListener("keydown", BZ.key);
+  };
+  home2();
+}
+</script>
+</body>
+</html>
