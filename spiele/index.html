@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pneumatik-Spiele</title>
+<style>
+:root{--paper:#fbfbf8;--grid:#dfe6ec;--ink:#1f2a36;--soft:#4e5b68;--marker:#ffe36e;--card:#fff;--shade:rgba(31,42,54,.09)}
+@media (prefers-color-scheme:dark){:root{--paper:#1b2229;--grid:#26313b;--ink:#e8edf2;--soft:#a7b3bf;--marker:#8a7420;--card:#222b34;--shade:rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 48px}
+h1{font:700 clamp(2rem,6vw,3rem)/1.1 "Comic Sans MS","Segoe Print",cursive;margin:0}
+.hl{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 90%,transparent 90%);padding:0 .12em}
+p{color:var(--soft)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:18px}
+a.card{display:block;text-decoration:none;color:inherit;border:2px solid var(--ink);border-radius:10px 14px 11px 15px/14px 10px 15px 11px;background:var(--card);box-shadow:3px 4px 0 var(--shade);padding:16px;margin:0 14px 14px 0}
+a.card:hover{background:var(--marker)}
+a.card b{display:block;font:700 1.4rem "Comic Sans MS","Segoe Print",cursive}
+a.card span{color:var(--soft);font-size:.95rem}
+a.back{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1><span class="hl">Pneumatik</span>-Spiele</h1>
+<p>Spiele für den Unterricht in Steuerungstechnik. Alles läuft direkt im Browser – auch auf dem iPad und nach dem ersten Laden ohne Internet.</p>
+<div class="list">
+ <a class="card" href="jeopardy.html"><b>Pneumatik-Jeopardy</b><span>25 Fragen in 5 Kategorien für 2–6 Teams. Fragen lassen sich im Editor ändern.</span></a>
+ <a class="card" href="quiz.html"><b>Pneumatik-Quiz</b><span>Rundenbasiertes Quizraster mit Schaltzeichen, Schaltplänen, Joker-Feldern und Finalrunde.</span></a>
+ <a class="card" href="spielesammlung.html"><b>Spielesammlung</b><span>Symbol-Memory, Anschluss-Detektiv, Schaltplan-Puzzle, Fehler-Detektiv, Logik-Labor und Blitzrunde.</span></a>
+</div>
+<p><a class="back" href="../">← Zum Schaltplaneditor PneuSim</a></p>
+</div>
+</body>
+</html>

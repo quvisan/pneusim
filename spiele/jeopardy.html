@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pneumatik-Jeopardy</title>
+<style>
+:root{--bg:#071923;--panel:#0d2a3a;--board:#102f42;--tile:#15506b;--hover:#1d6685;--done:#0b2634;--orange:#ff8a3d;--gold:#ffd166;--text:#f4f1e9;--muted:#9fc1cf;--line:#24576d;--good:#5fb488;--bad:#e0654f}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#123b50,#071923 60%);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;padding:20px}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);padding:10px 15px}button:hover{border-color:var(--orange)}button.primary{background:var(--orange);color:#251006;border-color:var(--orange);font-weight:800}.danger{border-color:var(--bad);color:var(--bad)}.good{border-color:var(--good);color:var(--good)}
+.app{max-width:1200px;margin:auto}.screen{display:none}.screen.active{display:block}
+.hero{text-align:center;padding:45px 10px 25px}.hero h1{font-size:clamp(38px,7vw,76px);margin:0;color:var(--orange);letter-spacing:.03em}.hero p{color:var(--muted)}
+.panel{background:rgba(13,42,58,.95);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}.menu-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.menu-buttons button{min-height:65px;font-size:17px}
+.team-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.team-picker button.selected{background:var(--orange);color:#241107;border-color:var(--orange)}
+.team-editor{display:grid;gap:10px}.team-input{display:flex;gap:10px;align-items:center}.team-input span{width:70px;color:var(--gold);font-weight:bold}.team-input input,.editor input,.editor textarea,.editor select{width:100%;background:#081d28;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}.editor textarea{min-height:90px;resize:vertical}
+.board{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:8px;background:var(--board);padding:12px;border:2px solid #0a2634;border-radius:14px}.cat{background:var(--panel);color:var(--gold);padding:15px 7px;text-align:center;border-radius:8px;font-weight:800}.tile{background:var(--tile);border:0;color:var(--gold);font-size:27px;font-weight:800;min-height:85px}.tile:hover:not(:disabled){background:var(--hover)}.tile:disabled{background:var(--done);color:#284a59}
+.topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:15px}.topbar h2{color:var(--orange);margin:0}.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}.team-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.team-card .score{font-size:30px;color:var(--orange);font-weight:800}
+.overlay{position:fixed;inset:0;background:#020a0ecf;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.modal{background:var(--board);border:2px solid var(--line);border-radius:16px;padding:25px;max-width:700px;width:100%;max-height:90vh;overflow:auto}.modal h2{color:var(--orange)}.question{font-size:22px;line-height:1.5;margin:20px 0}.answer{background:var(--panel);border:1px dashed var(--line);padding:15px;border-radius:9px;margin:15px 0}.award{display:grid;gap:8px}.award-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:9px;border-radius:8px}.rank{display:flex;gap:15px;align-items:center;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:10px;margin:8px 0}.rank .place{font-size:25px;color:var(--gold);font-weight:900;width:35px}.rank .name{flex:1;font-weight:800}.rank .score{color:var(--orange);font-weight:900;font-size:22px}
+.editor-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.cat-editor{border:1px solid var(--line);padding:15px;border-radius:12px;margin:12px 0}.q-editor{display:grid;grid-template-columns:80px 1fr auto;gap:8px;margin:8px 0}.q-editor textarea{min-height:55px}.small{font-size:12px;color:var(--muted)}.end{text-align:center}.winner{font-size:clamp(35px,7vw,65px);color:var(--gold);font-weight:900;margin:20px}.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}.podium div{padding:25px 10px;background:var(--panel);border-radius:10px}.p1{min-height:170px}.p2{min-height:130px}.p3{min-height:105px}
+@media(max-width:650px){.board{grid-template-columns:repeat(5,minmax(75px,1fr));overflow-x:auto}.q-editor{grid-template-columns:1fr}.team-picker{grid-template-columns:repeat(3,1fr)}body{padding:10px}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="menu" class="screen active">
+<div class="hero"><h1>Pneumatik-Jeopardy</h1><p>Eigenes Jeopardy-Spiel erstellen, spielen und als HTML-Datei speichern.</p></div>
+<div class="panel">
+<h2>Neues Spiel</h2>
+<p>Wie viele Teams sollen spielen?</p>
+<div class="team-picker" id="teamPicker">
+<button data-n="2" class="selected">2 Teams</button><button data-n="3">3 Teams</button><button data-n="4">4 Teams</button><button data-n="5">5 Teams</button><button data-n="6">6 Teams</button>
+</div>
+<h3>Teamnamen</h3><p></p><div id="menuTeams" class="team-editor"><div class="team-input"><span>Team 1</span><input maxlength="24" value="Team 1"></div><div class="team-input"><span>Team 2</span><input maxlength="24" value="Team 2"></div></div><p></p>
+<div class="menu-buttons">
+<button class="primary" id="startGame">🎮 Spiel starten</button>
+<button id="openEditor">📝 Fragen &amp; Antworten bearbeiten</button>
+<button id="newQuestions">↻ Fragen auf Standard zurücksetzen</button>
+</div>
+</div>
+</section>
+
+<section id="game" class="screen">
+<div class="topbar"><div><h2>Jeopardy</h2><span id="progress"></span></div><div><button id="menuBtn">🏠 Hauptmenü</button><button id="rankBtn">🏆 Rangliste</button><button id="resetGame">↻ Neues Spiel</button></div></div>
+<div id="board" class="board"></div><div id="teams" class="teams"></div>
+</section>
+
+<section id="editor" class="screen">
+<div class="topbar"><h2>Fragen &amp; Antworten Editor</h2><div>
+<button id="editorBack">← Hauptmenü</button>
+<button class="good" id="saveQuestions">💾 Fragen speichern</button>
+<button id="importQuestions">📂 Fragen importieren</button>
+<button class="primary" id="downloadHtml">🌐 HTML exportieren</button>
+<input id="questionsFile" type="file" accept=".json,.html,text/html,application/json" class="hidden">
+</div></div>
+<div class="panel">
+<p class="small">Mit „Fragen speichern“ werden alle Kategorien, Fragen und Antworten als Datei gespeichert. Diese Datei kannst du später mit „Fragen importieren“ wieder laden. Zusätzlich kannst du das komplette Spiel als HTML exportieren.</p>
+<div id="categoriesEditor"></div>
+<button class="primary" id="addCategory">+ Kategorie hinzufügen</button>
+</div>
+</section>
+
+<div id="questionModal" class="overlay hidden"><div class="modal">
+<div class="small" id="qCategory"></div><h2 id="qValue"></h2><div class="question" id="qQuestion"></div>
+<button class="primary" id="showAnswer">Antwort aufdecken</button>
+<div id="answerArea" class="hidden"><div class="answer"><b>Antwort</b><br><span id="qAnswer"></span></div><h3>Punkte vergeben</h3><div id="awards" class="award"></div></div>
+<div style="text-align:right;margin-top:15px"><button id="closeQuestion">Schließen ohne Wertung</button></div>
+</div></div>
+
+<div id="rankModal" class="overlay hidden"><div class="modal"><h2>Rangliste</h2><div id="ranking"></div><button class="primary" id="closeRank">Schließen</button></div></div>
+
+<div id="endModal" class="overlay hidden"><div class="modal end"><h2>🏆 SPIEL ENDE 🏆</h2><div class="winner" id="winner"></div><div id="endRanking"></div><div style="margin-top:20px"><button class="primary" id="again">🔄 Nochmal spielen</button><button id="endMenu">🏠 Hauptmenü</button></div></div></div>
+</div>
+
+<script>
+"use strict";
+document.addEventListener("DOMContentLoaded",()=>{
+const DEFAULT_DATA = [
+  {
+    "name": "Pneumatik-Grundlagen",
+    "questions": [
+      {
+        "value": 100,
+        "q": "Mit welchem Arbeitsmedium arbeitet die Pneumatik?",
+        "a": "Mit Druckluft. (Mit Öl spricht man von Hydraulik.)"
+      },
+      {
+        "value": 200,
+        "q": "Welches Bauteil erzeugt die Druckluft?",
+        "a": "Der Kompressor (Verdichter)."
+      },
+      {
+        "value": 300,
+        "q": "Nenne die Aufgaben der Wartungseinheit.",
+        "a": "Druckluft filtern (Wasser abscheiden), Druck einstellen und am Manometer anzeigen, evtl. ölen."
+      },
+      {
+        "value": 400,
+        "q": "Was ist der Unterschied zwischen einer Steuerung und einer Regelung?",
+        "a": "Steuerung: offener Wirkungsablauf ohne Rückführung. Regelung: geschlossener Kreis – der Istwert wird gemessen, mit dem Sollwert verglichen und nachgestellt."
+      },
+      {
+        "value": 500,
+        "q": "Nenne zwei Vorteile und einen Nachteil der Pneumatik.",
+        "a": "Vorteile z. B.: Luft überall verfügbar, sauber, überlastsicher, schnelle Bewegungen. Nachteil z. B.: Luft ist zusammendrückbar (ungleichmäßige Geschwindigkeit), nur kleine Kräfte, laute Abluft."
+      }
+    ]
+  },
+  {
+    "name": "Wegeventile & Anschlüsse",
+    "questions": [
+      {
+        "value": 100,
+        "q": "Was bedeutet die Bezeichnung „5/2-Wegeventil“?",
+        "a": "5 Anschlüsse und 2 Schaltstellungen."
+      },
+      {
+        "value": 200,
+        "q": "Wofür steht Anschluss 1 an einem Wegeventil?",
+        "a": "Für die Druckluftversorgung (früher P)."
+      },
+      {
+        "value": 300,
+        "q": "Welche Aufgabe haben die Anschlüsse 3 und 5?",
+        "a": "Entlüftung – dort strömt die Abluft ins Freie (früher R und S), meist über einen Schalldämpfer."
+      },
+      {
+        "value": 400,
+        "q": "Was bewirkt ein Signal am Steueranschluss 14?",
+        "a": "Anschluss 1 wird mit 4 verbunden. (12 verbindet 1 mit 2.)"
+      },
+      {
+        "value": 500,
+        "q": "Wie ist ein 3/2-Wegeventil „Ruhestellung geschlossen“ in Ruhe geschaltet?",
+        "a": "Anschluss 1 ist gesperrt, 2 ist mit 3 verbunden (entlüftet). Erst beim Betätigen wird 1 mit 2 verbunden."
+      }
+    ]
+  },
+  {
+    "name": "Zylinder & Drossel",
+    "questions": [
+      {
+        "value": 100,
+        "q": "Wie viele Arbeitsanschlüsse hat ein doppeltwirkender Zylinder?",
+        "a": "Zwei – er wird in beide Richtungen mit Druckluft bewegt."
+      },
+      {
+        "value": 200,
+        "q": "Wodurch fährt ein einfachwirkender Zylinder meist zurück?",
+        "a": "Durch eine eingebaute Feder (oder eine äußere Kraft)."
+      },
+      {
+        "value": 300,
+        "q": "Welches Wegeventil steuert typischerweise einen doppeltwirkenden Zylinder?",
+        "a": "Ein 5/2-Wegeventil (ein 3/2-Wegeventil hat nur einen Arbeitsanschluss)."
+      },
+      {
+        "value": 400,
+        "q": "Was macht ein Drosselrückschlagventil?",
+        "a": "Es drosselt den Luftstrom in einer Richtung; in der Gegenrichtung öffnet das Rückschlagventil und die Luft strömt fast frei."
+      },
+      {
+        "value": 500,
+        "q": "Warum drosselt man am Zylinder meist die Abluft und nicht die Zuluft?",
+        "a": "Der Kolben ist zwischen zwei Luftpolstern eingespannt – er fährt gleichmäßiger, der Stick-Slip-Effekt (Ruckeln durch Haften und Gleiten) wird vermindert."
+      }
+    ]
+  },
+  {
+    "name": "Logik & Speicher",
+    "questions": [
+      {
+        "value": 100,
+        "q": "Welches Logikzeichen steht für UND – und welches für ODER?",
+        "a": "& steht für UND, ≥1 steht für ODER."
+      },
+      {
+        "value": 200,
+        "q": "Welches Ventil ist das ODER-Glied der Pneumatik?",
+        "a": "Das Wechselventil – Druck an einem Eingang reicht."
+      },
+      {
+        "value": 300,
+        "q": "Welche Verknüpfung und welches Ventil braucht man für eine Zweihandbedienung?",
+        "a": "UND – das Zweidruckventil. Beide Hände müssen an den Tastern sein."
+      },
+      {
+        "value": 400,
+        "q": "UND-Verknüpfung: SJ1 = 1, SJ2 = 0. Welches Signal hat der Ausgang?",
+        "a": "0 – bei UND müssen alle Eingänge 1 sein."
+      },
+      {
+        "value": 500,
+        "q": "Was passiert bei einer Speicherschaltung mit Impulsventil, wenn man den Setz-Taster loslässt?",
+        "a": "Nichts – der Zylinder bleibt ausgefahren, bis das Rücksetz-Signal (Anschluss 12) kommt. Das Impulsventil hat keine Feder und behält seine Stellung."
+      }
+    ]
+  },
+  {
+    "name": "Schaltzeichen & Bauteile",
+    "questions": [
+      {
+        "value": 100,
+        "q": "Woran erkennt man die Anzahl der Schaltstellungen im Schaltzeichen eines Wegeventils?",
+        "a": "An der Anzahl der Kästchen (Rechtecke)."
+      },
+      {
+        "value": 200,
+        "q": "Was bedeutet ein offenes (nicht ausgefülltes) Dreieck im Schaltzeichen – und ein ausgefülltes?",
+        "a": "Offen = Pneumatik (Druckluft), ausgefüllt = Hydraulik (Öl)."
+      },
+      {
+        "value": 300,
+        "q": "Wie sieht das Schaltzeichen eines Rückschlagventils aus, und was macht es?",
+        "a": "Kugel mit Ventilsitz – es lässt Luft nur in eine Richtung durch."
+      },
+      {
+        "value": 400,
+        "q": "Woran erkennt man im Schaltzeichen, dass eine Drossel einstellbar ist?",
+        "a": "Am schrägen Pfeil durch das Drosselsymbol."
+      },
+      {
+        "value": 500,
+        "q": "Was ist der Unterschied zwischen einem 5/2-Wegeventil mit Federrückstellung und einem 5/2-Impulsventil?",
+        "a": "Das Ventil mit Feder schaltet ohne Signal zurück in die Ruhestellung. Das Impulsventil hat keine Feder, wird beidseitig (14 und 12) angesteuert und speichert seine Stellung."
+      }
+    ]
+  }
+]
+const DATA_KEY="pneumatik_jeopardy_questions_v1";
+const STATE_KEY="pneumatik_jeopardy_state_v1";
+let data=loadData(), teams=[], teamCount=2, state=null, current=null;
+
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function loadData(){try{let x=localStorage.getItem(DATA_KEY);return x?JSON.parse(x):clone(DEFAULT_DATA)}catch(e){return clone(DEFAULT_DATA)}}
+function saveData(){localStorage.setItem(DATA_KEY,JSON.stringify(data))}
+function $(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active")}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+function renderMenuTeams(){
+ let old=teams.length?teams.map(x=>x.name):[];
+ if(!old.length) old=Array.from({length:teamCount},(_,i)=>"Team "+(i+1));
+ $("menuTeams").innerHTML="";
+ for(let i=0;i<teamCount;i++){
+  let d=document.createElement("div");d.className="team-input";
+  d.innerHTML="<span>Team "+(i+1)+"</span><input maxlength='24' value='"+esc(old[i]||("Team "+(i+1)))+"'>";
+  $("menuTeams").appendChild(d);
+ }
+}
+function readMenuTeams(){teams=[...$("menuTeams").querySelectorAll("input")].map((x,i)=>({id:i,name:x.value.trim()||"Team "+(i+1),score:0}))}
+document.querySelectorAll("#teamPicker button").forEach(b=>b.onclick=()=>{teamCount=+b.dataset.n;document.querySelectorAll("#teamPicker button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");renderMenuTeams()});
+renderMenuTeams();
+
+$("startGame").onclick=()=>{readMenuTeams();state={played:{}};show("game");renderGame()};
+$("menuBtn").onclick=()=>show("menu");
+$("editorBack").onclick=()=>show("menu");
+$("openEditor").onclick=()=>{renderEditor();show("editor")};
+
+function renderGame(){
+ let board=$("board");board.innerHTML="";
+ data.forEach(c=>{let h=document.createElement("div");h.className="cat";h.textContent=c.name;board.appendChild(h)});
+ let rows=Math.max(...data.map(c=>c.questions.length));
+ for(let r=0;r<rows;r++)data.forEach((c,ci)=>{
+  let q=c.questions[r],b=document.createElement("button");b.className="tile";
+  if(!q){b.disabled=true;b.textContent="";}else{let key=ci+"-"+r;b.textContent=state.played[key]?"✓":q.value;b.disabled=!!state.played[key];b.onclick=()=>openQuestion(ci,r)}
+  board.appendChild(b)
+ });
+ $("progress").textContent=Object.keys(state.played).length+" / "+data.reduce((a,c)=>a+c.questions.length,0)+" gespielt";
+ $("teams").innerHTML=teams.map(t=>"<div class='team-card'><b>"+esc(t.name)+"</b><div class='score'>"+t.score+" P.</div></div>").join("");
+}
+function openQuestion(ci,qi){
+ let q=data[ci].questions[qi];current={ci,qi};$("qCategory").textContent=data[ci].name;$("qValue").textContent=q.value+" Punkte";$("qQuestion").textContent=q.q;$("qAnswer").textContent=q.a;
+ $("answerArea").classList.add("hidden");$("showAnswer").classList.remove("hidden");$("questionModal").classList.remove("hidden");
+ $("awards").innerHTML=teams.map((t,i)=>"<div class='award-row'><b>"+esc(t.name)+"</b><span><button class='good' onclick='award("+i+","+q.value+")'>+"+q.value+"</button> <button class='danger' onclick='award("+i+",-"+q.value+")'>−"+q.value+"</button></span></div>").join("");
+}
+$("showAnswer").onclick=()=>{$("answerArea").classList.remove("hidden");$("showAnswer").classList.add("hidden")};
+function award(i,points){teams[i].score+=points;finishQuestion()}
+window.award=award;
+function finishQuestion(){state.played[current.ci+"-"+current.qi]=true;$("questionModal").classList.add("hidden");renderGame();if(Object.keys(state.played).length>=data.reduce((a,c)=>a+c.questions.length,0))setTimeout(showEnd,250)}
+$("closeQuestion").onclick=finishQuestion;
+$("rankBtn").onclick=showRank;$("closeRank").onclick=()=>$("rankModal").classList.add("hidden");
+function sorted(){return teams.slice().sort((a,b)=>b.score-a.score)}
+function rankHTML(){return sorted().map((t,i)=>"<div class='rank'><div class='place'>"+(i+1)+".</div><div class='name'>"+esc(t.name)+"</div><div class='score'>"+t.score+" P.</div></div>").join("")}
+function showRank(){$("ranking").innerHTML=rankHTML();$("rankModal").classList.remove("hidden")}
+$("resetGame").onclick=()=>{if(confirm("Neues Spiel starten?")){$("startGame").click()}};
+function showEnd(){let s=sorted();$("winner").textContent="🥇 "+esc(s[0].name)+" gewinnt mit "+s[0].score+" Punkten!";$("endRanking").innerHTML=rankHTML();$("endModal").classList.remove("hidden")}
+$("again").onclick=()=>{$("endModal").classList.add("hidden");state={played:{}};teams.forEach(t=>t.score=0);renderGame()};
+$("endMenu").onclick=()=>{$("endModal").classList.add("hidden");show("menu")};
+
+function renderEditor(){
+ let root=$("categoriesEditor");root.innerHTML="";
+ data.forEach((c,ci)=>{
+  let box=document.createElement("div");box.className="cat-editor";
+  box.innerHTML="<div class='editor-head'><input class='cat-name' value='"+esc(c.name)+"'><button class='danger del-cat'>Kategorie löschen</button></div><div class='questions'></div><button class='good add-q'>+ Frage</button>";
+  box.querySelector(".cat-name").oninput=e=>{c.name=e.target.value;saveData()};
+  box.querySelector(".del-cat").onclick=()=>{
+    if(data.length<=1){alert("Es muss mindestens eine Kategorie vorhanden sein.");return;}
+    data.splice(ci,1);
+    saveData();
+    renderEditor();
+  };
+  let qs=box.querySelector(".questions");
+  c.questions.forEach((q,qi)=>{
+   let row=document.createElement("div");row.className="q-editor";
+   row.innerHTML="<input type='number' class='val' value='"+q.value+"' step='100'><textarea class='qq'>"+esc(q.q)+"</textarea><button class='danger del-q'>🗑</button><textarea class='qa' placeholder='Antwort'>"+esc(q.a)+"</textarea>";
+   row.querySelector(".val").oninput=e=>{q.value=+e.target.value||0;saveData()};
+   row.querySelector(".qq").oninput=e=>{q.q=e.target.value;saveData()};
+   row.querySelector(".qa").oninput=e=>{q.a=e.target.value;saveData()};
+   row.querySelector(".del-q").onclick=()=>{c.questions.splice(qi,1);saveData();renderEditor()};
+   qs.appendChild(row)
+  });
+  box.querySelector(".add-q").onclick=()=>{let next=(c.questions.length+1)*100;c.questions.push({value:next,q:"Neue Frage",a:"Neue Antwort"});saveData();renderEditor()};
+  root.appendChild(box)
+ })
+}
+$("addCategory").onclick=()=>{data.push({name:"Neue Kategorie",questions:[{value:100,q:"Neue Frage",a:"Neue Antwort"}]});saveData();renderEditor()};
+$("newQuestions").onclick=()=>{if(confirm("Alle Fragen auf die ursprünglichen Standardfragen zurücksetzen?")){data=clone(DEFAULT_DATA);saveData();renderEditor();alert("Standardfragen wiederhergestellt.")}};
+
+// Fragen und Antworten als eigene Datei speichern (JSON).
+$("saveQuestions").onclick=()=>{
+  const payload={
+    format:"Pneumatik-Jeopardy Fragen",
+    version:1,
+    savedAt:new Date().toISOString(),
+    categories:clone(data)
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="Pneumatik-Jeopardy-Fragen.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+// Gespeicherte Fragen-Datei importieren. Unterstützt JSON und auch exportierte HTML-Dateien.
+$("importQuestions").onclick=()=>$("questionsFile").click();
+$("questionsFile").onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value="";
+  if(!file)return;
+  try{
+    const text=await file.text();
+    let imported=null;
+    if(file.name.toLowerCase().endsWith(".json")){
+      const obj=JSON.parse(text);
+      imported=Array.isArray(obj)?obj:obj.categories;
+    }else{
+      // Auch eine zuvor mit „HTML exportieren“ gespeicherte Spiel-Datei kann eingelesen werden.
+      const start="const DEFAULT_DATA = ";
+      const end=";\nconst DATA_KEY";
+      const a=text.indexOf(start);
+      const b=text.indexOf(end,a);
+      if(a!==-1 && b!==-1){
+        imported=JSON.parse(text.slice(a+start.length,b));
+      }else{
+        throw new Error("Keine gespeicherten Jeopardy-Fragen gefunden.");
+      }
+    }
+    if(!Array.isArray(imported) || !imported.length)throw new Error("Die Datei enthält keine Kategorien.");
+    const clean=imported.map((c,ci)=>{
+      if(!c || typeof c.name!=="string" || !Array.isArray(c.questions))throw new Error("Ungültige Kategorie an Position "+(ci+1)+".");
+      return {name:c.name,questions:c.questions.map((q,qi)=>{
+        if(!q || typeof q.q!=="string" || typeof q.a!=="string")throw new Error("Ungültige Frage in Kategorie "+(ci+1)+".");
+        return {value:Number(q.value)||0,q:q.q,a:q.a};
+      })};
+    });
+    data=clean;
+    saveData();
+    renderEditor();
+    alert("Fragen und Antworten wurden erfolgreich importiert.");
+  }catch(err){
+    alert("Import fehlgeschlagen: "+err.message);
+  }
+};
+$("downloadHtml").onclick=()=>{
+  // Create a self-contained HTML file with the current editor data embedded.
+  let source="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+  const markerStart="const DEFAULT_DATA = ";
+  const markerEnd=";\nconst DATA_KEY";
+  const a=source.indexOf(markerStart);
+  const b=source.indexOf(markerEnd,a);
+  if(a===-1 || b===-1){
+    alert("Die HTML-Vorlage konnte nicht aktualisiert werden.");
+    return;
+  }
+  const embedded=JSON.stringify(data,null,2).replace(/</g,"\u003c");
+  source=source.slice(0,a)+markerStart+embedded+source.slice(b+1);
+  const blob=new Blob([source],{type:"text/html;charset=utf-8"});
+  const aEl=document.createElement("a");
+  aEl.href=URL.createObjectURL(blob);
+  aEl.download="Pneumatik-Jeopardy.html";
+  document.body.appendChild(aEl);
+  aEl.click();
+  aEl.remove();
+  setTimeout(()=>URL.revokeObjectURL(aEl.href),1000);
+};
+
+});
+</script>
+
+</body></html>
