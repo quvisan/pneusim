@@ -10,6 +10,8 @@ Pneumatik- und E-Pneumatik-Schaltpläne zeichnen und simulieren – direkt im Br
 - **E-Pneumatik nach IEC 60617:** +24 V / 0 V, Taster (Schließer/Öffner), Grenztaster, Näherungsschalter, Relais, Zeitrelais, Relaiskontakte, Magnetspulen, Leuchtmelder sowie 3/2- und 5/2-Magnetventile und 5/2-Magnetimpulsventil
 - **Druck:** jeder Leitungsabschnitt hat einen Druck von 0–6 bar; Drosselrückschlagventile bestimmen, wie schnell er sich auf- und abbaut (Manometer mit Zeiger, Druckluftspeicher, Schaltdruck 3 bar) – z. B. für pneumatische Zeitverzögerungen
 - **Simulation:** Strompfade, Zylinderbewegung, Rollen- und Grenztaster mit Schaltmarken am Zylinder, Ausgangsstellung, Strg+Klick für mehrere Taster gleichzeitig, Kurzschluss-Erkennung
+- **Wahrheitstabelle:** Eingänge (Taster) und Ausgänge (Zylinder, Leuchten, Ventile …) wählen – alle Kombinationen werden durchsimuliert, die logische Funktion wird bestimmt (z. B. `1A1 = 1S1 ∧ 1S2` → UND), Tabelle kopierbar
+- **Weitere Normsymbole:** Kompressor, Schalldämpfer, Rückschlagventil, Drosselventil, Kugelhahn, Druckregelventil (einstellbar), Druckschalter, Druckluftmotor, Zylinder mit Endlagendämpfung, 2/2-Wegeventil, 3/2-Wegeventil offen; Not-Halt, abfallverzögertes Relais, Hupe, Elektromotor
 - **Assistent (offline):** prüft die Schaltung, erklärt Bauteile und Begriffe, fügt Vorlagen ein (z. B. Selbsthaltung, Zeitsteuerung, UND-Schaltung)
 - Bibliothek mit Reitern *Pneumatik* und *Elektrik*, Vollbild, Speichern als `.pneu.json`, Offline-Betrieb über `sw.js`
 

@@ -169,6 +169,19 @@ body.sim .port{display:none}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
 #modal.open{display:grid}
 .box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.box.wide{width:920px;max-width:100%;max-height:92vh;overflow:auto}
+.ttsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:8px 0}
+.ttsel fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 12px 8px;margin:0 8px 8px 0}
+.ttsel legend{font-weight:700;font-size:14px;padding:0 4px}
+.ttsel .chk{display:flex;align-items:center;min-height:36px;font-size:14px}.ttsel .chk input{width:20px;height:20px;margin-right:8px;accent-color:var(--brand)}
+.ttsel small{color:var(--mute);margin-left:4px}
+.ttw{margin:10px 0;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table.tt{border-collapse:collapse;width:100%;font:15px/1.2 Barlow,sans-serif;text-align:center}
+.tt th{position:sticky;top:0;padding:8px 10px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+.tt th.in{background:var(--brand);color:#fff}.tt th.out{background:var(--bg)}
+.tt td{padding:5px 10px;border-bottom:1px solid var(--line)}.tt td.one{font-weight:700;color:var(--brand)}.tt td.tl{color:var(--acc)}
+.tt tbody tr:nth-child(even){background:var(--bg)}
+.ttf p{margin:4px 0;font-size:15px}.ttf .fn{display:inline-block;margin-left:6px;padding:0 8px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;font-weight:600}
 .box h2{margin:0 0 6px;font:700 20px Barlow}
 .box textarea{width:100%;height:230px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink);resize:vertical}
 .box .row{justify-content:flex-end;flex-wrap:wrap}.box .row button{flex:none}
@@ -198,7 +211,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
 <b>Lösung:</b> Datei herunterladen und am Computer im Browser öffnen – oder PneuSim über eine Webadresse (https://…) in Safari öffnen.</div></div>
 <script>document.getElementById('nojs').remove()</script>
 <header>
- <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.3 · Druck, E-Pneumatik & Assistent</span></div>
+ <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.4 · Wahrheitstabelle, Normsymbole, Druck, E-Pneumatik & Assistent</span></div>
  <div class="tb">
   <button id="b-new" title="Leeren Schaltplan beginnen">Neu</button>
   <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
@@ -206,6 +219,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   <button id="b-exp">Exportieren</button>
   <button id="b-imp">Importieren</button>
   <button id="b-inst" hidden title="PneuSim als App auf diesem Gerät installieren">⤓ Installieren</button>
+  <button id="b-tt" title="Wahrheitstabelle aus dem Schaltplan erstellen">▦ Wahrheitstabelle</button>
   <button id="b-ai" aria-pressed="false" title="Assistent: Schaltung prüfen, Bauteile erklären, Vorlagen einfügen">✦ Assistent</button>
   <button id="b-full" title="Nur den Schaltplan zeigen (F)">⛶ Vollbild</button>
   <button id="b-multi" aria-pressed="false" title="Mehrfachbetätigung wie Strg+Klick (für Touch)">Mehrfach</button>
@@ -331,6 +345,14 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const rs = comps.filter((z) => DEFS[z.k].coil);
       c.label = rs.length ? rs[rs.length - 1].label : "K1";
     }
+    if (DEFS[k].pref) {
+      const rs = comps.filter((z) => z.k === "psen");
+      c.label = rs.length ? rs[rs.length - 1].label : "1B1";
+    }
+    if (k === "ball" || k === "nh") {
+      c.lock = true;
+      if (k === "ball") c.startOn = true;
+    }
     if (isRoll(c)) {
       const cs = comps.filter(isCyl);
       if (cs.length === 1) c.link = cs[0].id;
@@ -341,7 +363,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     if (!d || !Array.isArray(d.comps)) throw new Error("Kein PneuSim-Schaltplan");
     comps = d.comps.filter((c) => c && DEFS[c.k]).map((c) => {
       var _a, _b, _c;
-      return Object.assign(proto(c.k), { id: +c.id, x: +c.x || 0, y: +c.y || 0, r: ((+c.r || 0) % 360 + 360) % 360, label: String((_a = c.label) != null ? _a : ""), link: c.link == null || c.link === "" ? null : +c.link, at: Math.min(100, Math.max(0, +c.at || 0)), ow: c.ow === "rück" ? "rück" : "vor", pct: Math.min(100, Math.max(5, +c.pct || 50)), t: Math.max(0.2, +c.t || 1), lock: !!c.lock, start: Math.min(100, Math.max(0, +c.start || 0)), startOn: !!c.startOn, sol: String((_b = c.sol) != null ? _b : "Y1"), sol2: String((_c = c.sol2) != null ? _c : "Y2"), mark: c.mark });
+      return Object.assign(proto(c.k), { id: +c.id, x: +c.x || 0, y: +c.y || 0, r: ((+c.r || 0) % 360 + 360) % 360, label: String((_a = c.label) != null ? _a : ""), link: c.link == null || c.link === "" ? null : +c.link, at: Math.min(100, Math.max(0, +c.at || 0)), ow: c.ow === "rück" ? "rück" : "vor", pct: Math.min(100, Math.max(5, +c.pct || 50)), t: Math.max(0.2, +c.t || 1), lock: !!c.lock, start: Math.min(100, Math.max(0, +c.start || 0)), startOn: !!c.startOn, sol: String((_b = c.sol) != null ? _b : "Y1"), sol2: String((_c = c.sol2) != null ? _c : "Y2"), set: c.set == null ? SETDEF[c.k] || 6 : Math.min(6, Math.max(0.5, +c.set || 6)), mark: c.mark });
     });
     for (const c of comps) {
       if (isRoll(c) && c.link == null && typeof c.mark === "string") {
@@ -382,6 +404,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       c.force = false;
       c.hold = false;
       c.on = false;
+      c.ang = 0;
       if (isCyl(c)) {
         c.pos = c.prev = c.start / 100;
         c.dir = 0;
@@ -401,6 +424,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     YS = {};
     ER = {};
     SHORT = false;
+    PS = {};
     for (const c of comps) {
       const d = DEFS[c.k];
       if (!d.el) continue;
@@ -493,17 +517,27 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       for (const c of comps) {
         if (DEFS[c.k].el) continue;
         const o = { l: [], s: [], x: [], t: [] }, k = (n) => c.id + ":" + n;
-        DEFS[c.k].net(c, (n) => pb(k(n)), o);
+        DEFS[c.k].net(c, (n) => pb(k(n)), o, (n) => P2[k(n)] || 0);
         for (const [a, b] of o.l) {
           u.j(k(a), k(b));
           u0.j(k(a), k(b));
         }
         for (const [a, b] of o.t) u.j(k(a), k(b));
         if (o.t.length) TH.push(c);
-        for (const q of o.s) S.push(k(q));
+        for (const q of o.s) {
+          const a = Array.isArray(q) ? q : [q, PMAX];
+          S.push([k(a[0]), a[1]]);
+        }
         for (const q of o.x) X.push(k(q));
       }
-      const hot = new Set(S.map((k) => u.f(k))), vent = new Set(X.map((k) => u.f(k))), srcL = new Set(S.map((k) => u0.f(k))), exL = new Set(X.map((k) => u0.f(k)));
+      const hot = /* @__PURE__ */ new Map(), srcL = /* @__PURE__ */ new Map();
+      for (const [k, v] of S) {
+        const a = u.f(k), b = u0.f(k);
+        hot.set(a, Math.max(hot.get(a) || 0, v));
+        srcL.set(b, Math.max(srcL.get(b) || 0, v));
+      }
+      const vent = new Set(X.map((k) => u.f(k))), exL = new Set(X.map((k) => u0.f(k)));
+      const leak = new Set(comps.filter((c) => c.k === "mot").map((c) => u0.f(c.id + ":1")));
       const G = /* @__PURE__ */ new Map();
       for (const c of comps) {
         if (DEFS[c.k].el) continue;
@@ -518,27 +552,32 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         let p = 0;
         for (const k of ks) p += P2[k] || 0;
         p /= ks.length;
-        if (srcL.has(r)) p = PMAX;
+        if (srcL.has(r)) p = srcL.get(r);
         else if (exL.has(r)) p = 0;
         else if (step > 0) {
-          const R0 = u.f(ks[0]), tgt = hot.has(R0) ? PMAX : vent.has(R0) ? 0 : null;
+          const R0 = u.f(ks[0]), tgt = hot.has(R0) ? hot.get(R0) : vent.has(R0) || leak.has(r) ? 0 : null;
           if (tgt !== null) {
             const fill = tgt > p;
-            let tau = Infinity;
+            let tau = Infinity, bord = false;
             for (const t of TH) {
               const s1 = u0.f(t.id + ":1") === r, s2 = u0.f(t.id + ":2") === r;
               if (!s1 && !s2) continue;
-              const thr = s1 && fill || s2 && !fill, tt = thr ? 0.5 / Math.max(0.05, t.pct / 100) : 0.03;
+              bord = true;
+              const rev = s1 && fill || s2 && !fill;
+              if (t.k === "chk" && rev) continue;
+              const tt = t.k === "chk" ? 0.03 : rev || t.k === "thr" ? 0.5 / Math.max(0.05, t.pct / 100) : 0.03;
               if (tt < tau) tau = tt;
             }
-            if (tau === Infinity) tau = 0.03;
+            if (tau === Infinity && !bord) tau = 0.03;
             let V = 0;
             for (const k of ks) {
               const c = byId(+k.split(":")[0]);
               if (c && c.k === "tank") V += c.t;
             }
-            tau *= 1 + 1.5 * V;
-            p = tgt + (p - tgt) * Math.exp(-step / tau);
+            if (tau < Infinity) {
+              tau *= 1 + 1.5 * V;
+              p = tgt + (p - tgt) * Math.exp(-step / tau);
+            }
           }
         }
         for (const k of ks) N[k] = p;
@@ -548,6 +587,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       if (!changed && it > 0) break;
     }
     PR = P2;
+    PS = {};
+    for (const c of comps) if (c.k === "psen" && (P2[c.id + ":1"] || 0) >= c.set) PS[c.label] = true;
   }, esolve2 = function(dt) {
     const E = comps.filter((c) => DEFS[c.k].el);
     YS = {};
@@ -565,6 +606,18 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         } else {
           c.tacc = 0;
           c.on = false;
+        }
+      }
+      if (c.k === "ktf") {
+        if (c.en) {
+          c.on = true;
+          c.tacc = 0;
+        } else if (c.on) {
+          c.tacc += dt;
+          if (c.tacc >= c.t) {
+            c.on = false;
+            c.tacc = 0;
+          }
         }
       }
     }
@@ -605,6 +658,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
           c.tacc = 0;
           ch = true;
         }
+        if (c.k === "ktf" && e && !c.on) {
+          c.on = true;
+          c.tacc = 0;
+          ch = true;
+        }
       }
       if (!ch) break;
     }
@@ -622,14 +680,18 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     if (t < lo || t > hi) return false;
     return DEFS[c.k].ow ? y.dir === (c.ow === "rück" ? -1 : 1) : true;
   }, moveCyl2 = function(dt) {
-    const thr = comps.filter((c) => c.k === "drv");
+    const thr = comps.filter((c) => c.k === "drv" || c.k === "thr");
+    for (const c of comps) if (c.k === "mot") {
+      const v = PR[c.id + ":1"] || 0;
+      if (v > 1) c.ang = ((c.ang || 0) + dt * 720 * Math.min(1, (v - 1) / 3)) % 360;
+    }
     for (const c of comps) {
       if (!isCyl(c)) continue;
       c.prev = c.pos;
       c.dir = 0;
-      const A = PR[c.id + ":A"] || 0, B = c.k === "cyl2" ? PR[c.id + ":B"] || 0 : 0;
+      const A = PR[c.id + ":A"] || 0, B = isDbl(c) ? PR[c.id + ":B"] || 0 : 0;
       let dir = 0, ps = 1;
-      if (c.k === "cyl2") {
+      if (isDbl(c)) {
         const d = A - B;
         if (d > 1) dir = 1;
         else if (d < -1) dir = -1;
@@ -640,7 +702,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       } else if (A < 1) dir = -1;
       if (!dir) continue;
       let sup, ex;
-      if (c.k === "cyl2") {
+      if (isDbl(c)) {
         sup = dir > 0 ? "A" : "B";
         ex = dir > 0 ? "B" : "A";
       } else {
@@ -649,8 +711,9 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       }
       let f = 1;
       for (const t of thr) {
-        if (ex && UF0.f(c.id + ":" + ex) === UF0.f(t.id + ":2")) f *= t.pct / 100;
-        if (sup && UF0.f(c.id + ":" + sup) === UF0.f(t.id + ":1")) f *= t.pct / 100;
+        const two = t.k === "thr";
+        if (ex && (UF0.f(c.id + ":" + ex) === UF0.f(t.id + ":2") || two && UF0.f(c.id + ":" + ex) === UF0.f(t.id + ":1"))) f *= t.pct / 100;
+        if (sup && (UF0.f(c.id + ":" + sup) === UF0.f(t.id + ":1") || two && UF0.f(c.id + ":" + sup) === UF0.f(t.id + ":2"))) f *= t.pct / 100;
       }
       c.pos = Math.min(1, Math.max(0, c.pos + dir * dt / c.t * Math.max(f, 0.03) * Math.max(ps, 0.05)));
       c.dir = Math.sign(c.pos - c.prev);
@@ -739,7 +802,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const el = $("#props");
     if (sel && sel.t === "c" && byId(sel.id)) {
       const c = byId(sel.id), d = DEFS[c.k];
-      const cap = d.kref ? "Gehört zu Relais" : d.coil ? "Relais-Bezeichnung" : c.k === "ys" ? "Magnetspule" : "Bezeichnung";
+      const cap = d.pref ? "Gehört zu Druckschalter" : d.kref ? "Gehört zu Relais" : d.coil ? "Relais-Bezeichnung" : c.k === "ys" ? "Magnetspule" : "Bezeichnung";
       let h = "<h2>".concat(esc(d.n), "</h2>") + (c.k === "p24" || c.k === "p0" ? "" : "<label>".concat(cap, '<input type="text" id="f-label" value="').concat(esc(c.label), '"></label>'));
       if (d.kref) h += '<p class="hint">Schaltet, wenn die Relaisspule <b>'.concat(esc(c.label), "</b> Strom hat.</p>");
       if (d.coil) h += '<p class="hint">Betätigt alle Relaiskontakte mit der Bezeichnung <b>'.concat(esc(c.label), "</b>.</p>") + (c.k === "ktd" ? '<label>Verzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="'.concat(c.t, '"></label><p class="hint">Die Kontakte schalten erst, wenn die Spule so lange ununterbrochen Strom hat. Fällt der Strom weg, fallen sie sofort ab.</p>') : "");
@@ -758,6 +821,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       if (hasStartOn(c)) h += '<label class="chk"><input type="checkbox" id="f-son"'.concat(c.startOn ? " checked" : "", '> In Ausgangsstellung betätigt</label><p class="hint">').concat(SHINT[d.act], "</p>") + (isRoll(c) && c.link != null && !sim ? '<div class="row"><button id="b-cstart">Zylinder '.concat(esc(((_a = byId(c.link)) == null ? void 0 : _a.label) || ""), " hier starten lassen</button></div>") : "");
       if (d.act === "m") h += '<label class="chk"><input type="checkbox" id="f-lock"'.concat(c.lock ? " checked" : "", "> Rastend (bleibt betätigt)</label>");
       if (c.k === "drv") h += '<label>Drosselöffnung: <output id="o-pct">'.concat(c.pct, ' %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="').concat(c.pct, '"></label><p class="hint">Die Drossel bestimmt, wie schnell sich der Druck hinter ihr auf- und abbaut: von 1 nach 2 frei, von 2 nach 1 gedrosselt. Je kleiner die Öffnung, desto langsamer (ein Manometer zeigt den Druckverlauf). Am Zylinder mit Anschluss 2 zum Zylinder: Abluftdrosselung. Mit Speicher und pneumatisch betätigtem Ventil (schaltet ab 3 bar): Zeitverzögerung.</p>');
+      if (c.k === "prv" || c.k === "wu") h += '<label>Eingestellter Druck in bar<input type="number" id="f-set" min="0.5" max="6" step="0.5" value="'.concat(c.set, '"></label><p class="hint">Hinter dem Ventil (Anschluss 2) stellt sich höchstens dieser Druck ein, auch wenn die Quelle 6 bar liefert. Ein pneumatisch betätigtes Ventil schaltet erst ab 3 bar, ein Zylinder fährt mit weniger Druck langsamer.</p>');
+      if (c.k === "psen") h += '<label>Schaltdruck in bar<input type="number" id="f-set" min="0.5" max="6" step="0.5" value="'.concat(c.set, '"></label><p class="hint">Erreicht der Druck am Anschluss diesen Wert, schließen alle Druckschalter-Kontakte mit der Bezeichnung <b>').concat(esc(c.label), "</b> im Stromlaufplan.</p>");
+      if (c.k === "pscon") h += '<p class="hint">Schließt, wenn der pneumatische Druckschalter <b>'.concat(esc(c.label), "</b> seinen Schaltdruck erreicht.</p>");
+      if (c.k === "thr") h += '<label>Drosselöffnung: <output id="o-pct">'.concat(c.pct, ' %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="').concat(c.pct, '"></label><p class="hint">Drosselt in beide Richtungen (ohne Rückschlagventil).</p>');
+      if (c.k === "ktf") h += '<label>Abfallverzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="'.concat(c.t, '"></label><p class="hint">Die Kontakte schalten sofort, wenn die Spule Strom bekommt, und fallen erst diese Zeit nach dem Abschalten ab.</p>');
       if (c.k === "tank") h += '<label>Volumen in Litern<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="'.concat(c.t, '"></label><p class="hint">Ein größerer Speicher braucht länger, bis er über eine Drossel gefüllt oder entleert ist – so lässt sich eine Verzögerung verlängern.</p>');
       if (!sim) h += '<div class="row"><button id="b-rot">Drehen (R)</button><button id="b-del" class="danger">Löschen</button></div>';
       el.innerHTML = h;
@@ -768,6 +836,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       on("#f-label", "change", (e) => {
         snap();
         c.label = e.target.value.trim();
+        commit2();
+      });
+      on("#f-set", "change", (e) => {
+        snap();
+        c.set = Math.min(6, Math.max(0.5, +e.target.value || c.set));
         commit2();
       });
       on("#f-sol", "change", (e) => {
@@ -987,6 +1060,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     status2();
   }, closeM2 = function() {
     M.classList.remove("open");
+    MB.classList.remove("wide");
   }, tplData2 = function(key) {
     const t = TPL[key];
     if (key === "pendel") return EX;
@@ -1070,7 +1144,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const u = UF2();
     for (const w of wires) u.j(w.a.c + ":" + w.a.p, w.b.c + ":" + w.b.p);
     for (const c of P2) {
-      if (c.k === "drv" || c.k === "wu") u.j(c.id + ":1", c.id + ":2");
+      if (["drv", "wu", "thr", "chk", "ball", "prv"].includes(c.k)) u.j(c.id + ":1", c.id + ":2");
     }
     const outs = /* @__PURE__ */ new Set();
     for (const c of P2) for (const p of ["2", "4"]) if (DEFS[c.k].ports[p] && /^v/.test(c.k)) outs.add(u.f(c.id + ":" + p));
@@ -1079,13 +1153,13 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       for (const p in d.ports) {
         if (has(c, p)) continue;
         if (isCyl(c)) add("err", "".concat(nm, ": Anschluss ").concat(p, " ist nicht angeschlossen."), c.id);
-        else if (p === "1" && c.k !== "mano" && c.k !== "drv" && c.k !== "wu" && c.k !== "tank") add("err", "".concat(nm, ": Anschluss 1 (Druckluft) ist nicht angeschlossen."), c.id);
+        else if (p === "1" && !["mano", "drv", "wu", "tank", "thr", "chk", "ball", "prv", "sil", "psen", "mot"].includes(c.k)) add("err", "".concat(nm, ": Anschluss 1 (Druckluft) ist nicht angeschlossen."), c.id);
         else if (p === "12" || p === "14") add("warn", "".concat(nm, ": Steueranschluss ").concat(p, " ist frei – über diese Seite kann das Ventil nicht schalten."), c.id);
-        else if (c.k === "src") add("warn", "".concat(nm, " ist mit nichts verbunden."), c.id);
+        else if (c.k === "src" || c.k === "cmp") add("warn", "".concat(nm, " ist mit nichts verbunden."), c.id);
         else add("warn", "".concat(nm, ": Anschluss ").concat(p, " ist nicht angeschlossen."), c.id);
       }
       if (isCyl(c)) {
-        for (const p of c.k === "cyl2" ? ["A", "B"] : ["A"]) if (has(c, p) && !outs.has(u.f(c.id + ":" + p))) add("warn", "".concat(nm, ": Anschluss ").concat(p, " hängt an keinem Ventilausgang (2 oder 4)."), c.id);
+        for (const p of isDbl(c) ? ["A", "B"] : ["A"]) if (has(c, p) && !outs.has(u.f(c.id + ":" + p))) add("warn", "".concat(nm, ": Anschluss ").concat(p, " hängt an keinem Ventilausgang (2 oder 4)."), c.id);
       }
       if (d.act === "e" || d.act === "ee") {
         for (const v of d.act === "ee" ? [c.sol, c.sol2] : [c.sol]) if (!E.some((z) => z.k === "ys" && z.label === v)) add("err", "".concat(nm, ": Im Stromlaufplan fehlt die Magnetspule ").concat(v || "?", " – das Ventil kann nie schalten."), c.id);
@@ -1116,6 +1190,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       for (const c of E) {
         const d = DEFS[c.k], nm = lbl(c);
         for (const p in d.ports) if (!has(c, p)) add("warn", "".concat(nm, ": Anschluss ").concat(p === "1" ? "oben" : p === "2" ? "unten" : p, " ist nicht angeschlossen."), c.id);
+        if (d.pref && !P2.some((z) => z.k === "psen" && z.label === c.label)) add("err", "".concat(nm, ": Es gibt keinen pneumatischen Druckschalter ").concat(c.label || "?", " – dieser Kontakt schaltet nie."), c.id);
         if (d.kref && !E.some((z) => DEFS[z.k].coil && z.label === c.label)) add("err", "".concat(nm, ": Es gibt keine Relaisspule ").concat(c.label || "?", " – dieser Kontakt schaltet nie."), c.id);
         if (d.coil && !E.some((z) => DEFS[z.k].kref && z.label === c.label)) add("warn", "".concat(nm, ": Zu dieser Spule gibt es keine Kontakte ").concat(c.label, "."), c.id);
         if (c.k === "ys" && !P2.some((z) => DEFS[z.k].act === "e" && z.sol === c.label || DEFS[z.k].act === "ee" && (z.sol === c.label || z.sol2 === c.label))) add("warn", "".concat(nm, ": Kein Magnetventil verwendet die Spule ").concat(c.label, "."), c.id);
@@ -1185,9 +1260,15 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const q = norm(raw.trim());
     if (!q) return;
     say2("me", esc(raw));
-    const wantExplain = /erklaer|was ist|was sind|was macht|wie funktioniert|wofuer|was bedeutet/.test(q), wantCreate = !wantExplain && /erstell|\bbau(e|en|t)?\b|\bfueg\w* .*ein\b|einfueg|vorlage|zeichne|mach mir|generier/.test(q);
+    const wantExplain = /erklaer|was ist|was sind|was macht|wie funktioniert|wofuer|was bedeutet/.test(q), wantTT = /wahrheitstabelle|wertetabelle|logiktabelle|funktionstabelle|schaltfunktion|logische funktion/.test(q), wantCreate = !wantTT && !wantExplain && /erstell|\bbau(e|en|t)?\b|\bfueg\w* .*ein\b|einfueg|vorlage|zeichne|mach mir|generier/.test(q);
+    if (wantTT) {
+      openTT2();
+      say2("ai", "Ich habe die <b>Wahrheitstabelle</b> geöffnet. Wähle Eingänge (Taster) und Ausgänge (z. B. Zylinder) und tippe auf „Tabelle berechnen“. Darunter steht dann die logische Funktion, z. B. UND oder ODER.");
+      chips2(CHIPS);
+      return;
+    }
     if (/^(hilfe|hallo|hi|hey)|was kannst du|wie geht das|help/.test(q)) {
-      say2("ai", "Ich bin der PneuSim-Assistent und arbeite ohne Internet. Ich kann:<ul><li><b>Prüfen</b> – „Prüfe meine Schaltung“ findet offene Anschlüsse, fehlende Spulen, unverknüpfte Rollentaster, unterbrochene Strompfade …</li><li><b>Erklären</b> – „Was ist ein Impulsventil?“, „Erkläre Selbsthaltung“ oder ein Bauteil auswählen und „Erkläre das“.</li><li><b>Vorlagen einfügen</b> – „Erstelle eine UND-Schaltung“, „Baue eine Zeitsteuerung“.</li><li><b>Simulation beschreiben</b> – „Was passiert gerade?“</li></ul>");
+      say2("ai", "Ich bin der PneuSim-Assistent und arbeite ohne Internet. Ich kann:<ul><li><b>Wahrheitstabelle</b> – „Erstelle eine Wahrheitstabelle“ spielt alle Tasterkombinationen durch und bestimmt die logische Funktion.</li><li><b>Prüfen</b> – „Prüfe meine Schaltung“ findet offene Anschlüsse, fehlende Spulen, unverknüpfte Rollentaster, unterbrochene Strompfade …</li><li><b>Erklären</b> – „Was ist ein Impulsventil?“, „Erkläre Selbsthaltung“ oder ein Bauteil auswählen und „Erkläre das“.</li><li><b>Vorlagen einfügen</b> – „Erstelle eine UND-Schaltung“, „Baue eine Zeitsteuerung“.</li><li><b>Simulation beschreiben</b> – „Was passiert gerade?“</li></ul>");
       chips2(CHIPS);
       return;
     }
@@ -1246,19 +1327,232 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         if (!TOUCH) $("#ai-in").focus();
       }, 50);
     }
+  }, ttOutCand2 = function() {
+    const L2 = [];
+    for (const c of comps) {
+      const d = DEFS[c.k];
+      if (isCyl(c)) L2.push({ id: c.id, kind: "cyl", n: ttName(c), hint: "1 = ausgefahren" });
+      else if (c.k === "lamp" || c.k === "horn" || c.k === "emot") L2.push({ id: c.id, kind: "load", n: ttName(c), hint: "1 = an" });
+      else if (c.k === "mot") L2.push({ id: c.id, kind: "mot", n: ttName(c), hint: "1 = dreht" });
+      else if (c.k === "ys") L2.push({ id: c.id, kind: "load", n: ttName(c), hint: "1 = Strom" });
+      else if (d.coil) L2.push({ id: c.id, kind: "coil", n: ttName(c), hint: "1 = angezogen" });
+      else if (c.k === "mano" || c.k === "psen") L2.push({ id: c.id, kind: "press", n: ttName(c), hint: "1 = mind. 3 bar" });
+      else if (d.act && d.act !== "m" && d.act !== "r" && !d.el) L2.push({ id: c.id, kind: "valve", n: ttName(c), hint: "1 = umgeschaltet" });
+    }
+    return L2;
+  }, ttDefaults2 = function() {
+    const ins = ttInCand(), man = ins.filter((c) => DEFS[c.k].act === "m");
+    TT.inputs = (man.length ? man : ins).slice(0, 6).map((c) => c.id);
+    const outs = ttOutCand2(), main = outs.filter((o) => o.kind === "cyl" || o.kind === "load" || o.kind === "mot");
+    TT.outputs = (main.length ? main : outs).slice(0, 8).map((o) => o.id);
+  }, simStep2 = function(dt) {
+    esolve2(dt);
+    solve2(dt);
+    for (const c of comps) if (c.rel) {
+      c.rel = false;
+      c.press = false;
+    }
+    moveCyl2(dt);
+    esolve2(0);
+    solve2();
+  }, ttRead2 = function(o) {
+    const c = byId(o.id);
+    if (!c) return "~";
+    if (o.kind === "cyl") return c.pos >= 0.98 ? 1 : c.pos <= 0.02 ? 0 : "~";
+    if (o.kind === "load") return c.en ? 1 : 0;
+    if (o.kind === "coil") return c.on ? 1 : 0;
+    if (o.kind === "mot") return (PR[c.id + ":1"] || 0) > 1 ? 1 : 0;
+    if (o.kind === "press") return (PR[c.id + ":1"] || 0) >= SW ? 1 : 0;
+    return c.on ? 1 : 0;
+  }, ttRow2 = function(bits, outs) {
+    const was = sim;
+    sim = true;
+    applyStart2();
+    TT.inputs.forEach((id, i) => {
+      const c = byId(id);
+      if (!c) return;
+      c.press = false;
+      c.force = false;
+      c.hold = !!bits[i];
+    });
+    const dt = 0.05;
+    let stable = 0, prevSig = "", t = 0;
+    const before = {};
+    while (t < 20) {
+      const p0 = Object.assign({}, PR);
+      simStep2(dt);
+      t += dt;
+      let dp = 0;
+      for (const k in PR) dp = Math.max(dp, Math.abs((PR[k] || 0) - (p0[k] || 0)));
+      const moving = comps.some((c) => isCyl(c) && c.dir !== 0), timer = comps.some((c) => c.k === "ktd" && c.en && !c.on || c.k === "ktf" && c.on && !c.en);
+      const sig = outs.map(ttRead2).join(",") + "|" + comps.filter(isCyl).map((c) => c.pos.toFixed(2)).join(",");
+      if (sig === prevSig && !moving && !timer && dp < 5e-3) stable += dt;
+      else stable = 0;
+      prevSig = sig;
+      if (stable >= 1) break;
+    }
+    const res = outs.map((o) => stable >= 1 ? ttRead2(o) : "~");
+    for (const c of comps) c.hold = false;
+    sim = was;
+    return res;
+  }, qm2 = function(n, ones, dc) {
+    let G = [...ones, ...dc].map((m) => ({ b: m.toString(2).padStart(n, "0"), m: [m], u: false }));
+    const primes = [];
+    while (G.length) {
+      const next = [], seen = /* @__PURE__ */ new Set();
+      for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+        const a = G[i].b, b = G[j].b;
+        let d = -1, cnt = 0;
+        for (let k = 0; k < n; k++) if (a[k] !== b[k]) {
+          cnt++;
+          d = k;
+        }
+        if (cnt === 1 && a[d] !== "-" && b[d] !== "-") {
+          const nb = a.slice(0, d) + "-" + a.slice(d + 1);
+          G[i].u = G[j].u = true;
+          if (!seen.has(nb)) {
+            seen.add(nb);
+            next.push({ b: nb, m: [...G[i].m, ...G[j].m], u: false });
+          }
+        }
+      }
+      for (const g of G) if (!g.u && !primes.some((p) => p.b === g.b)) primes.push(g);
+      G = next;
+    }
+    const left = new Set(ones), out = [];
+    const dashes = (p) => p ? p.b.split("-").length : 0;
+    while (left.size) {
+      let best = null, bc = 0;
+      for (const p of primes) {
+        const c = p.m.filter((m) => left.has(m)).length;
+        if (c > bc || c === bc && c > 0 && dashes(p) > dashes(best)) {
+          bc = c;
+          best = p;
+        }
+      }
+      if (!best) break;
+      out.push(best.b);
+      for (const m of best.m) left.delete(m);
+    }
+    return out;
+  }, ttExpr2 = function(names, col) {
+    const n = names.length, ones = [], dc = [];
+    col.forEach((v, i) => {
+      if (v === 1) ones.push(i);
+      else if (v === "~") dc.push(i);
+    });
+    if (!ones.length) return dc.length ? "nicht eindeutig (siehe ~)" : "0";
+    if (ones.length + dc.length === col.length) return "1";
+    const terms = qm2(n, ones, dc).sort((a, b) => {
+      const ia = a.search(/[01]/), ib = b.search(/[01]/);
+      return ia - ib || b.localeCompare(a);
+    }).map((b) => {
+      const f = [];
+      for (let k = 0; k < n; k++) if (b[k] === "1") f.push(names[k]);
+      else if (b[k] === "0") f.push("¬" + names[k]);
+      return f;
+    });
+    return terms.map((f) => terms.length > 1 && f.length > 1 ? "(" + f.join(" ∧ ") + ")" : f.join(" ∧ ")).join(" ∨ ");
+  }, ttFunc2 = function(col) {
+    const v = col.join("");
+    if (col.includes("~")) return "";
+    const n2 = { "0001": "UND", "0111": "ODER", "1110": "NAND (NICHT-UND)", "1000": "NOR (NICHT-ODER)", "0110": "XOR (Exklusiv-ODER)", "1001": "Äquivalenz (XNOR)", "0011": "Identität (1. Eingang)", "0101": "Identität (2. Eingang)", "1100": "NICHT (1. Eingang)", "1010": "NICHT (2. Eingang)", "0010": "Inhibition (1. ∧ ¬2.)", "0100": "Inhibition (¬1. ∧ 2.)", "1011": "Implikation", "1101": "Implikation" };
+    if (col.length === 2) return v === "01" ? "Identität (JA)" : v === "10" ? "NICHT" : v === "00" ? "immer 0" : "immer 1";
+    if (col.length === 4 && n2[v]) return n2[v];
+    if (/^0+$/.test(v)) return "immer 0";
+    if (/^1+$/.test(v)) return "immer 1";
+    if (/^0+1$/.test(v)) return "UND (alle Eingänge)";
+    if (/^01+$/.test(v)) return "ODER (alle Eingänge)";
+    if (/^1+0$/.test(v)) return "NAND (alle Eingänge)";
+    if (/^10+$/.test(v)) return "NOR (alle Eingänge)";
+    return "";
+  }, openTT2 = function() {
+    if (sim) setSim2(false);
+    if (!TT.inputs) ttDefaults2();
+    TT.inputs = TT.inputs.filter((id) => byId(id));
+    TT.outputs = TT.outputs.filter((id) => byId(id));
+    if (!TT.inputs.length || !TT.outputs.length) ttDefaults2();
+    const ins = ttInCand(), outs = ttOutCand2();
+    MB.innerHTML = "<h2>Wahrheitstabelle</h2>\n ".concat(!ins.length || !outs.length ? '<p class="hint">Dafür braucht der Schaltplan mindestens einen Taster (Eingang) und einen Zylinder, eine Leuchte oder ein Ventil (Ausgang). Lade z. B. eine Vorlage über den Assistenten: „Erstelle eine UND-Schaltung“.</p><div class="row"><button id="m-x">Schließen</button></div>' : '\n <p class="hint">Jede Kombination der Eingänge wird ab der Ausgangsstellung durchgespielt; die Taster bleiben dabei gedrückt, bis die Schaltung zur Ruhe kommt.</p>\n <div class="ttsel"><fieldset><legend>Eingänge (max. 6)</legend>'.concat(ins.map((c) => '<label class="chk"><input type="checkbox" data-ti="'.concat(c.id, '"').concat(TT.inputs.includes(c.id) ? " checked" : "", "> <span><b>").concat(esc(ttName(c)), "</b> <small>").concat(esc(DEFS[c.k].n), "</small></span></label>")).join(""), "</fieldset>\n <fieldset><legend>Ausgänge</legend>").concat(outs.map((o) => '<label class="chk"><input type="checkbox" data-to="'.concat(o.id, '"').concat(TT.outputs.includes(o.id) ? " checked" : "", "> <span><b>").concat(esc(o.n), "</b> <small>").concat(esc(o.hint), "</small></span></label>")).join(""), '</fieldset></div>\n <div id="tt-out"></div>\n <div class="row"><span class="hint" id="tt-s" style="margin-right:auto"></span><button id="tt-go" class="pri">Tabelle berechnen</button><button id="tt-cp" hidden>Kopieren</button><button id="m-x">Schließen</button></div>'));
+    MB.classList.add("wide");
+    M.classList.add("open");
+    $("#m-x").onclick = closeM2;
+    const go = $("#tt-go");
+    if (!go) return;
+    MB.querySelectorAll("[data-ti]").forEach((i) => i.onchange = () => {
+      const id = +i.dataset.ti;
+      TT.inputs = i.checked ? [...TT.inputs, id] : TT.inputs.filter((x) => x !== id);
+      if (TT.inputs.length > 6) {
+        TT.inputs = TT.inputs.filter((x) => x !== id);
+        i.checked = false;
+        $("#tt-s").textContent = "Höchstens 6 Eingänge (64 Zeilen).";
+      }
+    });
+    MB.querySelectorAll("[data-to]").forEach((i) => i.onchange = () => {
+      const id = +i.dataset.to;
+      TT.outputs = i.checked ? [...TT.outputs, id] : TT.outputs.filter((x) => x !== id);
+    });
+    go.onclick = runTT2;
+  }, runTT2 = function() {
+    if (TT.busy) return;
+    const ins = TT.inputs.map(byId).filter(Boolean), allOut = ttOutCand2(), outs = allOut.filter((o) => TT.outputs.includes(o.id));
+    if (!ins.length || !outs.length) {
+      $("#tt-s").textContent = "Bitte mindestens einen Eingang und einen Ausgang wählen.";
+      return;
+    }
+    const order = ins.map((c) => c.id);
+    TT.inputs = order;
+    const n = ins.length, rows = [], total = 1 << n;
+    let r = 0;
+    TT.busy = true;
+    $("#tt-go").disabled = true;
+    const step = () => {
+      const t0 = performance.now();
+      while (r < total && performance.now() - t0 < 40) {
+        const bits = [];
+        for (let k = 0; k < n; k++) bits.push(r >> n - 1 - k & 1);
+        rows.push({ bits, out: ttRow2(bits, outs) });
+        r++;
+      }
+      $("#tt-s").textContent = "Berechne Zeile ".concat(r, " von ").concat(total, " …");
+      if (r < total) {
+        setTimeout(step, 0);
+        return;
+      }
+      TT.busy = false;
+      $("#tt-go").disabled = false;
+      applyStart2();
+      render2();
+      showTT2(ins, outs, rows);
+    };
+    step();
+  }, showTT2 = function(ins, outs, rows) {
+    const names = ins.map(ttName);
+    const cell = (v) => '<td class="'.concat(v === 1 ? "one" : v === "~" ? "tl" : "", '">').concat(v, "</td>");
+    let h = '<div class="scroll ttw"><table class="tt"><thead><tr>'.concat(names.map((x) => '<th class="in">'.concat(esc(x), "</th>")).join("")).concat(outs.map((o) => '<th class="out">'.concat(esc(o.n), "</th>")).join(""), "</tr></thead><tbody>") + rows.map((r) => "<tr>".concat(r.bits.map(cell).join("")).concat(r.out.map(cell).join(""), "</tr>")).join("") + "</tbody></table></div>";
+    h += '<div class="ttf">' + outs.map((o, j) => {
+      const col = rows.map((r) => r.out[j]), f = ttFunc2(col);
+      return "<p><b>".concat(esc(o.n), "</b> = ").concat(esc(ttExpr2(names, col))).concat(f ? ' <span class="fn">'.concat(esc(f), "</span>") : "", "</p>");
+    }).join("") + "</div>";
+    if (rows.some((r) => r.out.includes("~"))) h += '<p class="hint">„~“: Die Schaltung kommt bei dieser Kombination nicht zur Ruhe (z. B. Pendelbetrieb) oder der Zylinder bleibt in Zwischenstellung. Bei Schaltungen mit Speicher (Selbsthaltung, Impulsventil) hängt das Ergebnis von der Reihenfolge ab – die Tabelle zeigt das Verhalten ab der Ausgangsstellung.</p>';
+    $("#tt-out").innerHTML = h;
+    const tsv = [[...names, ...outs.map((o) => o.n)].join("	"), ...rows.map((r) => [...r.bits, ...r.out].join("	"))].join("\n") + "\n\n" + outs.map((o, j) => o.n + " = " + ttExpr2(names, rows.map((r) => r.out[j]))).join("\n");
+    const cp = $("#tt-cp");
+    cp.hidden = false;
+    cp.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(tsv);
+        $("#tt-s").textContent = "Kopiert – z. B. in Excel, Word oder IServ einfügen.";
+      } catch (_) {
+        $("#tt-s").textContent = "Kopieren nicht möglich.";
+      }
+    };
+    $("#tt-s").textContent = "".concat(rows.length, " Zeilen berechnet.");
   }, frame2 = function(t) {
     const dt = Math.min(0.05, (t - last) / 1e3 || 0);
     last = t;
     if (sim) {
-      esolve2(dt);
-      solve2(dt);
-      for (const c of comps) if (c.rel) {
-        c.rel = false;
-        c.press = false;
-      }
-      moveCyl2(dt);
-      esolve2(0);
-      solve2();
+      simStep2(dt);
       if (SHORT !== lastShort) {
         lastShort = SHORT;
         status2();
@@ -1267,7 +1561,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     }
     requestAnimationFrame(frame2);
   };
-  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, frame = frame2;
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
   const $ = (s) => document.querySelector(s);
   const TOUCH = matchMedia("(pointer:coarse)").matches;
   const svg = $("#cv"), view = $("#view"), gW = $("#wires"), gC = $("#comps"), gT = $("#tmp");
@@ -1284,7 +1578,33 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   const EXH = (x, y) => L(x, y, x, y + 6) + PG("".concat(x - 6, ",").concat(y + 6, " ").concat(x + 6, ",").concat(y + 6, " ").concat(x, ",").concat(y + 14));
   const SPR = (x) => P("M".concat(x, ",0 l3,-6 l4,12 l4,-12 l4,12 l3,-6 l2,0"));
   const SOL = (x, lbl2) => R(x, -7, 12, 14) + L(x, 7, x + 12, -7) + TX(x + 6, -11, lbl2, "mk");
-  let YS = {}, ER = {}, SHORT = false;
+  const V32N = {
+    n: "3/2-Wegeventil, Taster, Ruhestellung offen",
+    act: "m",
+    bb: [-66, -48, 131, 96],
+    ports: { "1": [10, 40, "d"], "2": [10, -40, "u"] },
+    draw(c) {
+      const s = c.on ? 40 : 0;
+      return '<g transform="translate('.concat(s, ',0)">').concat(R(-40, -20, 40, 40) + R(0, -20, 40, 40) + AR2(-30, -20, -10, 20) + BLK(-30, 20) + AR2(10, 20, 10, -20) + BLK(30, 20) + SPR(40) + ACT2("m", -40, c), "</g>") + L(10, 20, 10, 40) + L(10, -20, 10, -40) + EXH(30, 20) + TX(14, 37, "1", "pn") + TX(14, -31, "2", "pn") + TX(40, 33, "3", "pn") + TX(-40, -27, c.label);
+    },
+    net(c, p, o) {
+      c.on ? o.x.push("2") : o.l.push(["1", "2"]);
+    }
+  };
+  const V22 = {
+    n: "2/2-Wegeventil, Taster",
+    act: "m",
+    bb: [-66, -48, 131, 96],
+    ports: { "1": [10, 40, "d"], "2": [10, -40, "u"] },
+    draw(c) {
+      const s = c.on ? 40 : 0;
+      return '<g transform="translate('.concat(s, ',0)">').concat(R(-40, -20, 40, 40) + R(0, -20, 40, 40) + AR2(-30, 20, -30, -20) + BLK(10, 20) + L(10, -20, 10, -12) + L(5, -12, 15, -12) + SPR(40) + ACT2("m", -40, c), "</g>") + L(10, 20, 10, 40) + L(10, -20, 10, -40) + TX(14, 37, "1", "pn") + TX(14, -31, "2", "pn") + TX(-40, -27, c.label);
+    },
+    net(c, p, o) {
+      if (c.on) o.l.push(["1", "2"]);
+    }
+  };
+  let YS = {}, ER = {}, SHORT = false, PS = {};
   const EP = { "1": [0, -30, "u"], "2": [0, 30, "d"] };
   const eL = (c, x) => TX(x || 12, 4, c.label);
   const BTN = (c) => L(-4, 0, -18, 0, "dash") + L(-18, -6, -18, 6) + L(-18, -6, -23, -6) + L(-18, 6, -23, 6) + (c.lock ? P("M-13,-6 L-11,-2 L-9,-6") : "");
@@ -1297,6 +1617,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     p24: eDef("Spannung +24 V", { bb: [-20, -20, 44, 44], ports: { "1": [0, 20, "d"] }, draw: () => L(-14, 0, 14, 0, "bar") + L(0, 0, 0, 20) + TX(-14, -7, "+24 V", "pn") }),
     p0: eDef("Spannung 0 V", { bb: [-20, -24, 44, 44], ports: { "1": [0, -20, "u"] }, draw: () => L(0, -20, 0, 0) + L(-14, 0, 14, 0, "bar") + TX(-9, 15, "0 V", "pn") }),
     es: eDef("Taster (Schließer)", { act: "m", sw: (c) => !!c.on, draw: (c) => CT2(0, c.cl) + BTN(c) + eL(c) }),
+    nh: eDef("Not-Halt-Taster (Öffner, rastend)", { act: "m", sw: (c) => !c.on, draw: (c) => CT2(1, c.cl) + L(-4, 0, -16, 0, "dash") + P("M-16,-9 A9 9 0 0 0 -16,9") + L(-16, -9, -16, 9) + P("M-11,-5 L-9,-1 L-7,-5") + eL(c, 14) }),
     eo: eDef("Taster (Öffner)", { act: "m", sw: (c) => !c.on, draw: (c) => CT2(1, c.cl) + BTN(c) + eL(c, 14) }),
     gso: eDef("Grenztaster (Schließer)", { act: "r", rp: [-21, 0], sw: (c) => !!c.on, draw: (c) => CT2(0, c.cl) + ROL() + eL(c) }),
     gsc: eDef("Grenztaster (Öffner)", { act: "r", rp: [-21, 0], sw: (c) => !c.on, draw: (c) => CT2(1, c.cl) + ROL() + eL(c, 14) }),
@@ -1306,6 +1627,10 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     kno: eDef("Relaiskontakt (Schließer)", { kref: 1, sw: (c, K) => !!K[c.label], draw: (c) => CT2(0, c.cl) + eL(c) }),
     knc: eDef("Relaiskontakt (Öffner)", { kref: 1, sw: (c, K) => !K[c.label], draw: (c) => CT2(1, c.cl) + eL(c, 14) }),
     ys: eDef("Magnetspule (Ventil)", { load: 1, draw: (c) => COIL(c, L(-12, 7, 12, -7)) + eL(c, 16) }),
+    ktf: eDef("Relais, abfallverzögert", { coil: 1, bb: [-34, -34, 84, 68], draw: (c) => COIL(c, R(-26, -7, 14, 14, "fill")) + eL(c, 16) + TX(16, 16, c.t + " s", "pn") }),
+    pscon: eDef("Druckschalter (Kontakt, Schließer)", { pref: 1, sw: (c) => !!PS[c.label], draw: (c) => CT2(0, c.cl) + L(-4, 0, -14, 0, "dash") + R(-27, -7, 13, 14) + TX(-24, 4, "p", "pn") + eL(c) }),
+    horn: eDef("Hupe", { load: 1, draw: (c) => L(0, -30, 0, -8) + L(0, 8, 0, 30) + P("M-6,-8 L6,-8 L11,8 L-11,8 Z", c.en ? "lit" : "") + eL(c, 16) }),
+    emot: eDef("Elektromotor", { load: 1, draw: (c) => L(0, -30, 0, -11) + L(0, 11, 0, 30) + C(0, 0, 11, c.en ? "lit" : "") + TX(-5, 4, "M") + eL(c, 16) }),
     lamp: eDef("Leuchtmelder", { load: 1, draw: (c) => L(0, -30, 0, -10) + L(0, 10, 0, 30) + C(0, 0, 10, c.en ? "lit" : "") + L(-7, -7, 7, 7) + L(-7, 7, 7, -7) + eL(c, 16) })
   };
   const DEFS = {
@@ -1313,6 +1638,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       o.s.push("1");
     } },
     cyl1: { n: "Einfachwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"] }, draw: (c) => cylBody2(c, true), net() {
+    } },
+    cyl2d: { n: "Doppeltwirkender Zylinder mit Endlagendämpfung", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"], B: [140, 40, "d"] }, draw: (c) => {
+      const px = 6 + (c.pos || 0) * 140;
+      return cylBody2(c, false) + R(px - 7, -6, 7, 12) + R(px + 8, -6, 7, 12) + AR2(2, 32, 16, 8) + AR2(144, 32, 158, 8);
+    }, net() {
     } },
     cyl2: { n: "Doppeltwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"], B: [140, 40, "d"] }, draw: (c) => cylBody2(c, false), net() {
     } },
@@ -1324,21 +1654,79 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       n: "Wartungseinheit (vereinfacht)",
       bb: [-54, -48, 108, 72],
       ports: { "1": [-50, 0, "l"], "2": [50, 0, "r"] },
-      draw: (c) => R(-32, -20, 64, 40, "dash") + L(-50, 0, -28, 0) + PG("-28,0 -18,-10 -8,0 -18,10") + L(-18, -10, -18, 10, "dash") + L(-8, 0, 2, 0) + R(2, -10, 20, 20) + AR2(5, 8, 19, -8) + L(22, 0, 50, 0) + L(12, -10, 12, -24) + C(12, -32, 8) + AR2(7, -27, 17, -37) + TX(-32, -27, c.label) + TX(-48, -5, "1", "pn") + TX(42, -5, "2", "pn"),
-      net(c, p, o) {
-        o.l.push(["1", "2"]);
+      draw: (c) => R(-32, -20, 64, 40, "dash") + L(-50, 0, -28, 0) + PG("-28,0 -18,-10 -8,0 -18,10") + L(-18, -10, -18, 10, "dash") + L(-8, 0, 2, 0) + R(2, -10, 20, 20) + AR2(5, 8, 19, -8) + L(22, 0, 50, 0) + L(12, -10, 12, -24) + C(12, -32, 8) + AR2(7, -27, 17, -37) + TX(-32, -27, c.label) + TX(-2, 30, String(c.set).replace(".", ",") + " bar", "pn") + TX(-48, -5, "1", "pn") + TX(42, -5, "2", "pn"),
+      net(c, p, o, v) {
+        o.s.push(["2", Math.min(c.set, v("1"))]);
       }
     },
     v52m: mk522("m", "5/2-Wegeventil, Taster"),
     v52p: mk522("p", "5/2-Wegeventil, pneumatisch"),
     v52i: mk522("i", "5/2-Impulsventil"),
+    cmp: { n: "Kompressor (Druckerzeuger)", bb: [-30, -34, 52, 66], ports: { "1": [0, -30, "u"] }, draw: (c) => C(0, 0, 14) + PG("0,-14 -7,-3 7,-3") + L(-14, -1.5, -26, -1.5) + L(-14, 1.5, -26, 1.5) + L(0, -14, 0, -30) + TX(-14, 28, c.label), net(c, p, o) {
+      o.s.push("1");
+    } },
+    sil: { n: "Schalldämpfer", bb: [-14, -24, 40, 44], ports: { "1": [0, -20, "u"] }, draw: (c) => L(0, -20, 0, -8) + R(-9, -8, 18, 16) + L(-9, -3, 9, -3) + L(-9, 2, 9, 2) + PG("-6,8 6,8 0,15"), net(c, p, o) {
+      o.x.push("1");
+    } },
+    chk: { n: "Rückschlagventil", bb: [-16, -34, 56, 68], ports: { "1": [0, 30, "d"], "2": [0, -30, "u"] }, draw: (c) => L(0, 30, 0, 10) + P("M-8,2 L0,10 L8,2") + C(0, -4, 6) + L(0, -10, 0, -30) + TX(12, 4, c.label) + TX(4, 27, "1", "pn") + TX(4, -21, "2", "pn"), net(c, p, o) {
+      o.t.push(["1", "2"]);
+    } },
+    thr: {
+      n: "Drosselventil (einstellbar)",
+      bb: [-20, -44, 70, 88],
+      ports: { "1": [0, 40, "d"], "2": [0, -40, "u"] },
+      draw: (c) => L(0, -40, 0, -12) + L(0, 12, 0, 40) + P("M-5,-12 Q2,0 -5,12") + P("M5,-12 Q-2,0 5,12") + AR2(-12, 12, 12, -14) + TX(14, 4, c.pct + " %", "pn") + TX(14, -14, c.label),
+      net(c, p, o) {
+        o.t.push(["1", "2"]);
+      }
+    },
+    ball: {
+      n: "Absperrventil (Kugelhahn)",
+      act: "m",
+      bb: [-30, -34, 70, 68],
+      ports: { "1": [0, 30, "d"], "2": [0, -30, "u"] },
+      draw: (c) => L(0, 30, 0, 10) + L(0, -10, 0, -30) + PG("-8,-10 8,-10 0,0", c.on ? "" : "fill") + PG("-8,10 8,10 0,0", c.on ? "" : "fill") + L(0, 0, -16, 0) + L(-16, -6, -16, 6) + TX(12, 4, c.label) + TX(12, 16, c.on ? "offen" : "zu", "pn"),
+      net(c, p, o) {
+        if (c.on) o.l.push(["1", "2"]);
+      }
+    },
+    prv: {
+      n: "Druckregelventil",
+      bb: [-30, -44, 84, 88],
+      ports: { "1": [0, 40, "d"], "2": [0, -40, "u"] },
+      draw: (c) => L(0, 40, 0, 18) + L(0, -18, 0, -40) + R(-12, -18, 24, 36) + AR2(-3, 14, -3, -14) + L(3, 14, 3, 8) + L(-1, 8, 7, 8) + P("M12,0 l3,-6 l4,12 l4,-12 l4,12 l3,-6") + AR2(14, 10, 28, -10) + L(0, -28, -20, -28, "dash") + L(-20, -28, -20, 0, "dash") + L(-20, 0, -12, 0, "dash") + TX(30, 4, String(c.set).replace(".", ",") + " bar", "pn") + TX(30, -10, c.label) + TX(4, 37, "1", "pn") + TX(4, -31, "2", "pn"),
+      net(c, p, o, v) {
+        o.s.push(["2", Math.min(c.set, v("1"))]);
+      }
+    },
+    psen: {
+      n: "Druckschalter (pneumatischer Teil)",
+      bb: [-20, -26, 80, 60],
+      ports: { "1": [0, 30, "d"] },
+      draw: (c) => L(0, 30, 0, 12) + R(-14, -12, 28, 24) + L(-8, 6, 8, -6) + TX(-4, -15, "p", "pn") + TX(18, -2, c.label) + TX(18, 10, "ab " + String(c.set).replace(".", ",") + " bar", "pn"),
+      net() {
+      }
+    },
+    mot: {
+      n: "Druckluftmotor",
+      bb: [-22, -24, 58, 58],
+      ports: { "1": [0, 30, "d"] },
+      draw: (c) => {
+        const a = (c.ang || 0) * Math.PI / 180;
+        return C(0, 0, 14) + PG("0,14 -6,4 6,4") + L(14, -1.5, 28, -1.5) + L(14, 1.5, 28, 1.5) + L(0, 0, +(9 * Math.cos(a)).toFixed(2), +(9 * Math.sin(a)).toFixed(2)) + L(0, 14, 0, 30) + TX(-18, -18, c.label);
+      },
+      net() {
+      }
+    },
+    v22m: V22,
+    v32n: V32N,
     and: {
       n: "Zweidruckventil (UND)",
       bb: [-44, -34, 88, 52],
       ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
       draw: (c) => R(-20, -10, 40, 20) + R(-15, -6, 10, 12) + R(5, -6, 10, 12) + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "&", "pn") + TX(-40, -6, c.label),
-      net(c, p, o) {
-        p("a") && p("b") ? o.s.push("2") : o.x.push("2");
+      net(c, p, o, v) {
+        p("a") && p("b") ? o.s.push(["2", Math.min(v("a"), v("b"))]) : o.x.push("2");
       }
     },
     or: {
@@ -1346,8 +1734,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       bb: [-44, -34, 88, 52],
       ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
       draw: (c) => R(-20, -10, 40, 20) + C(-9, 0, 5) + P("M-20,-7 L-15,0 L-20,7") + P("M20,-7 L15,0 L20,7") + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "≥1", "pn") + TX(-40, -6, c.label),
-      net(c, p, o) {
-        p("a") || p("b") ? o.s.push("2") : o.x.push("2");
+      net(c, p, o, v) {
+        p("a") || p("b") ? o.s.push(["2", Math.max(v("a"), v("b"))]) : o.x.push("2");
       }
     },
     drv: {
@@ -1371,10 +1759,12 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     } },
     ...EDEFS
   };
-  const GROUPS = [["Versorgung", ["src", "wu"]], ["Antriebe", ["cyl1", "cyl2"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v32m", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["and", "or", "drv"]], ["Messgeräte und Speicher", ["mano", "tank"]], ["Magnetventile (E-Pneumatik)", ["v32e", "v52e", "v52ee"]], ["Elektrik: Versorgung und Taster", ["p24", "p0", "es", "eo"]], ["Elektrik: Grenztaster und Sensoren", ["gso", "gsc", "prox"]], ["Elektrik: Relais und Ausgänge", ["krel", "ktd", "kno", "knc", "ys", "lamp"]]];
-  const isCyl = (c) => c.k === "cyl1" || c.k === "cyl2";
+  const GROUPS = [["Versorgung", ["src", "cmp", "wu", "sil"]], ["Antriebe", ["cyl1", "cyl2", "cyl2d", "mot"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v22m", "v32m", "v32n", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["chk", "and", "or", "thr", "drv", "ball"]], ["Druckventile", ["prv", "psen"]], ["Messgeräte und Speicher", ["mano", "tank"]], ["Magnetventile (E-Pneumatik)", ["v32e", "v52e", "v52ee"]], ["Elektrik: Versorgung und Taster", ["p24", "p0", "es", "eo", "nh"]], ["Elektrik: Grenztaster und Sensoren", ["gso", "gsc", "prox", "pscon"]], ["Elektrik: Relais und Ausgänge", ["krel", "ktd", "ktf", "kno", "knc", "ys", "lamp", "horn", "emot"]]];
+  const isDbl = (c) => c.k === "cyl2" || c.k === "cyl2d";
+  const isCyl = (c) => c.k === "cyl1" || isDbl(c);
   const pv = (k) => {
     const c = proto(k), d = DEFS[k];
+    if (k === "ball") c.on = true;
     if (d.sw) c.cl = d.sw(c, {});
     return c;
   };
@@ -1382,9 +1772,10 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   let T = { x: 40, y: 40, k: 1 };
   const byId = (id) => comps.find((c) => c.id === id);
   const isRoll = (c) => DEFS[c.k].act === "r";
-  const proto = (k) => ({ k, x: 0, y: 0, r: 0, label: "", link: null, at: 0, ow: "vor", pct: 50, t: 1, lock: false, on: false, press: false, pos: 0, prev: 0, dir: 0, start: 0, startOn: false, force: false, sol: "Y1", sol2: "Y2", en: false, cl: false, tacc: 0 });
-  const PRE = { cyl1: "1A", cyl2: "1A", v32m: "1S", v32r: "1S", v32o: "1S", v32p: "1V", v52m: "1V", v52p: "1V", v52i: "1V", drv: "1V", and: "1V", or: "1V", src: "0Z", wu: "0Z", v32e: "1V", v52e: "1V", v52ee: "1V", es: "S", eo: "S", gso: "1B", gsc: "1B", prox: "1B", krel: "K", ktd: "K", ys: "Y", lamp: "H", tank: "1Z", mano: "1Z" };
-  const ser = () => JSON.stringify({ app: "PneuSim", v: 2, comps: comps.map(({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn, sol, sol2 }) => ({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn, sol, sol2 })), wires: wires.map(({ a, b, pts }) => ({ a, b, pts })) });
+  const proto = (k) => ({ k, x: 0, y: 0, r: 0, label: "", link: null, at: 0, ow: "vor", pct: 50, t: 1, lock: false, on: false, press: false, pos: 0, prev: 0, dir: 0, start: 0, startOn: false, force: false, sol: "Y1", sol2: "Y2", en: false, cl: false, tacc: 0, set: SETDEF[k] || 6, ang: 0 });
+  const SETDEF = { prv: 4, psen: 3, wu: 6 };
+  const PRE = { cyl1: "1A", cyl2: "1A", v32m: "1S", v32r: "1S", v32o: "1S", v32p: "1V", v52m: "1V", v52p: "1V", v52i: "1V", drv: "1V", and: "1V", or: "1V", src: "0Z", wu: "0Z", v32e: "1V", v52e: "1V", v52ee: "1V", es: "S", eo: "S", gso: "1B", gsc: "1B", prox: "1B", krel: "K", ktd: "K", ys: "Y", lamp: "H", tank: "1Z", mano: "1Z", cmp: "0P", chk: "1V", thr: "1V", ball: "0V", prv: "1V", psen: "1B", mot: "1A", cyl2d: "1A", v22m: "1S", v32n: "1S", nh: "S", ktf: "K", horn: "H", emot: "M" };
+  const ser = () => JSON.stringify({ app: "PneuSim", v: 2, comps: comps.map(({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn, sol, sol2, set }) => ({ id, k, x, y, r, label, link, at: at2, ow, pct, t, lock, start, startOn, sol, sol2, set })), wires: wires.map(({ a, b, pts }) => ({ a, b, pts })) });
   const snap = () => {
     undo.push(ser());
     if (undo.length > 80) undo.shift();
@@ -1863,6 +2254,22 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     or: { k: ["oder", "wechselventil"], t: "Das Wechselventil (ODER) gibt Druck an Ausgang 2, sobald an mindestens einem Eingang Druck anliegt. Beispiel: Ein Zylinder soll von zwei Stellen aus gestartet werden können." },
     drv: { k: ["drossel", "drosselrückschlag", "geschwindigkeit", "abluftdrossel", "zuluftdrossel"], t: "Das Drosselrückschlagventil lässt die Luft in eine Richtung frei durch (1→2) und drosselt sie in die andere (2→1). Damit bestimmt es, wie schnell sich der Druck dahinter auf- und abbaut – der Enddruck bleibt aber 6 bar. Am Zylinder (Anschluss 2 zum Zylinder) bremst es die Abluft und damit die Geschwindigkeit; mit Speicher und pneumatisch betätigtem Ventil entsteht eine Zeitverzögerung." },
     tank: { k: ["speicher", "druckluftspeicher", "behälter", "volumen", "kessel"], t: "Der Druckluftspeicher ist ein Behälter mit Volumen. Hinter einer Drossel braucht er länger, bis er gefüllt ist – zusammen mit einem pneumatisch betätigten Ventil (schaltet ab 3 bar) ergibt das ein pneumatisches Zeitglied." },
+    chk: { k: ["rückschlagventil", "rueckschlagventil", "rückschlag"], t: "Das Rückschlagventil lässt Druckluft nur in eine Richtung durch (1→2). In Gegenrichtung drückt der Druck die Kugel auf den Sitz und sperrt. So bleibt z. B. Druck hinter dem Ventil eingeschlossen." },
+    thr: { k: ["drosselventil", "drossel ohne"], t: "Das einstellbare Drosselventil verengt den Querschnitt in beide Richtungen. Der Druck dahinter baut sich langsamer auf und ab, ein Zylinder fährt in beide Richtungen langsamer. Für nur eine Richtung nimmt man das Drosselrückschlagventil." },
+    ball: { k: ["absperrventil", "kugelhahn", "absperrhahn", "hauptventil"], t: "Das Absperrventil (Kugelhahn) öffnet oder sperrt eine Leitung von Hand. In der Simulation schaltet ein Klick zwischen „offen“ und „zu“ um." },
+    prv: { k: ["druckregelventil", "druckregler", "druckminderer", "druck einstellen", "druck reduzieren"], t: "Das Druckregelventil (Druckminderer) hält den Druck hinter sich (Anschluss 2) auf dem eingestellten Wert, z. B. 4 bar, auch wenn davor 6 bar anliegen. Damit stellt man den Arbeitsdruck und damit die Kraft eines Zylinders ein." },
+    psen: { k: ["druckschalter", "druck-spannungs", "pe-wandler", "druckwandler"], t: "Der Druckschalter wandelt ein pneumatisches Signal in ein elektrisches: Erreicht der Druck am Anschluss den Schaltdruck, schließen die Kontakte mit derselben Bezeichnung im Stromlaufplan (Bauteil „Druckschalter (Kontakt)“ unter Elektrik)." },
+    pscon: { k: ["druckschalter kontakt"], t: "Elektrischer Kontakt des Druckschalters. Er gehört zum pneumatischen Druckschalter mit derselben Bezeichnung und schließt, sobald dort der Schaltdruck erreicht ist." },
+    cmp: { k: ["kompressor", "verdichter", "druckerzeuger"], t: "Der Kompressor erzeugt die Druckluft. In PneuSim liefert er wie die Druckluftquelle 6 bar." },
+    sil: { k: ["schalldämpfer", "schalldaempfer", "entlüftung", "entlueftung"], t: "Der Schalldämpfer sitzt an einer Entlüftung und macht das Ausströmen der Luft leiser. Eine Leitung mit Schalldämpfer wird auf 0 bar entlüftet." },
+    mot: { k: ["druckluftmotor", "luftmotor", "motor pneumatisch"], t: "Der Druckluftmotor wandelt Druckluft in eine Drehbewegung. In der Simulation dreht er sich, sobald genug Druck anliegt – mit mehr Druck schneller." },
+    cyl2d: { k: ["endlagendämpfung", "endlagendaempfung", "dämpfung", "daempfung"], t: "Zylinder mit einstellbarer Endlagendämpfung: Kurz vor der Endlage wird die Abluft über eine kleine Drossel geführt, damit der Kolben sanft anschlägt. In PneuSim verhält er sich wie ein doppeltwirkender Zylinder." },
+    v22m: { k: ["2/2", "22 wegeventil", "sperrventil"], t: "Das 2/2-Wegeventil hat 2 Anschlüsse und 2 Stellungen: In Ruhe gesperrt, betätigt verbindet es 1 mit 2. Es entlüftet nicht." },
+    v32n: { k: ["ruhestellung offen", "normal offen", "öffnerventil"], t: "3/2-Wegeventil, in Ruhestellung offen: Ohne Betätigung strömt Luft von 1 nach 2, betätigt wird 2 über 3 entlüftet und 1 gesperrt." },
+    nh: { k: ["not-halt", "not halt", "nothalt", "not-aus", "notaus", "pilzkopf"], t: "Der Not-Halt-Taster ist ein rastender Öffner mit Pilzkopf: Einmal gedrückt, bleibt er betätigt und unterbricht den Strompfad, bis man ihn wieder entriegelt (in PneuSim: nochmal klicken)." },
+    ktf: { k: ["abfallverzögert", "abfallverzoegert", "rückfallverzögert"], t: "Ein abfallverzögertes Zeitrelais schaltet seine Kontakte sofort, wenn die Spule Strom bekommt. Nach dem Abschalten bleiben sie noch die eingestellte Zeit geschaltet." },
+    horn: { k: ["hupe", "signalhorn", "summer"], t: "Die Hupe ist ein akustischer Melder. Sie wird wie ein Leuchtmelder als Verbraucher vor 0 V geschaltet." },
+    emot: { k: ["elektromotor", "e-motor"], t: "Elektromotor als Verbraucher im Stromlaufplan. In der Simulation leuchtet er, solange er Strom hat." },
     c_druck: { n: "Druck in PneuSim", k: ["druck", "bar", "schaltdruck", "druckverlauf", "druckaufbau"], t: "Jeder Leitungsabschnitt hat einen Druck zwischen 0 und 6 bar. Direkt an der Quelle sind es sofort 6 bar, an einer Entlüftung 0 bar. Über eine Drossel baut sich der Druck langsam auf oder ab – je kleiner die Öffnung und je größer ein Speicher, desto langsamer. Pneumatisch betätigte Ventile schalten ab 3 bar, Zylinder bewegen sich ab etwa 1 bar Druckunterschied. Ein Manometer zeigt den Druck an." },
     mano: { k: ["manometer", "druckanzeige"], t: "Das Manometer zeigt den Druck an der Stelle an, an der es angeschlossen ist (in PneuSim 0 oder 6 bar)." },
     v32e: { k: ["3/2 magnet", "magnetventil 3/2"], t: "3/2-Magnetventil: schaltet, solange seine Magnetspule (z. B. Y1) im Stromlaufplan Strom hat; die Feder stellt es zurück." },
@@ -1948,7 +2355,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   };
   const AI = $("#ai"), LOG = $("#ai-log");
   const norm = (t) => t.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
-  const CHIPS = [["Schaltung prüfen", "Prüfe meine Schaltung"], ["Was passiert gerade?", "Was passiert gerade?"], ["Ausgewähltes Bauteil erklären", "Erkläre das ausgewählte Bauteil"], ["Vorlage einfügen", "Erstelle eine Schaltung"], ["Was kannst du?", "Was kannst du?"]];
+  const CHIPS = [["Schaltung prüfen", "Prüfe meine Schaltung"], ["Wahrheitstabelle", "Erstelle eine Wahrheitstabelle"], ["Was passiert gerade?", "Was passiert gerade?"], ["Ausgewähltes Bauteil erklären", "Erkläre das ausgewählte Bauteil"], ["Vorlage einfügen", "Erstelle eine Schaltung"], ["Was kannst du?", "Was kannst du?"]];
   $("#b-ai").onclick = () => openAI2(AI.hidden);
   $("#ai-x").onclick = () => openAI2(false);
   $("#ai-f").addEventListener("submit", (e) => {
@@ -1966,6 +2373,13 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const li = e.target.closest("[data-id]");
     if (li) focusComp2(+li.dataset.id);
   });
+  const TT = { inputs: null, outputs: null, busy: false };
+  const ttName = (c) => c.label || DEFS[c.k].n + " #" + c.id;
+  const ttInCand = () => comps.filter((c) => {
+    const a = DEFS[c.k].act;
+    return a === "m" || a === "r";
+  });
+  $("#b-tt").onclick = openTT2;
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
     addEventListener("load", () => {
       try {
