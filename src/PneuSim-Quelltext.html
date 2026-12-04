@@ -136,6 +136,19 @@ body.sim .port{display:none}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
 #modal.open{display:grid}
 .box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.box.wide{width:920px;max-width:100%;max-height:92vh;overflow:auto}
+.ttsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:8px 0}
+.ttsel fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 12px 8px;margin:0 8px 8px 0}
+.ttsel legend{font-weight:700;font-size:14px;padding:0 4px}
+.ttsel .chk{display:flex;align-items:center;min-height:36px;font-size:14px}.ttsel .chk input{width:20px;height:20px;margin-right:8px;accent-color:var(--brand)}
+.ttsel small{color:var(--mute);margin-left:4px}
+.ttw{margin:10px 0;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table.tt{border-collapse:collapse;width:100%;font:15px/1.2 Barlow,sans-serif;text-align:center}
+.tt th{position:sticky;top:0;padding:8px 10px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+.tt th.in{background:var(--brand);color:#fff}.tt th.out{background:var(--bg)}
+.tt td{padding:5px 10px;border-bottom:1px solid var(--line)}.tt td.one{font-weight:700;color:var(--brand)}.tt td.tl{color:var(--acc)}
+.tt tbody tr:nth-child(even){background:var(--bg)}
+.ttf p{margin:4px 0;font-size:15px}.ttf .fn{display:inline-block;margin-left:6px;padding:0 8px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;font-weight:600}
 .box h2{margin:0 0 6px;font:700 20px Barlow}
 .box textarea{width:100%;height:230px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink);resize:vertical}
 .box .row{justify-content:flex-end;flex-wrap:wrap}.box .row button{flex:none}
@@ -165,7 +178,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
 <b>Lösung:</b> Datei herunterladen und am Computer im Browser öffnen – oder PneuSim über eine Webadresse (https://…) in Safari öffnen.</div></div>
 <script>document.getElementById('nojs').remove()</script>
 <header>
- <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.3 · Druck, E-Pneumatik & Assistent</span></div>
+ <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.4 · Wahrheitstabelle, Normsymbole, Druck, E-Pneumatik & Assistent</span></div>
  <div class="tb">
   <button id="b-new" title="Leeren Schaltplan beginnen">Neu</button>
   <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
@@ -173,6 +186,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   <button id="b-exp">Exportieren</button>
   <button id="b-imp">Importieren</button>
   <button id="b-inst" hidden title="PneuSim als App auf diesem Gerät installieren">⤓ Installieren</button>
+  <button id="b-tt" title="Wahrheitstabelle aus dem Schaltplan erstellen">▦ Wahrheitstabelle</button>
   <button id="b-ai" aria-pressed="false" title="Assistent: Schaltung prüfen, Bauteile erklären, Vorlagen einfügen">✦ Assistent</button>
   <button id="b-full" title="Nur den Schaltplan zeigen (F)">⛶ Vollbild</button>
   <button id="b-multi" aria-pressed="false" title="Mehrfachbetätigung wie Strg+Klick (für Touch)">Mehrfach</button>
@@ -231,6 +245,18 @@ function mk32(a,n){const pil=a==='p',rl=a==='r'||a==='o',el=a==='e';return{n,act
   +L(10,20,10,40)+L(10,-20,10,-40)+EXH(30,20)+(pil?L(-70,0,s-48,0,'dash'):'')
   +TX(14,37,'1','pn')+TX(14,-31,'2','pn')+TX(40,33,'3','pn')+(pil?TX(-68,-5,'12','pn'):'')+(rl?'':TX(el?-14:-40,-27,c.label))},
  net(c,p,o){c.on?o.l.push(['1','2']):o.x.push('2')}}}
+/* 3/2-Wegeventil, in Ruhe offen (1→2), Taster */
+const V32N={n:'3/2-Wegeventil, Taster, Ruhestellung offen',act:'m',bb:[-66,-48,131,96],ports:{'1':[10,40,'d'],'2':[10,-40,'u']},
+ draw(c){const s=c.on?40:0;
+  return `<g transform="translate(${s},0)">${R(-40,-20,40,40)+R(0,-20,40,40)+AR(-30,-20,-10,20)+BLK(-30,20)+AR(10,20,10,-20)+BLK(30,20)+SPR(40)+ACT('m',-40,c)}</g>`
+  +L(10,20,10,40)+L(10,-20,10,-40)+EXH(30,20)+TX(14,37,'1','pn')+TX(14,-31,'2','pn')+TX(40,33,'3','pn')+TX(-40,-27,c.label)},
+ net(c,p,o){c.on?o.x.push('2'):o.l.push(['1','2'])}};
+/* 2/2-Wegeventil, in Ruhe gesperrt, Taster */
+const V22={n:'2/2-Wegeventil, Taster',act:'m',bb:[-66,-48,131,96],ports:{'1':[10,40,'d'],'2':[10,-40,'u']},
+ draw(c){const s=c.on?40:0;
+  return `<g transform="translate(${s},0)">${R(-40,-20,40,40)+R(0,-20,40,40)+AR(-30,20,-30,-20)+BLK(10,20)+L(10,-20,10,-12)+L(5,-12,15,-12)+SPR(40)+ACT('m',-40,c)}</g>`
+  +L(10,20,10,40)+L(10,-20,10,-40)+TX(14,37,'1','pn')+TX(14,-31,'2','pn')+TX(-40,-27,c.label)},
+ net(c,p,o){if(c.on)o.l.push(['1','2'])}};
 function mk52(a,n){const i=a==='i',pil=a==='p'||i,el=a==='e'||a==='ee',ee=a==='ee';return{n,act:a,bb:[pil?-95:-76,-48,i?250:pil?180:ee?152:161,96],
  ports:Object.assign({'1':[30,40,'d'],'2':[50,-40,'u'],'4':[10,-40,'u']},pil?{'14':[-90,0,'l']}:{},i?{'12':[150,0,'r']}:{}),
  draw(c){const s=c.on?60:0;
@@ -248,7 +274,7 @@ function cylBody(c,single){const px=6+(c.pos||0)*140;let s=R(0,-20,160,40)+R(px+
   s+=`<g class="smk${r.on?' act':''}">${L(x,-6,x,-14)+C(x,-18,4)+TX(x,-16-10*n,r.label||'?','mk')}</g>`}}
  return s}
 /* ---------- Elektrik (Symbole nach IEC 60617, senkrechte Strompfade) ---------- */
-let YS={},ER={},SHORT=false;
+let YS={},ER={},SHORT=false,PS={};
 const EP={'1':[0,-30,'u'],'2':[0,30,'d']};
 const eL=(c,x)=>TX(x||12,4,c.label);
 function CT(nc,cl){let s=L(0,-30,0,-10)+L(0,10,0,30);
@@ -262,6 +288,7 @@ const EDEFS={
  p24:eDef('Spannung +24 V',{bb:[-20,-20,44,44],ports:{'1':[0,20,'d']},draw:()=>L(-14,0,14,0,'bar')+L(0,0,0,20)+TX(-14,-7,'+24 V','pn')}),
  p0:eDef('Spannung 0 V',{bb:[-20,-24,44,44],ports:{'1':[0,-20,'u']},draw:()=>L(0,-20,0,0)+L(-14,0,14,0,'bar')+TX(-9,15,'0 V','pn')}),
  es:eDef('Taster (Schließer)',{act:'m',sw:c=>!!c.on,draw:c=>CT(0,c.cl)+BTN(c)+eL(c)}),
+ nh:eDef('Not-Halt-Taster (Öffner, rastend)',{act:'m',sw:c=>!c.on,draw:c=>CT(1,c.cl)+L(-4,0,-16,0,'dash')+P('M-16,-9 A9 9 0 0 0 -16,9')+L(-16,-9,-16,9)+P('M-11,-5 L-9,-1 L-7,-5')+eL(c,14)}),
  eo:eDef('Taster (Öffner)',{act:'m',sw:c=>!c.on,draw:c=>CT(1,c.cl)+BTN(c)+eL(c,14)}),
  gso:eDef('Grenztaster (Schließer)',{act:'r',rp:[-21,0],sw:c=>!!c.on,draw:c=>CT(0,c.cl)+ROL()+eL(c)}),
  gsc:eDef('Grenztaster (Öffner)',{act:'r',rp:[-21,0],sw:c=>!c.on,draw:c=>CT(1,c.cl)+ROL()+eL(c,14)}),
@@ -271,11 +298,16 @@ const EDEFS={
  kno:eDef('Relaiskontakt (Schließer)',{kref:1,sw:(c,K)=>!!K[c.label],draw:c=>CT(0,c.cl)+eL(c)}),
  knc:eDef('Relaiskontakt (Öffner)',{kref:1,sw:(c,K)=>!K[c.label],draw:c=>CT(1,c.cl)+eL(c,14)}),
  ys:eDef('Magnetspule (Ventil)',{load:1,draw:c=>COIL(c,L(-12,7,12,-7))+eL(c,16)}),
+ ktf:eDef('Relais, abfallverzögert',{coil:1,bb:[-34,-34,84,68],draw:c=>COIL(c,R(-26,-7,14,14,'fill'))+eL(c,16)+TX(16,16,c.t+' s','pn')}),
+ pscon:eDef('Druckschalter (Kontakt, Schließer)',{pref:1,sw:c=>!!PS[c.label],draw:c=>CT(0,c.cl)+L(-4,0,-14,0,'dash')+R(-27,-7,13,14)+TX(-24,4,'p','pn')+eL(c)}),
+ horn:eDef('Hupe',{load:1,draw:c=>L(0,-30,0,-8)+L(0,8,0,30)+P('M-6,-8 L6,-8 L11,8 L-11,8 Z',c.en?'lit':'')+eL(c,16)}),
+ emot:eDef('Elektromotor',{load:1,draw:c=>L(0,-30,0,-11)+L(0,11,0,30)+C(0,0,11,c.en?'lit':'')+TX(-5,4,'M')+eL(c,16)}),
  lamp:eDef('Leuchtmelder',{load:1,draw:c=>L(0,-30,0,-10)+L(0,10,0,30)+C(0,0,10,c.en?'lit':'')+L(-7,-7,7,7)+L(-7,7,7,-7)+eL(c,16)})
 };
 const DEFS={
  src:{n:'Druckluftquelle',bb:[-18,-34,36,52],ports:{'1':[0,-30,'u']},draw:()=>C(0,0,14)+PG('0,-8 -7,5 7,5')+L(0,-14,0,-30),net(c,p,o){o.s.push('1')}},
  cyl1:{n:'Einfachwirkender Zylinder',bb:[-4,-40,192,84],ports:{A:[20,40,'d']},draw:c=>cylBody(c,true),net(){}},
+ cyl2d:{n:'Doppeltwirkender Zylinder mit Endlagendämpfung',bb:[-4,-40,192,84],ports:{A:[20,40,'d'],B:[140,40,'d']},draw:c=>{const px=6+(c.pos||0)*140;return cylBody(c,false)+R(px-7,-6,7,12)+R(px+8,-6,7,12)+AR(2,32,16,8)+AR(144,32,158,8)},net(){}},
  cyl2:{n:'Doppeltwirkender Zylinder',bb:[-4,-40,192,84],ports:{A:[20,40,'d'],B:[140,40,'d']},draw:c=>cylBody(c,false),net(){}},
  v32m:mk32('m','3/2-Wegeventil, Taster'),
  v32r:mk32('r','3/2-Wegeventil, Rollenhebel'),
@@ -283,17 +315,33 @@ const DEFS={
  v32p:mk32('p','3/2-Wegeventil, pneumatisch'),
  wu:{n:'Wartungseinheit (vereinfacht)',bb:[-54,-48,108,72],ports:{'1':[-50,0,'l'],'2':[50,0,'r']},
   draw:c=>R(-32,-20,64,40,'dash')+L(-50,0,-28,0)+PG('-28,0 -18,-10 -8,0 -18,10')+L(-18,-10,-18,10,'dash')+L(-8,0,2,0)
-   +R(2,-10,20,20)+AR(5,8,19,-8)+L(22,0,50,0)+L(12,-10,12,-24)+C(12,-32,8)+AR(7,-27,17,-37)+TX(-32,-27,c.label)+TX(-48,-5,'1','pn')+TX(42,-5,'2','pn'),
-  net(c,p,o){o.l.push(['1','2'])}},
+   +R(2,-10,20,20)+AR(5,8,19,-8)+L(22,0,50,0)+L(12,-10,12,-24)+C(12,-32,8)+AR(7,-27,17,-37)+TX(-32,-27,c.label)+TX(-2,30,String(c.set).replace('.',',')+' bar','pn')+TX(-48,-5,'1','pn')+TX(42,-5,'2','pn'),
+  net(c,p,o,v){o.s.push(['2',Math.min(c.set,v('1'))])}},
  v52m:mk52('m','5/2-Wegeventil, Taster'),
  v52p:mk52('p','5/2-Wegeventil, pneumatisch'),
  v52i:mk52('i','5/2-Impulsventil'),
+ cmp:{n:'Kompressor (Druckerzeuger)',bb:[-30,-34,52,66],ports:{'1':[0,-30,'u']},draw:c=>C(0,0,14)+PG('0,-14 -7,-3 7,-3')+L(-14,-1.5,-26,-1.5)+L(-14,1.5,-26,1.5)+L(0,-14,0,-30)+TX(-14,28,c.label),net(c,p,o){o.s.push('1')}},
+ sil:{n:'Schalldämpfer',bb:[-14,-24,40,44],ports:{'1':[0,-20,'u']},draw:c=>L(0,-20,0,-8)+R(-9,-8,18,16)+L(-9,-3,9,-3)+L(-9,2,9,2)+PG('-6,8 6,8 0,15'),net(c,p,o){o.x.push('1')}},
+ chk:{n:'Rückschlagventil',bb:[-16,-34,56,68],ports:{'1':[0,30,'d'],'2':[0,-30,'u']},draw:c=>L(0,30,0,10)+P('M-8,2 L0,10 L8,2')+C(0,-4,6)+L(0,-10,0,-30)+TX(12,4,c.label)+TX(4,27,'1','pn')+TX(4,-21,'2','pn'),net(c,p,o){o.t.push(['1','2'])}},
+ thr:{n:'Drosselventil (einstellbar)',bb:[-20,-44,70,88],ports:{'1':[0,40,'d'],'2':[0,-40,'u']},
+  draw:c=>L(0,-40,0,-12)+L(0,12,0,40)+P('M-5,-12 Q2,0 -5,12')+P('M5,-12 Q-2,0 5,12')+AR(-12,12,12,-14)+TX(14,4,c.pct+' %','pn')+TX(14,-14,c.label),net(c,p,o){o.t.push(['1','2'])}},
+ ball:{n:'Absperrventil (Kugelhahn)',act:'m',bb:[-30,-34,70,68],ports:{'1':[0,30,'d'],'2':[0,-30,'u']},
+  draw:c=>L(0,30,0,10)+L(0,-10,0,-30)+PG('-8,-10 8,-10 0,0',c.on?'':'fill')+PG('-8,10 8,10 0,0',c.on?'':'fill')+L(0,0,-16,0)+L(-16,-6,-16,6)+TX(12,4,c.label)+TX(12,16,c.on?'offen':'zu','pn'),net(c,p,o){if(c.on)o.l.push(['1','2'])}},
+ prv:{n:'Druckregelventil',bb:[-30,-44,84,88],ports:{'1':[0,40,'d'],'2':[0,-40,'u']},
+  draw:c=>L(0,40,0,18)+L(0,-18,0,-40)+R(-12,-18,24,36)+AR(-3,14,-3,-14)+L(3,14,3,8)+L(-1,8,7,8)+P('M12,0 l3,-6 l4,12 l4,-12 l4,12 l3,-6')+AR(14,10,28,-10)+L(0,-28,-20,-28,'dash')+L(-20,-28,-20,0,'dash')+L(-20,0,-12,0,'dash')+TX(30,4,String(c.set).replace('.',',')+' bar','pn')+TX(30,-10,c.label)+TX(4,37,'1','pn')+TX(4,-31,'2','pn'),
+  net(c,p,o,v){o.s.push(['2',Math.min(c.set,v('1'))])}},
+ psen:{n:'Druckschalter (pneumatischer Teil)',bb:[-20,-26,80,60],ports:{'1':[0,30,'d']},
+  draw:c=>L(0,30,0,12)+R(-14,-12,28,24)+L(-8,6,8,-6)+TX(-4,-15,'p','pn')+TX(18,-2,c.label)+TX(18,10,'ab '+String(c.set).replace('.',',')+' bar','pn'),net(){}},
+ mot:{n:'Druckluftmotor',bb:[-22,-24,58,58],ports:{'1':[0,30,'d']},
+  draw:c=>{const a=(c.ang||0)*Math.PI/180;return C(0,0,14)+PG('0,14 -6,4 6,4')+L(14,-1.5,28,-1.5)+L(14,1.5,28,1.5)+L(0,0,+(9*Math.cos(a)).toFixed(2),+(9*Math.sin(a)).toFixed(2))+L(0,14,0,30)+TX(-18,-18,c.label)},net(){}},
+ v22m:V22,
+ v32n:V32N,
  and:{n:'Zweidruckventil (UND)',bb:[-44,-34,88,52],ports:{a:[-40,0,'l'],b:[40,0,'r'],'2':[0,-30,'u']},
   draw:c=>R(-20,-10,40,20)+R(-15,-6,10,12)+R(5,-6,10,12)+L(-40,0,-20,0)+L(20,0,40,0)+L(0,-10,0,-30)+TX(8,-14,'&','pn')+TX(-40,-6,c.label),
-  net(c,p,o){(p('a')&&p('b'))?o.s.push('2'):o.x.push('2')}},
+  net(c,p,o,v){(p('a')&&p('b'))?o.s.push(['2',Math.min(v('a'),v('b'))]):o.x.push('2')}},
  or:{n:'Wechselventil (ODER)',bb:[-44,-34,88,52],ports:{a:[-40,0,'l'],b:[40,0,'r'],'2':[0,-30,'u']},
   draw:c=>R(-20,-10,40,20)+C(-9,0,5)+P('M-20,-7 L-15,0 L-20,7')+P('M20,-7 L15,0 L20,7')+L(-40,0,-20,0)+L(20,0,40,0)+L(0,-10,0,-30)+TX(8,-14,'≥1','pn')+TX(-40,-6,c.label),
-  net(c,p,o){(p('a')||p('b'))?o.s.push('2'):o.x.push('2')}},
+  net(c,p,o,v){(p('a')||p('b'))?o.s.push(['2',Math.max(v('a'),v('b'))]):o.x.push('2')}},
  drv:{n:'Drosselrückschlagventil',bb:[-40,-44,90,88],ports:{'1':[0,40,'d'],'2':[0,-40,'u']},
   draw:c=>L(0,-40,0,-12)+L(0,12,0,40)+P('M-5,-12 Q2,0 -5,12')+P('M5,-12 Q-2,0 5,12')+AR(-12,12,12,-14)
    +L(0,-24,20,-24)+L(20,-24,20,-7)+C(20,-2,5)+P('M13,1 L20,8 L27,1')+L(20,8,20,24)+L(20,24,0,24)+R(-14,-30,48,60,'dash')
@@ -307,26 +355,30 @@ const DEFS={
  tank:{n:'Druckluftspeicher',bb:[-30,-34,74,64],ports:{'1':[0,-30,'u']},draw:c=>'<rect x="-25" y="-16" width="50" height="32" rx="16" ry="16"/>'+L(0,-16,0,-30)+TX(-25,29,c.label)+TX(29,4,String(c.t).replace('.',',')+' l','pn'),net(){}},
  ...EDEFS
 };
-const GROUPS=[['Versorgung',['src','wu']],['Antriebe',['cyl1','cyl2']],['Signalglieder (Rollentaster)',['v32r','v32o']],['Wegeventile',['v32m','v32p','v52m','v52p','v52i']],['Sperr- und Stromventile',['and','or','drv']],['Messgeräte und Speicher',['mano','tank']],['Magnetventile (E-Pneumatik)',['v32e','v52e','v52ee']],['Elektrik: Versorgung und Taster',['p24','p0','es','eo']],['Elektrik: Grenztaster und Sensoren',['gso','gsc','prox']],['Elektrik: Relais und Ausgänge',['krel','ktd','kno','knc','ys','lamp']]];
-const isCyl=c=>c.k==='cyl1'||c.k==='cyl2';
+const GROUPS=[['Versorgung',['src','cmp','wu','sil']],['Antriebe',['cyl1','cyl2','cyl2d','mot']],['Signalglieder (Rollentaster)',['v32r','v32o']],['Wegeventile',['v22m','v32m','v32n','v32p','v52m','v52p','v52i']],['Sperr- und Stromventile',['chk','and','or','thr','drv','ball']],['Druckventile',['prv','psen']],['Messgeräte und Speicher',['mano','tank']],['Magnetventile (E-Pneumatik)',['v32e','v52e','v52ee']],['Elektrik: Versorgung und Taster',['p24','p0','es','eo','nh']],['Elektrik: Grenztaster und Sensoren',['gso','gsc','prox','pscon']],['Elektrik: Relais und Ausgänge',['krel','ktd','ktf','kno','knc','ys','lamp','horn','emot']]];
+const isDbl=c=>c.k==='cyl2'||c.k==='cyl2d';
+const isCyl=c=>c.k==='cyl1'||isDbl(c);
 /* Vorschau-Bauteil (Bibliothek, Platzieren): Kontakte in Ruhestellung */
-const pv=k=>{const c=proto(k),d=DEFS[k];if(d.sw)c.cl=d.sw(c,{});return c};
+const pv=k=>{const c=proto(k),d=DEFS[k];if(k==='ball')c.on=true;if(d.sw)c.cl=d.sw(c,{});return c};
 /* ---------- Zustand ---------- */
 let comps=[],wires=[],nid=1,sel=null,sim=false,wiring=null,linking=null,drag=null,placing=null,ghost=null,PR={},UF0=null,undo=[];
 let T={x:40,y:40,k:1};
 const byId=id=>comps.find(c=>c.id===id);
 const isRoll=c=>DEFS[c.k].act==='r';
-const proto=k=>({k,x:0,y:0,r:0,label:'',link:null,at:0,ow:'vor',pct:50,t:1,lock:false,on:false,press:false,pos:0,prev:0,dir:0,start:0,startOn:false,force:false,sol:'Y1',sol2:'Y2',en:false,cl:false,tacc:0});
-const PRE={cyl1:'1A',cyl2:'1A',v32m:'1S',v32r:'1S',v32o:'1S',v32p:'1V',v52m:'1V',v52p:'1V',v52i:'1V',drv:'1V',and:'1V',or:'1V',src:'0Z',wu:'0Z',v32e:'1V',v52e:'1V',v52ee:'1V',es:'S',eo:'S',gso:'1B',gsc:'1B',prox:'1B',krel:'K',ktd:'K',ys:'Y',lamp:'H',tank:'1Z',mano:'1Z'};
+const proto=k=>({k,x:0,y:0,r:0,label:'',link:null,at:0,ow:'vor',pct:50,t:1,lock:false,on:false,press:false,pos:0,prev:0,dir:0,start:0,startOn:false,force:false,sol:'Y1',sol2:'Y2',en:false,cl:false,tacc:0,set:SETDEF[k]||6,ang:0});
+const SETDEF={prv:4,psen:3,wu:6};
+const PRE={cyl1:'1A',cyl2:'1A',v32m:'1S',v32r:'1S',v32o:'1S',v32p:'1V',v52m:'1V',v52p:'1V',v52i:'1V',drv:'1V',and:'1V',or:'1V',src:'0Z',wu:'0Z',v32e:'1V',v52e:'1V',v52ee:'1V',es:'S',eo:'S',gso:'1B',gsc:'1B',prox:'1B',krel:'K',ktd:'K',ys:'Y',lamp:'H',tank:'1Z',mano:'1Z',cmp:'0P',chk:'1V',thr:'1V',ball:'0V',prv:'1V',psen:'1B',mot:'1A',cyl2d:'1A',v22m:'1S',v32n:'1S',nh:'S',ktf:'K',horn:'H',emot:'M'};
 function nextLabel(pre){let n=0;for(const c of comps){if(c.label.startsWith(pre)){const v=+c.label.slice(pre.length);if(v>n)n=v}}return pre+(n+1)}
 function nextY(){let n=0;for(const c of comps)for(const v of [c.label,DEFS[c.k].act==='e'||DEFS[c.k].act==='ee'?c.sol:'',DEFS[c.k].act==='ee'?c.sol2:'']){const m=/^Y(\d+)$/.exec(v||'');if(m&&+m[1]>n)n=+m[1]}return n}
 function newComp(k,x,y){const c=Object.assign(proto(k),{id:nid++,x,y});if(PRE[k])c.label=nextLabel(PRE[k]);
  const a=DEFS[k].act;if(a==='e'){c.sol='Y'+(nextY()+1)}else if(a==='ee'){const n=nextY();c.sol='Y'+(n+1);c.sol2='Y'+(n+2)}
  if(DEFS[k].kref){const rs=comps.filter(z=>DEFS[z.k].coil);c.label=rs.length?rs[rs.length-1].label:'K1'}
+ if(DEFS[k].pref){const rs=comps.filter(z=>z.k==='psen');c.label=rs.length?rs[rs.length-1].label:'1B1'}
+ if(k==='ball'||k==='nh'){c.lock=true;if(k==='ball')c.startOn=true}
  if(isRoll(c)){const cs=comps.filter(isCyl);if(cs.length===1)c.link=cs[0].id}return c}
-const ser=()=>JSON.stringify({app:'PneuSim',v:2,comps:comps.map(({id,k,x,y,r,label,link,at,ow,pct,t,lock,start,startOn,sol,sol2})=>({id,k,x,y,r,label,link,at,ow,pct,t,lock,start,startOn,sol,sol2})),wires:wires.map(({a,b,pts})=>({a,b,pts}))});
+const ser=()=>JSON.stringify({app:'PneuSim',v:2,comps:comps.map(({id,k,x,y,r,label,link,at,ow,pct,t,lock,start,startOn,sol,sol2,set})=>({id,k,x,y,r,label,link,at,ow,pct,t,lock,start,startOn,sol,sol2,set})),wires:wires.map(({a,b,pts})=>({a,b,pts}))});
 function load(s){const d=typeof s==='string'?JSON.parse(s):s;if(!d||!Array.isArray(d.comps))throw new Error('Kein PneuSim-Schaltplan');
- comps=d.comps.filter(c=>c&&DEFS[c.k]).map(c=>Object.assign(proto(c.k),{id:+c.id,x:+c.x||0,y:+c.y||0,r:((+c.r||0)%360+360)%360,label:String(c.label??''),link:c.link==null||c.link===''?null:+c.link,at:Math.min(100,Math.max(0,+c.at||0)),ow:c.ow==='rück'?'rück':'vor',pct:Math.min(100,Math.max(5,+c.pct||50)),t:Math.max(.2,+c.t||1),lock:!!c.lock,start:Math.min(100,Math.max(0,+c.start||0)),startOn:!!c.startOn,sol:String(c.sol??'Y1'),sol2:String(c.sol2??'Y2'),mark:c.mark}));
+ comps=d.comps.filter(c=>c&&DEFS[c.k]).map(c=>Object.assign(proto(c.k),{id:+c.id,x:+c.x||0,y:+c.y||0,r:((+c.r||0)%360+360)%360,label:String(c.label??''),link:c.link==null||c.link===''?null:+c.link,at:Math.min(100,Math.max(0,+c.at||0)),ow:c.ow==='rück'?'rück':'vor',pct:Math.min(100,Math.max(5,+c.pct||50)),t:Math.max(.2,+c.t||1),lock:!!c.lock,start:Math.min(100,Math.max(0,+c.start||0)),startOn:!!c.startOn,sol:String(c.sol??'Y1'),sol2:String(c.sol2??'Y2'),set:c.set==null?(SETDEF[c.k]||6):Math.min(6,Math.max(.5,+c.set||6)),mark:c.mark}));
  for(const c of comps){if(isRoll(c)&&c.link==null&&typeof c.mark==='string'){const m=/^(.*)([01])$/.exec(c.mark),y=m&&comps.find(z=>isCyl(z)&&z.label===m[1]);if(y){c.link=y.id;c.at=m[2]==='1'?100:0}}delete c.mark;
   if(c.link!=null&&!(byId(c.link)&&isCyl(byId(c.link))))c.link=null}
  const ok=e=>e&&byId(+e.c)&&DEFS[byId(+e.c).k].ports[e.p];
@@ -340,11 +392,11 @@ function commit(){try{localStorage.setItem(KEY,ser())}catch(e){}appSave();if(!si
 /* Ausgangsstellung: Zylinderpositionen und betätigte Ventile vor dem Simulationsstart */
 const hasStartOn=c=>{const a=DEFS[c.k].act;return a==='m'||a==='r'||a==='i'||a==='ee'};
 function applyStart(){PR={};
- for(const c of comps){c.press=false;c.force=false;c.hold=false;c.on=false;if(isCyl(c)){c.pos=c.prev=c.start/100;c.dir=0}}
+ for(const c of comps){c.press=false;c.force=false;c.hold=false;c.on=false;c.ang=0;if(isCyl(c)){c.pos=c.prev=c.start/100;c.dir=0}}
  for(const c of comps){const a=DEFS[c.k].act;
   if(a==='m'){c.press=c.startOn;c.on=c.press}else if(a==='i'||a==='ee')c.on=c.startOn;else if(a==='r'){c.force=c.startOn}}
  for(const c of comps)if(isRoll(c))c.on=hitR(c)||c.force;
- YS={};ER={};SHORT=false;
+ YS={};ER={};SHORT=false;PS={};
  for(const c of comps){const d=DEFS[c.k];if(!d.el)continue;c.en=false;c.tacc=0;if(d.coil)c.on=false;c.cl=d.sw?d.sw(c,{}):false}}
 const g10=v=>Math.round(v/10)*10;
 /* ---------- Geometrie ---------- */
@@ -376,30 +428,36 @@ function solve(dt=0){
    if(c.on!==was)changed=true}
   const u=UF(),u0=UF(),S=[],X=[],TH=[];
   for(const w of wires){const a=w.a.c+':'+w.a.p,b=w.b.c+':'+w.b.p;u.j(a,b);u0.j(a,b)}
-  for(const c of comps){if(DEFS[c.k].el)continue;const o={l:[],s:[],x:[],t:[]},k=n=>c.id+':'+n;DEFS[c.k].net(c,n=>pb(k(n)),o);
+  for(const c of comps){if(DEFS[c.k].el)continue;const o={l:[],s:[],x:[],t:[]},k=n=>c.id+':'+n;DEFS[c.k].net(c,n=>pb(k(n)),o,n=>P[k(n)]||0);
    for(const[a,b]of o.l){u.j(k(a),k(b));u0.j(k(a),k(b))}for(const[a,b]of o.t)u.j(k(a),k(b));if(o.t.length)TH.push(c);
-   for(const q of o.s)S.push(k(q));for(const q of o.x)X.push(k(q))}
-  const hot=new Set(S.map(k=>u.f(k))),vent=new Set(X.map(k=>u.f(k))),srcL=new Set(S.map(k=>u0.f(k))),exL=new Set(X.map(k=>u0.f(k)));
+   for(const q of o.s){const a=Array.isArray(q)?q:[q,PMAX];S.push([k(a[0]),a[1]])}for(const q of o.x)X.push(k(q))}
+  const hot=new Map(),srcL=new Map();for(const[k,v]of S){const a=u.f(k),b=u0.f(k);hot.set(a,Math.max(hot.get(a)||0,v));srcL.set(b,Math.max(srcL.get(b)||0,v))}
+  const vent=new Set(X.map(k=>u.f(k))),exL=new Set(X.map(k=>u0.f(k)));
+  /* Druckluftmotor verbraucht Luft: ohne Versorgung entleert sich seine Leitung über ihn */
+  const leak=new Set(comps.filter(c=>c.k==='mot').map(c=>u0.f(c.id+':1')));
   const G=new Map();
   for(const c of comps){if(DEFS[c.k].el)continue;for(const n in DEFS[c.k].ports){const k=c.id+':'+n,r=u0.f(k);if(!G.has(r))G.set(r,[]);G.get(r).push(k)}}
   const N={},step=it===0?dt:0;
   for(const[r,ks]of G){let p=0;for(const k of ks)p+=P[k]||0;p/=ks.length;
-   if(srcL.has(r))p=PMAX;else if(exL.has(r))p=0;
-   else if(step>0){const R0=u.f(ks[0]),tgt=hot.has(R0)?PMAX:vent.has(R0)?0:null;
-    if(tgt!==null){const fill=tgt>p;let tau=Infinity;
-     for(const t of TH){const s1=u0.f(t.id+':1')===r,s2=u0.f(t.id+':2')===r;if(!s1&&!s2)continue;
-      const thr=(s1&&fill)||(s2&&!fill),tt=thr?.5/Math.max(.05,t.pct/100):.03;if(tt<tau)tau=tt}
-     if(tau===Infinity)tau=.03;
+   if(srcL.has(r))p=srcL.get(r);else if(exL.has(r))p=0;
+   else if(step>0){const R0=u.f(ks[0]),tgt=hot.has(R0)?hot.get(R0):vent.has(R0)||leak.has(r)?0:null;
+    if(tgt!==null){const fill=tgt>p;let tau=Infinity,bord=false;
+     for(const t of TH){const s1=u0.f(t.id+':1')===r,s2=u0.f(t.id+':2')===r;if(!s1&&!s2)continue;bord=true;
+      const rev=(s1&&fill)||(s2&&!fill);/* rev: Strömung 2→1 */
+      if(t.k==='chk'&&rev)continue;/* Rückschlagventil sperrt 2→1 */
+      const tt=t.k==='chk'?.03:(rev||t.k==='thr')?.5/Math.max(.05,t.pct/100):.03;if(tt<tau)tau=tt}
+     if(tau===Infinity&&!bord)tau=.03;
      let V=0;for(const k of ks){const c=byId(+k.split(':')[0]);if(c&&c.k==='tank')V+=c.t}
-     tau*=1+1.5*V;p=tgt+(p-tgt)*Math.exp(-step/tau)}}
+     if(tau<Infinity){tau*=1+1.5*V;p=tgt+(p-tgt)*Math.exp(-step/tau)}}}
    for(const k of ks)N[k]=p}
   UF0=u0;P=N;if(!changed&&it>0)break}
- PR=P}
+ PR=P;PS={};for(const c of comps)if(c.k==='psen'&&(P[c.id+':1']||0)>=c.set)PS[c.label]=true}
 /* Elektrik: Strompfade zwischen +24 V und 0 V; Kontakte schließen/öffnen, Spulen ziehen an */
 function esolve(dt){
  const E=comps.filter(c=>DEFS[c.k].el);YS={};ER={};SHORT=false;if(!E.length)return;
  for(const c of E){const a=DEFS[c.k].act;if(a==='m')c.on=!!(c.press||c.hold);else if(a==='r')c.on=hitR(c)||c.force||!!c.hold;
-  if(c.k==='ktd'){if(c.en){c.tacc+=dt;if(c.tacc>=c.t)c.on=true}else{c.tacc=0;c.on=false}}}
+  if(c.k==='ktd'){if(c.en){c.tacc+=dt;if(c.tacc>=c.t)c.on=true}else{c.tacc=0;c.on=false}}
+  if(c.k==='ktf'){if(c.en){c.on=true;c.tacc=0}else if(c.on){c.tacc+=dt;if(c.tacc>=c.t){c.on=false;c.tacc=0}}}}
  let u,plus;
  for(let it=0;it<20;it++){
   const K={};for(const c of E)if(DEFS[c.k].coil&&c.on)K[c.label]=true;
@@ -413,19 +471,21 @@ function esolve(dt){
    const a=u.f(c.id+':1'),b=u.f(c.id+':2'),e=!SHORT&&((plus.has(a)&&minus.has(b))||(minus.has(a)&&plus.has(b)));
    if(c.en!==e){c.en=e;ch=true}
    if(c.k==='krel'&&c.on!==e){c.on=e;ch=true}
-   if(c.k==='ktd'&&!e&&c.on){c.on=false;c.tacc=0;ch=true}}
+   if(c.k==='ktd'&&!e&&c.on){c.on=false;c.tacc=0;ch=true}
+   if(c.k==='ktf'&&e&&!c.on){c.on=true;c.tacc=0;ch=true}}
   if(!ch)break}
  for(const c of E){for(const n in DEFS[c.k].ports){const k=c.id+':'+n;if(!SHORT&&plus.has(u.f(k)))ER[k]=1}if(c.k==='ys'&&c.en)YS[c.label]=true}}
 /* Rollentaster: betätigt, wenn die Schaltnocke der Kolbenstange die Position überfährt oder dort steht */
 function hitR(c){const y=byId(c.link);if(!y||!isCyl(y))return false;const t=c.at/100,lo=Math.min(y.prev,y.pos)-.02,hi=Math.max(y.prev,y.pos)+.02;
  if(t<lo||t>hi)return false;return DEFS[c.k].ow?y.dir===(c.ow==='rück'?-1:1):true}
-function moveCyl(dt){const thr=comps.filter(c=>c.k==='drv');
- for(const c of comps){if(!isCyl(c))continue;c.prev=c.pos;c.dir=0;const A=PR[c.id+':A']||0,B=c.k==='cyl2'?PR[c.id+':B']||0:0;let dir=0,ps=1;
+function moveCyl(dt){const thr=comps.filter(c=>c.k==='drv'||c.k==='thr');
+ for(const c of comps)if(c.k==='mot'){const v=PR[c.id+':1']||0;if(v>1)c.ang=((c.ang||0)+dt*720*Math.min(1,(v-1)/3))%360}
+ for(const c of comps){if(!isCyl(c))continue;c.prev=c.pos;c.dir=0;const A=PR[c.id+':A']||0,B=isDbl(c)?PR[c.id+':B']||0:0;let dir=0,ps=1;
   /* Kraft aus Druckdifferenz: ab 1 bar Überdruck bewegt sich der Kolben, ab 3,5 bar mit voller Geschwindigkeit */
-  if(c.k==='cyl2'){const d=A-B;if(d>1)dir=1;else if(d<-1)dir=-1;ps=Math.min(1,(Math.abs(d)-1)/2.5)}
+  if(isDbl(c)){const d=A-B;if(d>1)dir=1;else if(d<-1)dir=-1;ps=Math.min(1,(Math.abs(d)-1)/2.5)}
   else if(A>1.5){dir=1;ps=Math.min(1,(A-1.5)/2.5)}else if(A<1)dir=-1;
-  if(!dir)continue;let sup,ex;if(c.k==='cyl2'){sup=dir>0?'A':'B';ex=dir>0?'B':'A'}else{sup=dir>0?'A':null;ex=dir>0?null:'A'}
-  let f=1;for(const t of thr){if(ex&&UF0.f(c.id+':'+ex)===UF0.f(t.id+':2'))f*=t.pct/100;if(sup&&UF0.f(c.id+':'+sup)===UF0.f(t.id+':1'))f*=t.pct/100}
+  if(!dir)continue;let sup,ex;if(isDbl(c)){sup=dir>0?'A':'B';ex=dir>0?'B':'A'}else{sup=dir>0?'A':null;ex=dir>0?null:'A'}
+  let f=1;for(const t of thr){const two=t.k==='thr';if(ex&&(UF0.f(c.id+':'+ex)===UF0.f(t.id+':2')||two&&UF0.f(c.id+':'+ex)===UF0.f(t.id+':1')))f*=t.pct/100;if(sup&&(UF0.f(c.id+':'+sup)===UF0.f(t.id+':1')||two&&UF0.f(c.id+':'+sup)===UF0.f(t.id+':2')))f*=t.pct/100}
   c.pos=Math.min(1,Math.max(0,c.pos+dir*dt/c.t*Math.max(f,.03)*Math.max(ps,.05)));c.dir=Math.sign(c.pos-c.prev);if(c.dir)for(const r of comps)if(r.link===c.id)r.force=false}}
 /* ---------- Darstellung ---------- */
 function render(){
@@ -464,7 +524,7 @@ function status(){const hc=sim?holdCount():0;$('#st').textContent=sim&&SHORT?'�
 /* ---------- Eigenschaften ---------- */
 function props(){const el=$('#props');
  if(sel&&sel.t==='c'&&byId(sel.id)){const c=byId(sel.id),d=DEFS[c.k];
-  const cap=d.kref?'Gehört zu Relais':d.coil?'Relais-Bezeichnung':c.k==='ys'?'Magnetspule':'Bezeichnung';
+  const cap=d.pref?'Gehört zu Druckschalter':d.kref?'Gehört zu Relais':d.coil?'Relais-Bezeichnung':c.k==='ys'?'Magnetspule':'Bezeichnung';
   let h=`<h2>${esc(d.n)}</h2>`+(c.k==='p24'||c.k==='p0'?'':`<label>${cap}<input type="text" id="f-label" value="${esc(c.label)}"></label>`);
   if(d.kref)h+=`<p class="hint">Schaltet, wenn die Relaisspule <b>${esc(c.label)}</b> Strom hat.</p>`;
   if(d.coil)h+=`<p class="hint">Betätigt alle Relaiskontakte mit der Bezeichnung <b>${esc(c.label)}</b>.</p>`+(c.k==='ktd'?`<label>Verzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="${c.t}"></label><p class="hint">Die Kontakte schalten erst, wenn die Spule so lange ununterbrochen Strom hat. Fällt der Strom weg, fallen sie sofort ab.</p>`:'');
@@ -485,11 +545,17 @@ function props(){const el=$('#props');
    +(isRoll(c)&&c.link!=null&&!sim?`<div class="row"><button id="b-cstart">Zylinder ${esc(byId(c.link)?.label||'')} hier starten lassen</button></div>`:'');
   if(d.act==='m')h+=`<label class="chk"><input type="checkbox" id="f-lock"${c.lock?' checked':''}> Rastend (bleibt betätigt)</label>`;
   if(c.k==='drv')h+=`<label>Drosselöffnung: <output id="o-pct">${c.pct} %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="${c.pct}"></label><p class="hint">Die Drossel bestimmt, wie schnell sich der Druck hinter ihr auf- und abbaut: von 1 nach 2 frei, von 2 nach 1 gedrosselt. Je kleiner die Öffnung, desto langsamer (ein Manometer zeigt den Druckverlauf). Am Zylinder mit Anschluss 2 zum Zylinder: Abluftdrosselung. Mit Speicher und pneumatisch betätigtem Ventil (schaltet ab 3 bar): Zeitverzögerung.</p>`;
+  if(c.k==='prv'||c.k==='wu')h+=`<label>Eingestellter Druck in bar<input type="number" id="f-set" min="0.5" max="6" step="0.5" value="${c.set}"></label><p class="hint">Hinter dem Ventil (Anschluss 2) stellt sich höchstens dieser Druck ein, auch wenn die Quelle 6 bar liefert. Ein pneumatisch betätigtes Ventil schaltet erst ab 3 bar, ein Zylinder fährt mit weniger Druck langsamer.</p>`;
+  if(c.k==='psen')h+=`<label>Schaltdruck in bar<input type="number" id="f-set" min="0.5" max="6" step="0.5" value="${c.set}"></label><p class="hint">Erreicht der Druck am Anschluss diesen Wert, schließen alle Druckschalter-Kontakte mit der Bezeichnung <b>${esc(c.label)}</b> im Stromlaufplan.</p>`;
+  if(c.k==='pscon')h+=`<p class="hint">Schließt, wenn der pneumatische Druckschalter <b>${esc(c.label)}</b> seinen Schaltdruck erreicht.</p>`;
+  if(c.k==='thr')h+=`<label>Drosselöffnung: <output id="o-pct">${c.pct} %</output><input type="range" id="f-pct" min="5" max="100" step="5" value="${c.pct}"></label><p class="hint">Drosselt in beide Richtungen (ohne Rückschlagventil).</p>`;
+  if(c.k==='ktf')h+=`<label>Abfallverzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="${c.t}"></label><p class="hint">Die Kontakte schalten sofort, wenn die Spule Strom bekommt, und fallen erst diese Zeit nach dem Abschalten ab.</p>`;
   if(c.k==='tank')h+=`<label>Volumen in Litern<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="${c.t}"></label><p class="hint">Ein größerer Speicher braucht länger, bis er über eine Drossel gefüllt oder entleert ist – so lässt sich eine Verzögerung verlängern.</p>`;
   if(!sim)h+=`<div class="row"><button id="b-rot">Drehen (R)</button><button id="b-del" class="danger">Löschen</button></div>`;
   el.innerHTML=h;
   const on=(id,ev,fn)=>{const i=$(id);if(i)i.addEventListener(ev,fn)};
   on('#f-label','change',e=>{snap();c.label=e.target.value.trim();commit()});
+  on('#f-set','change',e=>{snap();c.set=Math.min(6,Math.max(.5,+e.target.value||c.set));commit()});
   on('#f-sol','change',e=>{snap();c.sol=e.target.value.trim();commit()});
   on('#f-sol2','change',e=>{snap();c.sol2=e.target.value.trim();commit()});
   on('#f-link','change',e=>{snap();c.link=e.target.value?+e.target.value:null;commit()});
@@ -658,7 +724,7 @@ $('#b-sim').onclick=()=>setSim(!sim);
 function setSim(on){sim=on;if(!on&&multi){multi=false;for(const b of [$('#b-multi'),$('#f-multi')]){b.setAttribute('aria-pressed','false');b.textContent='Mehrfach'}}wiring=null;linking=null;sel=null;drag=null;applyStart();
  document.body.classList.toggle('sim',on);$('#b-sim').textContent=$('#f-sim').textContent=on?'■ Stopp':'▶ Simulation';if(on){esolve(0);solve()}props();render();status()}
 const M=$('#modal'),MB=$('#mbox');
-function closeM(){M.classList.remove('open')}
+function closeM(){M.classList.remove('open');MB.classList.remove('wide')}
 M.addEventListener('pointerdown',e=>{if(e.target===M)closeM()});
 $('#b-exp').onclick=()=>{MB.innerHTML=`<h2>Schaltplan exportieren</h2><label class="hint" style="display:block;margin-bottom:8px">Dateiname <input id="m-n" value="schaltplan" style="min-height:36px;font:15px Barlow;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)">.pneu.json</label><textarea id="m-t" readonly></textarea><div class="row"><span class="hint" id="m-s" style="margin-right:auto"></span>${window.top===window?'<button id="m-d" class="pri">Als Datei speichern</button>':''}<button id="m-c">Text kopieren</button><button id="m-x">Schließen</button></div>`;
  if($('#m-d'))$('#m-d').onclick=()=>{try{const n=($('#m-n').value.trim()||'schaltplan').replace(/[\\/:*?"<>|]/g,'_')+'.pneu.json',u=URL.createObjectURL(new Blob([$('#m-t').value],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#m-s').textContent='Gespeichert als '+n+' (Download-Ordner).'}catch(_){$('#m-s').textContent='Speichern nicht möglich – bitte „Text kopieren“ nutzen.'}};
@@ -688,6 +754,22 @@ const EXPL={
  or:{k:['oder','wechselventil'],t:'Das Wechselventil (ODER) gibt Druck an Ausgang 2, sobald an mindestens einem Eingang Druck anliegt. Beispiel: Ein Zylinder soll von zwei Stellen aus gestartet werden können.'},
  drv:{k:['drossel','drosselrückschlag','geschwindigkeit','abluftdrossel','zuluftdrossel'],t:'Das Drosselrückschlagventil lässt die Luft in eine Richtung frei durch (1→2) und drosselt sie in die andere (2→1). Damit bestimmt es, wie schnell sich der Druck dahinter auf- und abbaut – der Enddruck bleibt aber 6 bar. Am Zylinder (Anschluss 2 zum Zylinder) bremst es die Abluft und damit die Geschwindigkeit; mit Speicher und pneumatisch betätigtem Ventil entsteht eine Zeitverzögerung.'},
  tank:{k:['speicher','druckluftspeicher','behälter','volumen','kessel'],t:'Der Druckluftspeicher ist ein Behälter mit Volumen. Hinter einer Drossel braucht er länger, bis er gefüllt ist – zusammen mit einem pneumatisch betätigten Ventil (schaltet ab 3 bar) ergibt das ein pneumatisches Zeitglied.'},
+ chk:{k:['rückschlagventil','rueckschlagventil','rückschlag'],t:'Das Rückschlagventil lässt Druckluft nur in eine Richtung durch (1→2). In Gegenrichtung drückt der Druck die Kugel auf den Sitz und sperrt. So bleibt z. B. Druck hinter dem Ventil eingeschlossen.'},
+ thr:{k:['drosselventil','drossel ohne'],t:'Das einstellbare Drosselventil verengt den Querschnitt in beide Richtungen. Der Druck dahinter baut sich langsamer auf und ab, ein Zylinder fährt in beide Richtungen langsamer. Für nur eine Richtung nimmt man das Drosselrückschlagventil.'},
+ ball:{k:['absperrventil','kugelhahn','absperrhahn','hauptventil'],t:'Das Absperrventil (Kugelhahn) öffnet oder sperrt eine Leitung von Hand. In der Simulation schaltet ein Klick zwischen „offen“ und „zu“ um.'},
+ prv:{k:['druckregelventil','druckregler','druckminderer','druck einstellen','druck reduzieren'],t:'Das Druckregelventil (Druckminderer) hält den Druck hinter sich (Anschluss 2) auf dem eingestellten Wert, z. B. 4 bar, auch wenn davor 6 bar anliegen. Damit stellt man den Arbeitsdruck und damit die Kraft eines Zylinders ein.'},
+ psen:{k:['druckschalter','druck-spannungs','pe-wandler','druckwandler'],t:'Der Druckschalter wandelt ein pneumatisches Signal in ein elektrisches: Erreicht der Druck am Anschluss den Schaltdruck, schließen die Kontakte mit derselben Bezeichnung im Stromlaufplan (Bauteil „Druckschalter (Kontakt)“ unter Elektrik).'},
+ pscon:{k:['druckschalter kontakt'],t:'Elektrischer Kontakt des Druckschalters. Er gehört zum pneumatischen Druckschalter mit derselben Bezeichnung und schließt, sobald dort der Schaltdruck erreicht ist.'},
+ cmp:{k:['kompressor','verdichter','druckerzeuger'],t:'Der Kompressor erzeugt die Druckluft. In PneuSim liefert er wie die Druckluftquelle 6 bar.'},
+ sil:{k:['schalldämpfer','schalldaempfer','entlüftung','entlueftung'],t:'Der Schalldämpfer sitzt an einer Entlüftung und macht das Ausströmen der Luft leiser. Eine Leitung mit Schalldämpfer wird auf 0 bar entlüftet.'},
+ mot:{k:['druckluftmotor','luftmotor','motor pneumatisch'],t:'Der Druckluftmotor wandelt Druckluft in eine Drehbewegung. In der Simulation dreht er sich, sobald genug Druck anliegt – mit mehr Druck schneller.'},
+ cyl2d:{k:['endlagendämpfung','endlagendaempfung','dämpfung','daempfung'],t:'Zylinder mit einstellbarer Endlagendämpfung: Kurz vor der Endlage wird die Abluft über eine kleine Drossel geführt, damit der Kolben sanft anschlägt. In PneuSim verhält er sich wie ein doppeltwirkender Zylinder.'},
+ v22m:{k:['2/2','22 wegeventil','sperrventil'],t:'Das 2/2-Wegeventil hat 2 Anschlüsse und 2 Stellungen: In Ruhe gesperrt, betätigt verbindet es 1 mit 2. Es entlüftet nicht.'},
+ v32n:{k:['ruhestellung offen','normal offen','öffnerventil'],t:'3/2-Wegeventil, in Ruhestellung offen: Ohne Betätigung strömt Luft von 1 nach 2, betätigt wird 2 über 3 entlüftet und 1 gesperrt.'},
+ nh:{k:['not-halt','not halt','nothalt','not-aus','notaus','pilzkopf'],t:'Der Not-Halt-Taster ist ein rastender Öffner mit Pilzkopf: Einmal gedrückt, bleibt er betätigt und unterbricht den Strompfad, bis man ihn wieder entriegelt (in PneuSim: nochmal klicken).'},
+ ktf:{k:['abfallverzögert','abfallverzoegert','rückfallverzögert'],t:'Ein abfallverzögertes Zeitrelais schaltet seine Kontakte sofort, wenn die Spule Strom bekommt. Nach dem Abschalten bleiben sie noch die eingestellte Zeit geschaltet.'},
+ horn:{k:['hupe','signalhorn','summer'],t:'Die Hupe ist ein akustischer Melder. Sie wird wie ein Leuchtmelder als Verbraucher vor 0 V geschaltet.'},
+ emot:{k:['elektromotor','e-motor'],t:'Elektromotor als Verbraucher im Stromlaufplan. In der Simulation leuchtet er, solange er Strom hat.'},
  c_druck:{n:'Druck in PneuSim',k:['druck','bar','schaltdruck','druckverlauf','druckaufbau'],t:'Jeder Leitungsabschnitt hat einen Druck zwischen 0 und 6 bar. Direkt an der Quelle sind es sofort 6 bar, an einer Entlüftung 0 bar. Über eine Drossel baut sich der Druck langsam auf oder ab – je kleiner die Öffnung und je größer ein Speicher, desto langsamer. Pneumatisch betätigte Ventile schalten ab 3 bar, Zylinder bewegen sich ab etwa 1 bar Druckunterschied. Ein Manometer zeigt den Druck an.'},
  mano:{k:['manometer','druckanzeige'],t:'Das Manometer zeigt den Druck an der Stelle an, an der es angeschlossen ist (in PneuSim 0 oder 6 bar).'},
  v32e:{k:['3/2 magnet','magnetventil 3/2'],t:'3/2-Magnetventil: schaltet, solange seine Magnetspule (z. B. Y1) im Stromlaufplan Strom hat; die Feder stellt es zurück.'},
@@ -761,16 +843,16 @@ function checkPlan(){const out=[],add=(l,t,id)=>out.push({l,t,id});
  /* Pneumatik */
  if(P.length&&!P.some(c=>c.k==='src'))add('err','Es gibt keine Druckluftquelle – ohne Druckluft bewegt sich nichts.');
  const u=UF();for(const w of wires)u.j(w.a.c+':'+w.a.p,w.b.c+':'+w.b.p);
- for(const c of P){if(c.k==='drv'||c.k==='wu')u.j(c.id+':1',c.id+':2')}
+ for(const c of P){if(['drv','wu','thr','chk','ball','prv'].includes(c.k))u.j(c.id+':1',c.id+':2')}
  const outs=new Set();for(const c of P)for(const p of ['2','4'])if(DEFS[c.k].ports[p]&&/^v/.test(c.k))outs.add(u.f(c.id+':'+p));
  for(const c of P){const d=DEFS[c.k],nm=lbl(c);
   for(const p in d.ports){if(has(c,p))continue;
    if(isCyl(c))add('err',`${nm}: Anschluss ${p} ist nicht angeschlossen.`,c.id);
-   else if(p==='1'&&c.k!=='mano'&&c.k!=='drv'&&c.k!=='wu'&&c.k!=='tank')add('err',`${nm}: Anschluss 1 (Druckluft) ist nicht angeschlossen.`,c.id);
+   else if(p==='1'&&!['mano','drv','wu','tank','thr','chk','ball','prv','sil','psen','mot'].includes(c.k))add('err',`${nm}: Anschluss 1 (Druckluft) ist nicht angeschlossen.`,c.id);
    else if(p==='12'||p==='14')add('warn',`${nm}: Steueranschluss ${p} ist frei – über diese Seite kann das Ventil nicht schalten.`,c.id);
-   else if(c.k==='src')add('warn',`${nm} ist mit nichts verbunden.`,c.id);
+   else if(c.k==='src'||c.k==='cmp')add('warn',`${nm} ist mit nichts verbunden.`,c.id);
    else add('warn',`${nm}: Anschluss ${p} ist nicht angeschlossen.`,c.id)}
-  if(isCyl(c)){for(const p of (c.k==='cyl2'?['A','B']:['A']))if(has(c,p)&&!outs.has(u.f(c.id+':'+p)))add('warn',`${nm}: Anschluss ${p} hängt an keinem Ventilausgang (2 oder 4).`,c.id)}
+  if(isCyl(c)){for(const p of (isDbl(c)?['A','B']:['A']))if(has(c,p)&&!outs.has(u.f(c.id+':'+p)))add('warn',`${nm}: Anschluss ${p} hängt an keinem Ventilausgang (2 oder 4).`,c.id)}
   if((d.act==='e'||d.act==='ee')){for(const v of d.act==='ee'?[c.sol,c.sol2]:[c.sol])if(!E.some(z=>z.k==='ys'&&z.label===v))add('err',`${nm}: Im Stromlaufplan fehlt die Magnetspule ${v||'?'} – das Ventil kann nie schalten.`,c.id)}}
  /* Rollentaster, Grenztaster, Sensoren */
  for(const c of comps)if(isRoll(c)&&(c.link==null||!byId(c.link)))add('err',`${lbl(c)} ist mit keinem Zylinder verknüpft. Auswählen → „Betätigt durch Zylinder“.`,c.id);
@@ -786,6 +868,7 @@ function checkPlan(){const out=[],add=(l,t,id)=>out.push({l,t,id});
   const plus=new Set(E.filter(c=>c.k==='p24').map(c=>ue.f(c.id+':1'))),minus=new Set(E.filter(c=>c.k==='p0').map(c=>ue.f(c.id+':1')));
   for(const c of E){const d=DEFS[c.k],nm=lbl(c);
    for(const p in d.ports)if(!has(c,p))add('warn',`${nm}: Anschluss ${p==='1'?'oben':p==='2'?'unten':p} ist nicht angeschlossen.`,c.id);
+   if(d.pref&&!P.some(z=>z.k==='psen'&&z.label===c.label))add('err',`${nm}: Es gibt keinen pneumatischen Druckschalter ${c.label||'?'} – dieser Kontakt schaltet nie.`,c.id);
    if(d.kref&&!E.some(z=>DEFS[z.k].coil&&z.label===c.label))add('err',`${nm}: Es gibt keine Relaisspule ${c.label||'?'} – dieser Kontakt schaltet nie.`,c.id);
    if(d.coil&&!E.some(z=>DEFS[z.k].kref&&z.label===c.label))add('warn',`${nm}: Zu dieser Spule gibt es keine Kontakte ${c.label}.`,c.id);
    if(c.k==='ys'&&!P.some(z=>(DEFS[z.k].act==='e'&&z.sol===c.label)||(DEFS[z.k].act==='ee'&&(z.sol===c.label||z.sol2===c.label))))add('warn',`${nm}: Kein Magnetventil verwendet die Spule ${c.label}.`,c.id);
@@ -809,16 +892,18 @@ function stateText(){if(!sim)return ['Die Simulation läuft gerade nicht. Starte
 const AI=$('#ai'),LOG=$('#ai-log');
 const norm=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 function say(who,html){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;LOG.appendChild(d);LOG.scrollTop=LOG.scrollHeight;return d}
-const CHIPS=[['Schaltung prüfen','Prüfe meine Schaltung'],['Was passiert gerade?','Was passiert gerade?'],['Ausgewähltes Bauteil erklären','Erkläre das ausgewählte Bauteil'],['Vorlage einfügen','Erstelle eine Schaltung'],['Was kannst du?','Was kannst du?']];
+const CHIPS=[['Schaltung prüfen','Prüfe meine Schaltung'],['Wahrheitstabelle','Erstelle eine Wahrheitstabelle'],['Was passiert gerade?','Was passiert gerade?'],['Ausgewähltes Bauteil erklären','Erkläre das ausgewählte Bauteil'],['Vorlage einfügen','Erstelle eine Schaltung'],['Was kannst du?','Was kannst du?']];
 function chips(list){$('#ai-chips').innerHTML=list.map(([l,q])=>`<button type="button" data-q="${esc(q)}">${esc(l)}</button>`).join('')}
 function focusComp(id){const c=byId(id);if(!c)return;sel={t:'c',id};const r=svg.getBoundingClientRect(),pw=!AI.hidden&&innerWidth>900?AI.offsetWidth-(innerWidth-r.right):0;T.x=(r.width-Math.max(0,pw))/2-c.x*T.k;T.y=r.height/2-c.y*T.k;render();props()}
 function bestMatch(dict,q){let best=null,score=0;for(const key in dict){for(const kw of dict[key].k){const n=norm(kw);if(q.includes(n)&&n.length>score){score=n.length;best=key}}}return best}
 function answer(raw){const q=norm(raw.trim());if(!q)return;
  say('me',esc(raw));
  const wantExplain=/erklaer|was ist|was sind|was macht|wie funktioniert|wofuer|was bedeutet/.test(q),
-  wantCreate=!wantExplain&&/erstell|\bbau(e|en|t)?\b|\bfueg\w* .*ein\b|einfueg|vorlage|zeichne|mach mir|generier/.test(q);
+  wantTT=/wahrheitstabelle|wertetabelle|logiktabelle|funktionstabelle|schaltfunktion|logische funktion/.test(q),
+  wantCreate=!wantTT&&!wantExplain&&/erstell|\bbau(e|en|t)?\b|\bfueg\w* .*ein\b|einfueg|vorlage|zeichne|mach mir|generier/.test(q);
+ if(wantTT){openTT();say('ai','Ich habe die <b>Wahrheitstabelle</b> geöffnet. Wähle Eingänge (Taster) und Ausgänge (z. B. Zylinder) und tippe auf „Tabelle berechnen“. Darunter steht dann die logische Funktion, z. B. UND oder ODER.');chips(CHIPS);return}
  if(/^(hilfe|hallo|hi|hey)|was kannst du|wie geht das|help/.test(q)){
-  say('ai',`Ich bin der PneuSim-Assistent und arbeite ohne Internet. Ich kann:<ul><li><b>Prüfen</b> – „Prüfe meine Schaltung“ findet offene Anschlüsse, fehlende Spulen, unverknüpfte Rollentaster, unterbrochene Strompfade …</li><li><b>Erklären</b> – „Was ist ein Impulsventil?“, „Erkläre Selbsthaltung“ oder ein Bauteil auswählen und „Erkläre das“.</li><li><b>Vorlagen einfügen</b> – „Erstelle eine UND-Schaltung“, „Baue eine Zeitsteuerung“.</li><li><b>Simulation beschreiben</b> – „Was passiert gerade?“</li></ul>`);chips(CHIPS);return}
+  say('ai',`Ich bin der PneuSim-Assistent und arbeite ohne Internet. Ich kann:<ul><li><b>Wahrheitstabelle</b> – „Erstelle eine Wahrheitstabelle“ spielt alle Tasterkombinationen durch und bestimmt die logische Funktion.</li><li><b>Prüfen</b> – „Prüfe meine Schaltung“ findet offene Anschlüsse, fehlende Spulen, unverknüpfte Rollentaster, unterbrochene Strompfade …</li><li><b>Erklären</b> – „Was ist ein Impulsventil?“, „Erkläre Selbsthaltung“ oder ein Bauteil auswählen und „Erkläre das“.</li><li><b>Vorlagen einfügen</b> – „Erstelle eine UND-Schaltung“, „Baue eine Zeitsteuerung“.</li><li><b>Simulation beschreiben</b> – „Was passiert gerade?“</li></ul>`);chips(CHIPS);return}
  if(/pruef|check|fehler|fehlt|fehlen|stimmt|funktioniert nicht|geht nicht|klappt nicht|warum (bewegt|faehrt|geht|passiert|schaltet)|kontroll|richtig/.test(q)&&!wantCreate&&!wantExplain){
   const r=checkPlan().sort((a,b)=>({err:0,warn:1,ok:2})[a.l]-({err:0,warn:1,ok:2})[b.l]),ic={err:'✕',warn:'!',ok:'✓'};
   const nErr=r.filter(x=>x.l==='err').length,nW=r.filter(x=>x.l==='warn').length;
@@ -844,6 +929,114 @@ $('#ai-f').addEventListener('submit',e=>{e.preventDefault();const i=$('#ai-in');
 $('#ai-chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)answer(b.dataset.q)});
 LOG.addEventListener('click',e=>{const li=e.target.closest('[data-id]');if(li)focusComp(+li.dataset.id)});
 
+/* ================= Wahrheitstabelle =================
+   Für jede Kombination der gewählten Eingänge (Taster) wird die Schaltung ab der
+   Ausgangsstellung im Hintergrund simuliert, bis sie zur Ruhe kommt. Dann werden die
+   Ausgänge abgelesen. Danach wird die logische Funktion bestimmt (Quine-McCluskey). */
+const TT={inputs:null,outputs:null,busy:false};
+const ttName=c=>c.label||(DEFS[c.k].n+' #'+c.id);
+const ttInCand=()=>comps.filter(c=>{const a=DEFS[c.k].act;return a==='m'||a==='r'});
+function ttOutCand(){const L=[];
+ for(const c of comps){const d=DEFS[c.k];
+  if(isCyl(c))L.push({id:c.id,kind:'cyl',n:ttName(c),hint:'1 = ausgefahren'});
+  else if(c.k==='lamp'||c.k==='horn'||c.k==='emot')L.push({id:c.id,kind:'load',n:ttName(c),hint:'1 = an'});
+  else if(c.k==='mot')L.push({id:c.id,kind:'mot',n:ttName(c),hint:'1 = dreht'});
+  else if(c.k==='ys')L.push({id:c.id,kind:'load',n:ttName(c),hint:'1 = Strom'});
+  else if(d.coil)L.push({id:c.id,kind:'coil',n:ttName(c),hint:'1 = angezogen'});
+  else if(c.k==='mano'||c.k==='psen')L.push({id:c.id,kind:'press',n:ttName(c),hint:'1 = mind. 3 bar'});
+  else if(d.act&&d.act!=='m'&&d.act!=='r'&&!d.el)L.push({id:c.id,kind:'valve',n:ttName(c),hint:'1 = umgeschaltet'})}
+ return L}
+function ttDefaults(){const ins=ttInCand(),man=ins.filter(c=>DEFS[c.k].act==='m');
+ TT.inputs=(man.length?man:ins).slice(0,6).map(c=>c.id);
+ const outs=ttOutCand(),main=outs.filter(o=>o.kind==='cyl'||o.kind==='load'||o.kind==='mot');
+ TT.outputs=(main.length?main:outs).slice(0,8).map(o=>o.id)}
+/* ein Simulationsschritt ohne Darstellung (gleiche Reihenfolge wie in der Animation) */
+function simStep(dt){esolve(dt);solve(dt);for(const c of comps)if(c.rel){c.rel=false;c.press=false}moveCyl(dt);esolve(0);solve()}
+function ttRead(o){const c=byId(o.id);if(!c)return '~';
+ if(o.kind==='cyl')return c.pos>=.98?1:c.pos<=.02?0:'~';
+ if(o.kind==='load')return c.en?1:0;
+ if(o.kind==='coil')return c.on?1:0;
+ if(o.kind==='mot')return (PR[c.id+':1']||0)>1?1:0;
+ if(o.kind==='press')return (PR[c.id+':1']||0)>=SW?1:0;
+ return c.on?1:0}
+/* eine Zeile: Ausgangsstellung, Eingänge setzen, simulieren bis stabil (max. 20 s Simulationszeit) */
+function ttRow(bits,outs){
+ const was=sim;sim=true;applyStart();
+ TT.inputs.forEach((id,i)=>{const c=byId(id);if(!c)return;c.press=false;c.force=false;c.hold=!!bits[i]});
+ const dt=.05;let stable=0,prevSig='',t=0;const before={};
+ while(t<20){const p0=Object.assign({},PR);simStep(dt);t+=dt;
+  let dp=0;for(const k in PR)dp=Math.max(dp,Math.abs((PR[k]||0)-(p0[k]||0)));
+  const moving=comps.some(c=>isCyl(c)&&c.dir!==0),timer=comps.some(c=>(c.k==='ktd'&&c.en&&!c.on)||(c.k==='ktf'&&c.on&&!c.en));
+  const sig=outs.map(ttRead).join(',')+'|'+comps.filter(isCyl).map(c=>c.pos.toFixed(2)).join(',');
+  if(sig===prevSig&&!moving&&!timer&&dp<.005)stable+=dt;else stable=0;prevSig=sig;
+  if(stable>=1)break}
+ const res=outs.map(o=>stable>=1?ttRead(o):'~');
+ for(const c of comps)c.hold=false;sim=was;return res}
+/* Quine-McCluskey (bis 6 Variablen), '~' gilt als beliebig */
+function qm(n,ones,dc){
+ let G=[...ones,...dc].map(m=>({b:m.toString(2).padStart(n,'0'),m:[m],u:false}));const primes=[];
+ while(G.length){const next=[],seen=new Set();
+  for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const a=G[i].b,b=G[j].b;let d=-1,cnt=0;
+   for(let k=0;k<n;k++)if(a[k]!==b[k]){cnt++;d=k}
+   if(cnt===1&&a[d]!=='-'&&b[d]!=='-'){const nb=a.slice(0,d)+'-'+a.slice(d+1);G[i].u=G[j].u=true;if(!seen.has(nb)){seen.add(nb);next.push({b:nb,m:[...G[i].m,...G[j].m],u:false})}}}
+  for(const g of G)if(!g.u&&!primes.some(p=>p.b===g.b))primes.push(g);G=next}
+ const left=new Set(ones),out=[];const dashes=p=>p?p.b.split('-').length:0;
+ while(left.size){let best=null,bc=0;for(const p of primes){const c=p.m.filter(m=>left.has(m)).length;if(c>bc||(c===bc&&c>0&&dashes(p)>dashes(best))){bc=c;best=p}}
+  if(!best)break;out.push(best.b);for(const m of best.m)left.delete(m)}
+ return out}
+function ttExpr(names,col){const n=names.length,ones=[],dc=[];col.forEach((v,i)=>{if(v===1)ones.push(i);else if(v==='~')dc.push(i)});
+ if(!ones.length)return dc.length?'nicht eindeutig (siehe ~)':'0';if(ones.length+dc.length===col.length)return '1';
+ const terms=qm(n,ones,dc).sort((a,b)=>{const ia=a.search(/[01]/),ib=b.search(/[01]/);return ia-ib||b.localeCompare(a)}).map(b=>{const f=[];for(let k=0;k<n;k++)if(b[k]==='1')f.push(names[k]);else if(b[k]==='0')f.push('¬'+names[k]);return f});
+ return terms.map(f=>terms.length>1&&f.length>1?'('+f.join(' ∧ ')+')':f.join(' ∧ ')).join(' ∨ ')}
+function ttFunc(col){const v=col.join('');if(col.includes('~'))return '';
+ const n2={'0001':'UND','0111':'ODER','1110':'NAND (NICHT-UND)','1000':'NOR (NICHT-ODER)','0110':'XOR (Exklusiv-ODER)','1001':'Äquivalenz (XNOR)','0011':'Identität (1. Eingang)','0101':'Identität (2. Eingang)','1100':'NICHT (1. Eingang)','1010':'NICHT (2. Eingang)','0010':'Inhibition (1. ∧ ¬2.)','0100':'Inhibition (¬1. ∧ 2.)','1011':'Implikation','1101':'Implikation'};
+ if(col.length===2)return v==='01'?'Identität (JA)':v==='10'?'NICHT':v==='00'?'immer 0':'immer 1';
+ if(col.length===4&&n2[v])return n2[v];
+ if(/^0+$/.test(v))return 'immer 0';if(/^1+$/.test(v))return 'immer 1';
+ if(/^0+1$/.test(v))return 'UND (alle Eingänge)';if(/^01+$/.test(v))return 'ODER (alle Eingänge)';
+ if(/^1+0$/.test(v))return 'NAND (alle Eingänge)';if(/^10+$/.test(v))return 'NOR (alle Eingänge)';return ''}
+/* ---------- Oberfläche ---------- */
+function openTT(){if(sim)setSim(false);if(!TT.inputs)ttDefaults();
+ TT.inputs=TT.inputs.filter(id=>byId(id));TT.outputs=TT.outputs.filter(id=>byId(id));
+ if(!TT.inputs.length||!TT.outputs.length)ttDefaults();
+ const ins=ttInCand(),outs=ttOutCand();
+ MB.innerHTML=`<h2>Wahrheitstabelle</h2>
+ ${!ins.length||!outs.length?`<p class="hint">Dafür braucht der Schaltplan mindestens einen Taster (Eingang) und einen Zylinder, eine Leuchte oder ein Ventil (Ausgang). Lade z. B. eine Vorlage über den Assistenten: „Erstelle eine UND-Schaltung“.</p><div class="row"><button id="m-x">Schließen</button></div>`:`
+ <p class="hint">Jede Kombination der Eingänge wird ab der Ausgangsstellung durchgespielt; die Taster bleiben dabei gedrückt, bis die Schaltung zur Ruhe kommt.</p>
+ <div class="ttsel"><fieldset><legend>Eingänge (max. 6)</legend>${ins.map(c=>`<label class="chk"><input type="checkbox" data-ti="${c.id}"${TT.inputs.includes(c.id)?' checked':''}> <span><b>${esc(ttName(c))}</b> <small>${esc(DEFS[c.k].n)}</small></span></label>`).join('')}</fieldset>
+ <fieldset><legend>Ausgänge</legend>${outs.map(o=>`<label class="chk"><input type="checkbox" data-to="${o.id}"${TT.outputs.includes(o.id)?' checked':''}> <span><b>${esc(o.n)}</b> <small>${esc(o.hint)}</small></span></label>`).join('')}</fieldset></div>
+ <div id="tt-out"></div>
+ <div class="row"><span class="hint" id="tt-s" style="margin-right:auto"></span><button id="tt-go" class="pri">Tabelle berechnen</button><button id="tt-cp" hidden>Kopieren</button><button id="m-x">Schließen</button></div>`}`;
+ MB.classList.add('wide');M.classList.add('open');$('#m-x').onclick=closeM;
+ const go=$('#tt-go');if(!go)return;
+ MB.querySelectorAll('[data-ti]').forEach(i=>i.onchange=()=>{const id=+i.dataset.ti;TT.inputs=i.checked?[...TT.inputs,id]:TT.inputs.filter(x=>x!==id);
+  if(TT.inputs.length>6){TT.inputs=TT.inputs.filter(x=>x!==id);i.checked=false;$('#tt-s').textContent='Höchstens 6 Eingänge (64 Zeilen).'}});
+ MB.querySelectorAll('[data-to]').forEach(i=>i.onchange=()=>{const id=+i.dataset.to;TT.outputs=i.checked?[...TT.outputs,id]:TT.outputs.filter(x=>x!==id)});
+ go.onclick=runTT}
+function runTT(){if(TT.busy)return;
+ const ins=TT.inputs.map(byId).filter(Boolean),allOut=ttOutCand(),outs=allOut.filter(o=>TT.outputs.includes(o.id));
+ if(!ins.length||!outs.length){$('#tt-s').textContent='Bitte mindestens einen Eingang und einen Ausgang wählen.';return}
+ const order=ins.map(c=>c.id);TT.inputs=order;
+ const n=ins.length,rows=[],total=1<<n;let r=0;TT.busy=true;$('#tt-go').disabled=true;
+ const step=()=>{const t0=performance.now();
+  while(r<total&&performance.now()-t0<40){const bits=[];for(let k=0;k<n;k++)bits.push((r>>(n-1-k))&1);rows.push({bits,out:ttRow(bits,outs)});r++}
+  $('#tt-s').textContent=`Berechne Zeile ${r} von ${total} …`;
+  if(r<total){setTimeout(step,0);return}
+  TT.busy=false;$('#tt-go').disabled=false;applyStart();render();showTT(ins,outs,rows)};
+ step()}
+function showTT(ins,outs,rows){const names=ins.map(ttName);
+ const cell=v=>`<td class="${v===1?'one':v==='~'?'tl':''}">${v}</td>`;
+ let h=`<div class="scroll ttw"><table class="tt"><thead><tr>${names.map(x=>`<th class="in">${esc(x)}</th>`).join('')}${outs.map(o=>`<th class="out">${esc(o.n)}</th>`).join('')}</tr></thead><tbody>`
+  +rows.map(r=>`<tr>${r.bits.map(cell).join('')}${r.out.map(cell).join('')}</tr>`).join('')+'</tbody></table></div>';
+ h+='<div class="ttf">'+outs.map((o,j)=>{const col=rows.map(r=>r.out[j]),f=ttFunc(col);
+  return `<p><b>${esc(o.n)}</b> = ${esc(ttExpr(names,col))}${f?` <span class="fn">${esc(f)}</span>`:''}</p>`}).join('')+'</div>';
+ if(rows.some(r=>r.out.includes('~')))h+='<p class="hint">„~“: Die Schaltung kommt bei dieser Kombination nicht zur Ruhe (z. B. Pendelbetrieb) oder der Zylinder bleibt in Zwischenstellung. Bei Schaltungen mit Speicher (Selbsthaltung, Impulsventil) hängt das Ergebnis von der Reihenfolge ab – die Tabelle zeigt das Verhalten ab der Ausgangsstellung.</p>';
+ $('#tt-out').innerHTML=h;
+ const tsv=[[...names,...outs.map(o=>o.n)].join('\t'),...rows.map(r=>[...r.bits,...r.out].join('\t'))].join('\n')+'\n\n'+outs.map((o,j)=>o.n+' = '+ttExpr(names,rows.map(r=>r.out[j]))).join('\n');
+ const cp=$('#tt-cp');cp.hidden=false;cp.onclick=async()=>{try{await navigator.clipboard.writeText(tsv);$('#tt-s').textContent='Kopiert – z. B. in Excel, Word oder IServ einfügen.'}catch(_){$('#tt-s').textContent='Kopieren nicht möglich.'}};
+ $('#tt-s').textContent=`${rows.length} Zeilen berechnet.`}
+$('#b-tt').onclick=openTT;
+
 /* ---------- Start ---------- */
 /* ---------- Web-App: Offline-Betrieb, Installation, Datei per Drag & Drop ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))
@@ -858,7 +1051,7 @@ stg.addEventListener('drop',async e=>{const f=e.dataTransfer.files&&e.dataTransf
  const keep=ser();try{if(sim)setSim(false);load(await f.text());undo.push(keep);commit();fit()}catch(_){load(keep);render();$('#st').textContent='„'+f.name+'“ ist kein gültiger PneuSim-Schaltplan.'}});
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{const h=p.files&&p.files[0];if(!h)return;try{const f=await h.getFile(),keep=ser();load(await f.text());undo.push(keep);commit();fit()}catch(_){}});
 let last=0,lastShort=false;
-function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(sim){esolve(dt);solve(dt);for(const c of comps)if(c.rel){c.rel=false;c.press=false}moveCyl(dt);esolve(0);solve();if(SHORT!==lastShort){lastShort=SHORT;status()}render()}requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(sim){simStep(dt);if(SHORT!==lastShort){lastShort=SHORT;status()}render()}requestAnimationFrame(frame)}
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(_){}
 try{if(saved)load(saved);else load(EX)}catch(_){load(EX)}applyStart();
 props();status();
