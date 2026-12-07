@@ -831,8 +831,16 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const c = byId(sel.id), d = DEFS[c.k];
       const cap = d.pref ? "Gehört zu Druckschalter" : d.kref ? "Gehört zu Relais" : d.coil ? "Relais-Bezeichnung" : c.k === "ys" ? "Magnetspule" : "Bezeichnung";
       if (isTee(c)) {
-        el.innerHTML = "<h2>".concat(esc(d.n), '</h2><p class="hint">Verbindet alle angeschlossenen Leitungen miteinander. Neue Leitung abzweigen: den Punkt antippen und zum Ziel ziehen. Löschen entfernt auch die angeschlossenen Leitungen.</p>') + (sim ? "" : '<div class="row"><button id="b-del" class="danger">Löschen</button></div>');
+        el.innerHTML = "<h2>".concat(esc(d.n), '</h2><p class="hint">Verbindet alle angeschlossenen Leitungen miteinander. Zum Verschieben den Punkt ziehen.</p>') + (sim ? "" : '<div class="row"><button id="b-teew" class="pri">↳ Neue Leitung von hier</button></div><div class="row"><button id="b-del" class="danger">T-Stück löschen</button></div><p class="hint">Beim Löschen werden zwei Leitungen wieder zu einer verbunden. Hängen mehr Leitungen daran, werden sie mit entfernt.</p>');
         if ($("#b-del")) $("#b-del").onclick = delSel2;
+        if ($("#b-teew")) $("#b-teew").onclick = () => {
+          wiring = { a: { c: c.id, p: "1" }, pts: [], m: { x: c.x, y: c.y } };
+          sel = null;
+          render2();
+          props2();
+          status2();
+          drawTmp2();
+        };
         return;
       }
       let h = "<h2>".concat(esc(d.n), "</h2>") + (c.k === "p24" || c.k === "p0" ? "" : "<label>".concat(cap, '<input type="text" id="f-label" value="').concat(esc(c.label), '"></label>'));
@@ -1004,6 +1012,18 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   }, delSel2 = function() {
     if (!sel || sim) return;
     snap();
+    if (sel.t === "c" && isTee(byId(sel.id))) {
+      const t = byId(sel.id), ws = wires.filter((w) => w.a.c === t.id || w.b.c === t.id);
+      if (ws.length === 2) {
+        const far = (w) => w.a.c === t.id ? w.b : w.a;
+        const A = far(ws[0]), B = far(ws[1]);
+        if (!(A.c === B.c && A.p === B.p)) {
+          wires = wires.filter((w) => !ws.includes(w));
+          wires.push({ id: nid++, a: A, b: B, pts: [] });
+        }
+      }
+      if (wiring && wiring.a.c === t.id) wiring = null;
+    }
     if (sel.t === "c") {
       if (wiring && wiring.a.c === sel.id) wiring = null;
       if (linking && linking.id === sel.id) linking = null;
@@ -1779,7 +1799,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       n: "Zweidruckventil (UND)",
       bb: [-44, -34, 88, 52],
       ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
-      draw: (c) => R(-20, -10, 40, 20) + R(-15, -6, 10, 12) + R(5, -6, 10, 12) + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "&", "pn") + TX(-40, -6, c.label),
+      draw: (c) => R(-24, -12, 48, 24) + L(-40, 0, -24, 0) + L(24, 0, 40, 0) + L(0, -12, 0, -30) + L(-18, -7, -18, 7) + L(18, -7, 18, 7) + L(-18, 0, 18, 0) + L(-13, -12, -13, -4) + L(-13, 4, -13, 12) + L(13, -12, 13, -4) + L(13, 4, 13, 12) + TX(-40, -16, c.label),
       net(c, p, o, v) {
         p("a") && p("b") ? o.s.push(["2", Math.min(v("a"), v("b"))]) : o.x.push("2");
       }
@@ -1788,7 +1808,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       n: "Wechselventil (ODER)",
       bb: [-44, -34, 88, 52],
       ports: { a: [-40, 0, "l"], b: [40, 0, "r"], "2": [0, -30, "u"] },
-      draw: (c) => R(-20, -10, 40, 20) + C(-9, 0, 5) + P("M-20,-7 L-15,0 L-20,7") + P("M20,-7 L15,0 L20,7") + L(-40, 0, -20, 0) + L(20, 0, 40, 0) + L(0, -10, 0, -30) + TX(8, -14, "≥1", "pn") + TX(-40, -6, c.label),
+      draw: (c) => R(-24, -12, 48, 24) + L(-40, 0, -24, 0) + L(24, 0, 40, 0) + L(0, -30, 0, 0) + P("M-14,-9 L-24,0 L-14,9") + C(-14, 0, 6.5) + L(-7.5, 0, 24, 0) + P("M15,-9 L24,0 L15,9") + C(0, 0, 1.8, "fill") + TX(-40, -16, c.label),
       net(c, p, o, v) {
         p("a") || p("b") ? o.s.push(["2", Math.max(v("a"), v("b"))]) : o.x.push("2");
       }
@@ -1943,6 +1963,14 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       wiring = null;
       drawTmp2();
       status2();
+    }
+    if (pe && !wiring && isTee(byId(+pe.dataset.pc))) {
+      const c = byId(+pe.dataset.pc);
+      sel = { t: "c", id: c.id };
+      drag = { type: "move", c, dx: m.x - c.x, dy: m.y - c.y, moved: false, before: ser() };
+      render2();
+      props2();
+      return;
     }
     if (pe) {
       const ref = { c: +pe.dataset.pc, p: pe.dataset.p };
