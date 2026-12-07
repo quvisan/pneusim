@@ -673,6 +673,33 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       }
       if (c.k === "ys" && c.en) YS[c.label] = true;
     }
+  }, splitWire2 = function(w, pt) {
+    const ca = byId(w.a.c), cb = byId(w.b.c);
+    if (!ca || !cb) return null;
+    const P2 = route2(portW2(ca, w.a.p), portW2(cb, w.b.p), w.pts);
+    let best = null;
+    for (let i = 0; i < P2.length - 1; i++) {
+      const a2 = P2[i], b2 = P2[i + 1], dx = b2.x - a2.x, dy = b2.y - a2.y, L2 = dx * dx + dy * dy;
+      let t2 = L2 ? ((pt.x - a2.x) * dx + (pt.y - a2.y) * dy) / L2 : 0;
+      t2 = Math.max(0, Math.min(1, t2));
+      const q2 = { x: a2.x + t2 * dx, y: a2.y + t2 * dy }, d = Math.hypot(q2.x - pt.x, q2.y - pt.y);
+      if (!best || d < best.d) best = { i, q: q2, d };
+    }
+    const a = P2[best.i], b = P2[best.i + 1], cl = (v, u, w2) => Math.min(Math.max(u, w2), Math.max(Math.min(u, w2), v));
+    let q = { x: best.q.x, y: best.q.y };
+    if (a.x === b.x) {
+      q.x = a.x;
+      q.y = cl(g10(q.y), a.y, b.y);
+    } else if (a.y === b.y) {
+      q.y = a.y;
+      q.x = cl(g10(q.x), a.x, b.x);
+    }
+    q = { x: Math.round(q.x), y: Math.round(q.y) };
+    const t = newComp2(DEFS[ca.k].el ? "etee" : "tee", q.x, q.y);
+    comps.push(t);
+    wires = wires.filter((x) => x !== w);
+    wires.push({ id: nid++, a: w.a, b: { c: t.id, p: "1" }, pts: P2.slice(2, best.i + 1).map((o) => ({ x: o.x, y: o.y })) }, { id: nid++, a: { c: t.id, p: "1" }, b: w.b, pts: P2.slice(best.i + 1, P2.length - 2).map((o) => ({ x: o.x, y: o.y })) });
+    return t;
   }, hitR2 = function(c) {
     const y = byId(c.link);
     if (!y || !isCyl(y)) return false;
@@ -729,7 +756,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const ca = byId(w.a.c), cb = byId(w.b.c);
       if (!ca || !cb) continue;
       const el = !!DEFS[ca.k].el, p = ptsStr(route2(portW2(ca, w.a.p), portW2(cb, w.b.p), w.pts)), pv2 = el ? 0 : PR[w.a.c + ":" + w.a.p] || 0, hot = sim && (el ? ER[w.a.c + ":" + w.a.p] : pv2 > 0.2), s = sel && sel.t === "w" && sel.id === w.id;
-      h += '<polyline class="w'.concat(el ? " el" : "").concat(hot ? el ? " live" : " hot" : "").concat(s ? " sel" : "", '"').concat(hot && !el ? ' style="stroke-opacity:'.concat((0.35 + 0.65 * Math.min(1, pv2 / PMAX)).toFixed(2), '"') : "", ' points="').concat(p, '"/><polyline class="wh" data-w="').concat(w.id, '" points="').concat(p, '"/>');
+      h += '<polyline class="w'.concat(el ? " el" : "").concat(hot ? el ? " live" : " hot" : "").concat(s ? " sel" : "", '"').concat(hot && !el ? ' style="stroke-opacity:'.concat((0.35 + 0.65 * Math.min(1, pv2 / PMAX)).toFixed(2), '"') : "", ' points="').concat(p, '"/><polyline class="wh"').concat(TOUCH ? ' style="stroke-width:22"' : "", ' data-w="').concat(w.id, '" points="').concat(p, '"/>');
       for (const e of [w.a, w.b]) {
         const k = e.c + ":" + e.p;
         cnt[k] = (cnt[k] || 0) + 1;
@@ -746,7 +773,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       let g = '<g class="comp'.concat(s ? " sel" : "").concat(sim && c.hold ? " held" : "", '" data-c="').concat(c.id, '" transform="translate(').concat(c.x, ",").concat(c.y, ") rotate(").concat(c.r, ')"><rect class="hit" x="').concat(bx, '" y="').concat(by, '" width="').concat(bw, '" height="').concat(bh, '"/>').concat(d.draw(c, pp));
       for (const n in d.ports) {
         const [x, y] = d.ports[n];
-        g += (TOUCH ? '<circle class="pthit" data-pc="'.concat(c.id, '" data-p="').concat(esc(n), '" cx="').concat(x, '" cy="').concat(y, '" r="').concat(Math.max(10, 14 / T.k), '"/>') : "") + '<circle class="port'.concat(d.el ? " ep" : "").concat(cnt[c.id + ":" + n] ? " on" : "", '" data-pc="').concat(c.id, '" data-p="').concat(esc(n), '" cx="').concat(x, '" cy="').concat(y, '" r="').concat(TOUCH ? 5 : 4, '"/>');
+        g += (TOUCH ? '<circle class="pthit" data-pc="'.concat(c.id, '" data-p="').concat(esc(n), '" cx="').concat(x, '" cy="').concat(y, '" r="').concat(isTee(c) ? 6 : Math.max(10, 14 / T.k), '"/>') : "") + '<circle class="port'.concat(d.el ? " ep" : "").concat(cnt[c.id + ":" + n] ? " on" : "", '" data-pc="').concat(c.id, '" data-p="').concat(esc(n), '" cx="').concat(x, '" cy="').concat(y, '" r="').concat(TOUCH ? 5 : 4, '"/>');
       }
       return g + "</g>";
     }).join("");
@@ -796,13 +823,18 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     status2();
   }, status2 = function() {
     const hc = sim ? holdCount() : 0;
-    $("#st").textContent = sim && SHORT ? "⚠ Kurzschluss: +24 V ist ohne Verbraucher direkt mit 0 V verbunden. Alle Verbraucher sind abgeschaltet." : hc ? "".concat(hc, " Ventil").concat(hc > 1 ? "e" : "", " vorgemerkt und betätigt. ").concat(multi ? "„Mehrfach“ ausschalten" : "Strg loslassen", ", um alle gleichzeitig loszulassen.") : linking ? "Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab." : sim ? "Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken." : wiring ? "Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Esc bricht ab." : "Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt";
+    $("#st").textContent = sim && SHORT ? "⚠ Kurzschluss: +24 V ist ohne Verbraucher direkt mit 0 V verbunden. Alle Verbraucher sind abgeschaltet." : hc ? "".concat(hc, " Ventil").concat(hc > 1 ? "e" : "", " vorgemerkt und betätigt. ").concat(multi ? "„Mehrfach“ ausschalten" : "Strg loslassen", ", um alle gleichzeitig loszulassen.") : linking ? "Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab." : sim ? "Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken." : wiring ? "Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Klick auf eine Leitung setzt dort ein T-Stück, Esc bricht ab." : "Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Leitung antippen → „Hier abzweigen“ für ein T-Stück · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt";
   }, props2 = function() {
     var _a;
     const el = $("#props");
     if (sel && sel.t === "c" && byId(sel.id)) {
       const c = byId(sel.id), d = DEFS[c.k];
       const cap = d.pref ? "Gehört zu Druckschalter" : d.kref ? "Gehört zu Relais" : d.coil ? "Relais-Bezeichnung" : c.k === "ys" ? "Magnetspule" : "Bezeichnung";
+      if (isTee(c)) {
+        el.innerHTML = "<h2>".concat(esc(d.n), '</h2><p class="hint">Verbindet alle angeschlossenen Leitungen miteinander. Neue Leitung abzweigen: den Punkt antippen und zum Ziel ziehen. Löschen entfernt auch die angeschlossenen Leitungen.</p>') + (sim ? "" : '<div class="row"><button id="b-del" class="danger">Löschen</button></div>');
+        if ($("#b-del")) $("#b-del").onclick = delSel2;
+        return;
+      }
       let h = "<h2>".concat(esc(d.n), "</h2>") + (c.k === "p24" || c.k === "p0" ? "" : "<label>".concat(cap, '<input type="text" id="f-label" value="').concat(esc(c.label), '"></label>'));
       if (d.kref) h += '<p class="hint">Schaltet, wenn die Relaisspule <b>'.concat(esc(c.label), "</b> Strom hat.</p>");
       if (d.coil) h += '<p class="hint">Betätigt alle Relaiskontakte mit der Bezeichnung <b>'.concat(esc(c.label), "</b>.</p>") + (c.k === "ktd" ? '<label>Verzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="'.concat(c.t, '"></label><p class="hint">Die Kontakte schalten erst, wenn die Spule so lange ununterbrochen Strom hat. Fällt der Strom weg, fallen sie sofort ab.</p>') : "");
@@ -934,8 +966,20 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       return;
     }
     if (sel && sel.t === "w") {
-      el.innerHTML = '<h2>Leitung</h2><p class="hint">Verbindet zwei Anschlüsse. Beim Verschieben eines Bauteils werden die Stützpunkte neu geführt.</p><div class="row"><button id="b-del" class="danger">Leitung löschen</button></div>';
+      el.innerHTML = '<h2>Leitung</h2><p class="hint">Verbindet zwei Anschlüsse. Beim Verschieben eines Bauteils werden die Stützpunkte neu geführt.</p>' + (sim ? "" : '<div class="row"><button id="b-tee" class="pri">↳ Hier abzweigen (T-Stück)</button></div><p class="hint">Setzt an der angetippten Stelle ein T-Stück und startet dort eine neue Leitung. Tipp: Beim Zeichnen einer Leitung kannst du sie auch direkt auf einer bestehenden Leitung enden lassen.</p>') + '<div class="row"><button id="b-del" class="danger">Leitung löschen</button></div>';
       $("#b-del").onclick = delSel2;
+      if ($("#b-tee")) $("#b-tee").onclick = () => {
+        const w = wires.find((x) => x.id === sel.id);
+        if (!w || !sel.pt) return;
+        snap();
+        const t = splitWire2(w, sel.pt);
+        if (!t) return;
+        sel = null;
+        wiring = { a: { c: t.id, p: "1" }, pts: [], m: { x: t.x, y: t.y } };
+        commit2();
+        status2();
+        drawTmp2();
+      };
       return;
     }
     el.innerHTML = '<h2>So geht’s</h2><ol>\n <li>Bauteil aus der Bibliothek auf die Fläche ziehen oder antippen.</li>\n <li>Anschluss anklicken, optional Stützpunkte setzen, Ziel-Anschluss anklicken.</li>\n <li>Bauteil anklicken für Bezeichnung, Drossel und Hubzeit.</li>\n <li>Rollentaster (1S…) im Eigenschaftenfeld mit einem Zylinder verknüpfen. Die Schaltmarke erscheint an der Kolbenstange.</li>\n <li><b>E-Pneumatik:</b> Stromlaufplan aus „+24 V“, Tastern, Relais und Magnetspulen zwischen „0 V“ aufbauen. Verbunden wird über die Bezeichnung: Magnetspule <b>Y1</b> schaltet das Magnetventil mit Y1, Relaisspule <b>K1</b> alle Kontakte K1. Grenztaster werden wie Rollentaster mit dem Zylinder verknüpft.</li>\n <li><b>▶ Simulation</b> starten und Taster betätigen.</li>\n <li><kbd>Strg</kbd>+Klick merkt mehrere Taster oder Rollentaster vor und betätigt sie gemeinsam. Beim Loslassen von <kbd>Strg</kbd> gehen alle zurück. Auf Touch-Geräten nimmst du dafür „Mehrfach“.</li></ol>\n <div class="lg"><i></i> drucklose Leitung</div><div class="lg"><i class="h"></i> Leitung unter Druck (6 bar)</div><div class="lg"><i class="e"></i> elektrische Leitung</div><div class="lg"><i class="el"></i> elektrische Leitung mit +24 V</div>\n <p class="hint"><kbd>Entf</kbd> löschen · <kbd>R</kbd> drehen · <kbd>F</kbd> Vollbild · <kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig · <kbd>Esc</kbd> abbrechen</p>\n'.concat(startOverview2(), '\n <p class="hint">Der Plan wird automatisch in diesem Browser gespeichert. Mit „Exportieren“ sicherst du ihn als Datei; gespeicherte Dateien kannst du auch einfach auf die Zeichenfläche ziehen.</p>');
@@ -1152,6 +1196,10 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     for (const c of P2) for (const p of ["2", "4"]) if (DEFS[c.k].ports[p] && /^v/.test(c.k)) outs.add(u.f(c.id + ":" + p));
     for (const c of P2) {
       const d = DEFS[c.k], nm = lbl(c);
+      if (isTee(c)) {
+        if ((conn[c.id + ":1"] || 0) < 2) add("warn", "T-Stück: Es hängen weniger als zwei Leitungen daran.", c.id);
+        continue;
+      }
       for (const p in d.ports) {
         if (has(c, p)) continue;
         if (isCyl(c)) add("err", "".concat(nm, ": Anschluss ").concat(p, " ist nicht angeschlossen."), c.id);
@@ -1191,6 +1239,10 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const plus = new Set(E.filter((c) => c.k === "p24").map((c) => ue.f(c.id + ":1"))), minus = new Set(E.filter((c) => c.k === "p0").map((c) => ue.f(c.id + ":1")));
       for (const c of E) {
         const d = DEFS[c.k], nm = lbl(c);
+        if (isTee(c)) {
+          if ((conn[c.id + ":1"] || 0) < 2) add("warn", "Knotenpunkt: Es hängen weniger als zwei Leitungen daran.", c.id);
+          continue;
+        }
         for (const p in d.ports) if (!has(c, p)) add("warn", "".concat(nm, ": Anschluss ").concat(p === "1" ? "oben" : p === "2" ? "unten" : p, " ist nicht angeschlossen."), c.id);
         if (d.pref && !P2.some((z) => z.k === "psen" && z.label === c.label)) add("err", "".concat(nm, ": Es gibt keinen pneumatischen Druckschalter ").concat(c.label || "?", " – dieser Kontakt schaltet nie."), c.id);
         if (d.kref && !E.some((z) => DEFS[z.k].coil && z.label === c.label)) add("err", "".concat(nm, ": Es gibt keine Relaisspule ").concat(c.label || "?", " – dieser Kontakt schaltet nie."), c.id);
@@ -1563,7 +1615,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     }
     requestAnimationFrame(frame2);
   };
-  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
   const $ = (s) => document.querySelector(s);
   const TOUCH = matchMedia("(pointer:coarse)").matches;
   const svg = $("#cv"), view = $("#view"), gW = $("#wires"), gC = $("#comps"), gT = $("#tmp");
@@ -1633,6 +1685,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     pscon: eDef("Druckschalter (Kontakt, Schließer)", { pref: 1, sw: (c) => !!PS[c.label], draw: (c) => CT2(0, c.cl) + L(-4, 0, -14, 0, "dash") + R(-27, -7, 13, 14) + TX(-24, 4, "p", "pn") + eL(c) }),
     horn: eDef("Hupe", { load: 1, draw: (c) => L(0, -30, 0, -8) + L(0, 8, 0, 30) + P("M-6,-8 L6,-8 L11,8 L-11,8 Z", c.en ? "lit" : "") + eL(c, 16) }),
     emot: eDef("Elektromotor", { load: 1, draw: (c) => L(0, -30, 0, -11) + L(0, 11, 0, 30) + C(0, 0, 11, c.en ? "lit" : "") + TX(-5, 4, "M") + eL(c, 16) }),
+    etee: eDef("Abzweig (Knotenpunkt)", { bb: [-12, -12, 24, 24], ports: { "1": [0, 0, "n"] }, draw: () => C(0, 0, 3.5, "fill") }),
     lamp: eDef("Leuchtmelder", { load: 1, draw: (c) => L(0, -30, 0, -10) + L(0, 10, 0, 30) + C(0, 0, 10, c.en ? "lit" : "") + L(-7, -7, 7, 7) + L(-7, 7, 7, -7) + eL(c, 16) })
   };
   const DEFS = {
@@ -1752,6 +1805,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     v32e: mk322("e", "3/2-Magnetventil, Federrückstellung"),
     v52e: mk522("e", "5/2-Magnetventil, Federrückstellung"),
     v52ee: mk522("ee", "5/2-Magnetimpulsventil"),
+    tee: { n: "T-Stück (Leitungsabzweig)", bb: [-12, -12, 24, 24], ports: { "1": [0, 0, "n"] }, draw: () => C(0, 0, 3.5, "fill"), net() {
+    } },
     mano: { n: "Manometer", bb: [-18, -18, 80, 52], ports: { "1": [0, 30, "d"] }, draw: (c, p) => {
       const v = Math.max(0, +p("1") || 0), a = (-135 + 270 * Math.min(v, 10) / 10) * Math.PI / 180;
       return C(0, 0, 14) + L(-9.9, 9.9, -8.5, 8.5) + L(9.9, 9.9, 8.5, 8.5) + L(0, -14, 0, -11) + AR2(0, 0, +(10 * Math.sin(a)).toFixed(2), +(-10 * Math.cos(a)).toFixed(2)) + L(0, 14, 0, 30) + TX(18, -6, v.toFixed(1).replace(".", ",") + " bar", "val") + TX(18, 8, c.label);
@@ -1761,7 +1816,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     } },
     ...EDEFS
   };
-  const GROUPS = [["Versorgung", ["src", "cmp", "wu", "sil"]], ["Antriebe", ["cyl1", "cyl2", "cyl2d", "mot"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v22m", "v32m", "v32n", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["chk", "and", "or", "thr", "drv", "ball"]], ["Druckventile", ["prv", "psen"]], ["Messgeräte und Speicher", ["mano", "tank"]], ["Magnetventile (E-Pneumatik)", ["v32e", "v52e", "v52ee"]], ["Elektrik: Versorgung und Taster", ["p24", "p0", "es", "eo", "nh"]], ["Elektrik: Grenztaster und Sensoren", ["gso", "gsc", "prox", "pscon"]], ["Elektrik: Relais und Ausgänge", ["krel", "ktd", "ktf", "kno", "knc", "ys", "lamp", "horn", "emot"]]];
+  const GROUPS = [["Versorgung", ["src", "cmp", "wu", "sil", "tee"]], ["Antriebe", ["cyl1", "cyl2", "cyl2d", "mot"]], ["Signalglieder (Rollentaster)", ["v32r", "v32o"]], ["Wegeventile", ["v22m", "v32m", "v32n", "v32p", "v52m", "v52p", "v52i"]], ["Sperr- und Stromventile", ["chk", "and", "or", "thr", "drv", "ball"]], ["Druckventile", ["prv", "psen"]], ["Messgeräte und Speicher", ["mano", "tank"]], ["Magnetventile (E-Pneumatik)", ["v32e", "v52e", "v52ee"]], ["Elektrik: Versorgung und Taster", ["p24", "p0", "etee", "es", "eo", "nh"]], ["Elektrik: Grenztaster und Sensoren", ["gso", "gsc", "prox", "pscon"]], ["Elektrik: Relais und Ausgänge", ["krel", "ktd", "ktf", "kno", "knc", "ys", "lamp", "horn", "emot"]]];
   const isDbl = (c) => c.k === "cyl2" || c.k === "cyl2d";
   const isCyl = (c) => c.k === "cyl1" || isDbl(c);
   const pv = (k) => {
@@ -1789,7 +1844,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     return a === "m" || a === "r" || a === "i" || a === "ee";
   };
   const g10 = (v) => Math.round(v / 10) * 10;
-  const DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+  const DV = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0], n: [0, 0] };
+  const isTee = (c) => c && (c.k === "tee" || c.k === "etee");
   const ptsStr = (p) => p.map((q) => q.x + "," + q.y).join(" ");
   const PMAX = 6, SW = 3;
   const rollW = (r) => {
@@ -1909,6 +1965,32 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       drawTmp2();
       return;
     }
+    if (wiring && we) {
+      const w = wires.find((x) => x.id === +we.dataset.w), st = byId(wiring.a.c);
+      if (w && st) {
+        const wel = !!DEFS[byId(w.a.c).k].el;
+        if (wel !== !!DEFS[st.k].el) {
+          wiring = null;
+          drawTmp2();
+          $("#st").textContent = "Elektrische und pneumatische Leitungen lassen sich nicht miteinander verbinden.";
+          return;
+        }
+        if (isTee(st) && (w.a.c === st.id || w.b.c === st.id)) {
+          wiring.pts.push({ x: g10(m.x), y: g10(m.y) });
+          drawTmp2();
+          return;
+        }
+        snap();
+        const t = splitWire2(w, m);
+        if (t) {
+          wires.push({ id: nid++, a: wiring.a, b: { c: t.id, p: "1" }, pts: wiring.pts });
+          wiring = null;
+          status2();
+          commit2();
+          return;
+        }
+      }
+    }
     if (wiring) {
       wiring.pts.push({ x: g10(m.x), y: g10(m.y) });
       drawTmp2();
@@ -1923,7 +2005,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       return;
     }
     if (we) {
-      sel = { t: "w", id: +we.dataset.w };
+      sel = { t: "w", id: +we.dataset.w, pt: { x: m.x, y: m.y } };
       render2();
       props2();
       return;

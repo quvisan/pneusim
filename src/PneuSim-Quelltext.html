@@ -302,6 +302,7 @@ const EDEFS={
  pscon:eDef('Druckschalter (Kontakt, Schließer)',{pref:1,sw:c=>!!PS[c.label],draw:c=>CT(0,c.cl)+L(-4,0,-14,0,'dash')+R(-27,-7,13,14)+TX(-24,4,'p','pn')+eL(c)}),
  horn:eDef('Hupe',{load:1,draw:c=>L(0,-30,0,-8)+L(0,8,0,30)+P('M-6,-8 L6,-8 L11,8 L-11,8 Z',c.en?'lit':'')+eL(c,16)}),
  emot:eDef('Elektromotor',{load:1,draw:c=>L(0,-30,0,-11)+L(0,11,0,30)+C(0,0,11,c.en?'lit':'')+TX(-5,4,'M')+eL(c,16)}),
+ etee:eDef('Abzweig (Knotenpunkt)',{bb:[-12,-12,24,24],ports:{'1':[0,0,'n']},draw:()=>C(0,0,3.5,'fill')}),
  lamp:eDef('Leuchtmelder',{load:1,draw:c=>L(0,-30,0,-10)+L(0,10,0,30)+C(0,0,10,c.en?'lit':'')+L(-7,-7,7,7)+L(-7,7,7,-7)+eL(c,16)})
 };
 const DEFS={
@@ -350,12 +351,13 @@ const DEFS={
  v32e:mk32('e','3/2-Magnetventil, Federrückstellung'),
  v52e:mk52('e','5/2-Magnetventil, Federrückstellung'),
  v52ee:mk52('ee','5/2-Magnetimpulsventil'),
+ tee:{n:'T-Stück (Leitungsabzweig)',bb:[-12,-12,24,24],ports:{'1':[0,0,'n']},draw:()=>C(0,0,3.5,'fill'),net(){}},
  mano:{n:'Manometer',bb:[-18,-18,80,52],ports:{'1':[0,30,'d']},draw:(c,p)=>{const v=Math.max(0,+p('1')||0),a=(-135+270*Math.min(v,10)/10)*Math.PI/180;
   return C(0,0,14)+L(-9.9,9.9,-8.5,8.5)+L(9.9,9.9,8.5,8.5)+L(0,-14,0,-11)+AR(0,0,+(10*Math.sin(a)).toFixed(2),+(-10*Math.cos(a)).toFixed(2))+L(0,14,0,30)+TX(18,-6,v.toFixed(1).replace('.',',')+' bar','val')+TX(18,8,c.label)},net(){}},
  tank:{n:'Druckluftspeicher',bb:[-30,-34,74,64],ports:{'1':[0,-30,'u']},draw:c=>'<rect x="-25" y="-16" width="50" height="32" rx="16" ry="16"/>'+L(0,-16,0,-30)+TX(-25,29,c.label)+TX(29,4,String(c.t).replace('.',',')+' l','pn'),net(){}},
  ...EDEFS
 };
-const GROUPS=[['Versorgung',['src','cmp','wu','sil']],['Antriebe',['cyl1','cyl2','cyl2d','mot']],['Signalglieder (Rollentaster)',['v32r','v32o']],['Wegeventile',['v22m','v32m','v32n','v32p','v52m','v52p','v52i']],['Sperr- und Stromventile',['chk','and','or','thr','drv','ball']],['Druckventile',['prv','psen']],['Messgeräte und Speicher',['mano','tank']],['Magnetventile (E-Pneumatik)',['v32e','v52e','v52ee']],['Elektrik: Versorgung und Taster',['p24','p0','es','eo','nh']],['Elektrik: Grenztaster und Sensoren',['gso','gsc','prox','pscon']],['Elektrik: Relais und Ausgänge',['krel','ktd','ktf','kno','knc','ys','lamp','horn','emot']]];
+const GROUPS=[['Versorgung',['src','cmp','wu','sil','tee']],['Antriebe',['cyl1','cyl2','cyl2d','mot']],['Signalglieder (Rollentaster)',['v32r','v32o']],['Wegeventile',['v22m','v32m','v32n','v32p','v52m','v52p','v52i']],['Sperr- und Stromventile',['chk','and','or','thr','drv','ball']],['Druckventile',['prv','psen']],['Messgeräte und Speicher',['mano','tank']],['Magnetventile (E-Pneumatik)',['v32e','v52e','v52ee']],['Elektrik: Versorgung und Taster',['p24','p0','etee','es','eo','nh']],['Elektrik: Grenztaster und Sensoren',['gso','gsc','prox','pscon']],['Elektrik: Relais und Ausgänge',['krel','ktd','ktf','kno','knc','ys','lamp','horn','emot']]];
 const isDbl=c=>c.k==='cyl2'||c.k==='cyl2d';
 const isCyl=c=>c.k==='cyl1'||isDbl(c);
 /* Vorschau-Bauteil (Bibliothek, Platzieren): Kontakte in Ruhestellung */
@@ -400,7 +402,8 @@ function applyStart(){PR={};
  for(const c of comps){const d=DEFS[c.k];if(!d.el)continue;c.en=false;c.tacc=0;if(d.coil)c.on=false;c.cl=d.sw?d.sw(c,{}):false}}
 const g10=v=>Math.round(v/10)*10;
 /* ---------- Geometrie ---------- */
-const DV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+const DV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0],n:[0,0]};
+const isTee=c=>c&&(c.k==='tee'||c.k==='etee');
 function rot(x,y,r){switch(r){case 90:return[-y,x];case 180:return[-x,-y];case 270:return[y,-x];default:return[x,y]}}
 function portW(c,n){const[x,y,d]=DEFS[c.k].ports[n],[rx,ry]=rot(x,y,c.r),[dx,dy]=rot(...DV[d],c.r);return{x:c.x+rx,y:c.y+ry,dx,dy}}
 function route(a,b,way){const a1={x:a.x+a.dx*10,y:a.y+a.dy*10},b1={x:b.x+b.dx*10,y:b.y+b.dy*10},pts=[a,a1],v=a.dy!==0;let cur=a1;
@@ -475,6 +478,18 @@ function esolve(dt){
    if(c.k==='ktf'&&e&&!c.on){c.on=true;c.tacc=0;ch=true}}
   if(!ch)break}
  for(const c of E){for(const n in DEFS[c.k].ports){const k=c.id+':'+n;if(!SHORT&&plus.has(u.f(k)))ER[k]=1}if(c.k==='ys'&&c.en)YS[c.label]=true}}
+/* Leitung teilen: T-Stück an der nächsten Stelle der Leitung einsetzen, Verlauf bleibt erhalten */
+function splitWire(w,pt){const ca=byId(w.a.c),cb=byId(w.b.c);if(!ca||!cb)return null;
+ const P=route(portW(ca,w.a.p),portW(cb,w.b.p),w.pts);let best=null;
+ for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let t=L2?((pt.x-a.x)*dx+(pt.y-a.y)*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+  const q={x:a.x+t*dx,y:a.y+t*dy},d=Math.hypot(q.x-pt.x,q.y-pt.y);if(!best||d<best.d)best={i,q,d}}
+ const a=P[best.i],b=P[best.i+1],cl=(v,u,w2)=>Math.min(Math.max(u,w2),Math.max(Math.min(u,w2),v));let q={x:best.q.x,y:best.q.y};
+ if(a.x===b.x){q.x=a.x;q.y=cl(g10(q.y),a.y,b.y)}else if(a.y===b.y){q.y=a.y;q.x=cl(g10(q.x),a.x,b.x)}
+ q={x:Math.round(q.x),y:Math.round(q.y)};
+ const t=newComp(DEFS[ca.k].el?'etee':'tee',q.x,q.y);comps.push(t);
+ wires=wires.filter(x=>x!==w);
+ wires.push({id:nid++,a:w.a,b:{c:t.id,p:'1'},pts:P.slice(2,best.i+1).map(o=>({x:o.x,y:o.y}))},{id:nid++,a:{c:t.id,p:'1'},b:w.b,pts:P.slice(best.i+1,P.length-2).map(o=>({x:o.x,y:o.y}))});
+ return t}
 /* Rollentaster: betätigt, wenn die Schaltnocke der Kolbenstange die Position überfährt oder dort steht */
 function hitR(c){const y=byId(c.link);if(!y||!isCyl(y))return false;const t=c.at/100,lo=Math.min(y.prev,y.pos)-.02,hi=Math.max(y.prev,y.pos)+.02;
  if(t<lo||t>hi)return false;return DEFS[c.k].ow?y.dir===(c.ow==='rück'?-1:1):true}
@@ -493,13 +508,13 @@ function render(){
  const cnt={};let h='';
  for(const w of wires){const ca=byId(w.a.c),cb=byId(w.b.c);if(!ca||!cb)continue;
   const el=!!DEFS[ca.k].el,p=ptsStr(route(portW(ca,w.a.p),portW(cb,w.b.p),w.pts)),pv=el?0:PR[w.a.c+':'+w.a.p]||0,hot=sim&&(el?ER[w.a.c+':'+w.a.p]:pv>.2),s=sel&&sel.t==='w'&&sel.id===w.id;
-  h+=`<polyline class="w${el?' el':''}${hot?(el?' live':' hot'):''}${s?' sel':''}"${hot&&!el?` style="stroke-opacity:${(.35+.65*Math.min(1,pv/PMAX)).toFixed(2)}"`:''} points="${p}"/><polyline class="wh" data-w="${w.id}" points="${p}"/>`;
+  h+=`<polyline class="w${el?' el':''}${hot?(el?' live':' hot'):''}${s?' sel':''}"${hot&&!el?` style="stroke-opacity:${(.35+.65*Math.min(1,pv/PMAX)).toFixed(2)}"`:''} points="${p}"/><polyline class="wh"${TOUCH?' style="stroke-width:22"':''} data-w="${w.id}" points="${p}"/>`;
   for(const e of[w.a,w.b]){const k=e.c+':'+e.p;cnt[k]=(cnt[k]||0)+1}}
  for(const k in cnt)if(cnt[k]>1){const[ci,p]=k.split(':'),q=portW(byId(+ci),p);const jc=byId(+ci),je=jc&&DEFS[jc.k].el;h+=`<circle class="jn${je?' el':''}${sim&&(je?ER[k]:(PR[k]||0)>.2)?(je?' live':' hot'):''}" cx="${q.x}" cy="${q.y}" r="3.5"/>`}
  gW.innerHTML=h;
  gC.innerHTML=comps.map(c=>{const d=DEFS[c.k],[bx,by,bw0,bh]=d.bb,bw=bw0+(isCyl(c)?140:0),pp=n=>sim?PR[c.id+':'+n]||0:0,s=sel&&sel.t==='c'&&sel.id===c.id;
   let g=`<g class="comp${s?' sel':''}${sim&&c.hold?' held':''}" data-c="${c.id}" transform="translate(${c.x},${c.y}) rotate(${c.r})"><rect class="hit" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>${d.draw(c,pp)}`;
-  for(const n in d.ports){const[x,y]=d.ports[n];g+=(TOUCH?`<circle class="pthit" data-pc="${c.id}" data-p="${esc(n)}" cx="${x}" cy="${y}" r="${Math.max(10,14/T.k)}"/>`:'')+`<circle class="port${d.el?' ep':''}${cnt[c.id+':'+n]?' on':''}" data-pc="${c.id}" data-p="${esc(n)}" cx="${x}" cy="${y}" r="${TOUCH?5:4}"/>`}
+  for(const n in d.ports){const[x,y]=d.ports[n];g+=(TOUCH?`<circle class="pthit" data-pc="${c.id}" data-p="${esc(n)}" cx="${x}" cy="${y}" r="${isTee(c)?6:Math.max(10,14/T.k)}"/>`:'')+`<circle class="port${d.el?' ep':''}${cnt[c.id+':'+n]?' on':''}" data-pc="${c.id}" data-p="${esc(n)}" cx="${x}" cy="${y}" r="${TOUCH?5:4}"/>`}
   return g+'</g>'}).join('');
  drawTmp()}
 function drawTmp(){let h='';
@@ -519,12 +534,13 @@ const holdCount=()=>comps.filter(c=>c.hold).length;
 function releaseHolds(){let n=0;for(const c of comps)if(c.hold){c.hold=false;n++}if(n)status()}
 function setMulti(v){multi=v;for(const b of [$('#b-multi'),$('#f-multi')]){b.setAttribute('aria-pressed',v);b.textContent=v?'Mehrfach: an':'Mehrfach'}if(!v)releaseHolds();status()}
 function status(){const hc=sim?holdCount():0;$('#st').textContent=sim&&SHORT?'⚠ Kurzschluss: +24 V ist ohne Verbraucher direkt mit 0 V verbunden. Alle Verbraucher sind abgeschaltet.':hc?`${hc} Ventil${hc>1?'e':''} vorgemerkt und betätigt. ${multi?'„Mehrfach“ ausschalten':'Strg loslassen'}, um alle gleichzeitig loszulassen.`:linking?'Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab.':sim?'Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken.'
- :wiring?'Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Esc bricht ab.'
- :'Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt'}
+ :wiring?'Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Klick auf eine Leitung setzt dort ein T-Stück, Esc bricht ab.'
+ :'Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Leitung antippen → „Hier abzweigen“ für ein T-Stück · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt'}
 /* ---------- Eigenschaften ---------- */
 function props(){const el=$('#props');
  if(sel&&sel.t==='c'&&byId(sel.id)){const c=byId(sel.id),d=DEFS[c.k];
   const cap=d.pref?'Gehört zu Druckschalter':d.kref?'Gehört zu Relais':d.coil?'Relais-Bezeichnung':c.k==='ys'?'Magnetspule':'Bezeichnung';
+  if(isTee(c)){el.innerHTML=`<h2>${esc(d.n)}</h2><p class="hint">Verbindet alle angeschlossenen Leitungen miteinander. Neue Leitung abzweigen: den Punkt antippen und zum Ziel ziehen. Löschen entfernt auch die angeschlossenen Leitungen.</p>`+(sim?'':`<div class="row"><button id="b-del" class="danger">Löschen</button></div>`);if($('#b-del'))$('#b-del').onclick=delSel;return}
   let h=`<h2>${esc(d.n)}</h2>`+(c.k==='p24'||c.k==='p0'?'':`<label>${cap}<input type="text" id="f-label" value="${esc(c.label)}"></label>`);
   if(d.kref)h+=`<p class="hint">Schaltet, wenn die Relaisspule <b>${esc(c.label)}</b> Strom hat.</p>`;
   if(d.coil)h+=`<p class="hint">Betätigt alle Relaiskontakte mit der Bezeichnung <b>${esc(c.label)}</b>.</p>`+(c.k==='ktd'?`<label>Verzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="${c.t}"></label><p class="hint">Die Kontakte schalten erst, wenn die Spule so lange ununterbrochen Strom hat. Fällt der Strom weg, fallen sie sofort ab.</p>`:'');
@@ -573,7 +589,9 @@ function props(){const el=$('#props');
   on('#f-pct','input',e=>{c.pct=+e.target.value;$('#o-pct').textContent=c.pct+' %';render()});
   on('#f-pct','change',()=>{try{localStorage.setItem(KEY,ser())}catch(e){}});
   on('#b-rot','click',rotSel);on('#b-del','click',delSel);return}
- if(sel&&sel.t==='w'){el.innerHTML=`<h2>Leitung</h2><p class="hint">Verbindet zwei Anschlüsse. Beim Verschieben eines Bauteils werden die Stützpunkte neu geführt.</p><div class="row"><button id="b-del" class="danger">Leitung löschen</button></div>`;$('#b-del').onclick=delSel;return}
+ if(sel&&sel.t==='w'){el.innerHTML=`<h2>Leitung</h2><p class="hint">Verbindet zwei Anschlüsse. Beim Verschieben eines Bauteils werden die Stützpunkte neu geführt.</p>`+(sim?'':`<div class="row"><button id="b-tee" class="pri">↳ Hier abzweigen (T-Stück)</button></div><p class="hint">Setzt an der angetippten Stelle ein T-Stück und startet dort eine neue Leitung. Tipp: Beim Zeichnen einer Leitung kannst du sie auch direkt auf einer bestehenden Leitung enden lassen.</p>`)+`<div class="row"><button id="b-del" class="danger">Leitung löschen</button></div>`;
+  $('#b-del').onclick=delSel;
+  if($('#b-tee'))$('#b-tee').onclick=()=>{const w=wires.find(x=>x.id===sel.id);if(!w||!sel.pt)return;snap();const t=splitWire(w,sel.pt);if(!t)return;sel=null;wiring={a:{c:t.id,p:'1'},pts:[],m:{x:t.x,y:t.y}};commit();status();drawTmp()};return}
  el.innerHTML=`<h2>So geht’s</h2><ol>
  <li>Bauteil aus der Bibliothek auf die Fläche ziehen oder antippen.</li>
  <li>Anschluss anklicken, optional Stützpunkte setzen, Ziel-Anschluss anklicken.</li>
@@ -625,9 +643,14 @@ svg.addEventListener('pointerdown',e=>{if(e.button>0)return;
    if(!!DEFS[byId(ref.c).k].el!==!!DEFS[byId(wiring.a.c).k].el){wiring=null;drawTmp();$('#st').textContent='Elektrische und pneumatische Anschlüsse lassen sich nicht miteinander verbinden. Die Kopplung läuft über die Bezeichnung (z. B. Magnetspule Y1 ↔ Ventil mit Y1).';return}
    snap();wires.push({id:nid++,a:wiring.a,b:ref,pts:wiring.pts});wiring=null;status();commit()}
   drawTmp();return}
+ if(wiring&&we){const w=wires.find(x=>x.id===+we.dataset.w),st=byId(wiring.a.c);
+  if(w&&st){const wel=!!DEFS[byId(w.a.c).k].el;
+   if(wel!==!!DEFS[st.k].el){wiring=null;drawTmp();$('#st').textContent='Elektrische und pneumatische Leitungen lassen sich nicht miteinander verbinden.';return}
+   if(isTee(st)&&(w.a.c===st.id||w.b.c===st.id)){wiring.pts.push({x:g10(m.x),y:g10(m.y)});drawTmp();return}
+   snap();const t=splitWire(w,m);if(t){wires.push({id:nid++,a:wiring.a,b:{c:t.id,p:'1'},pts:wiring.pts});wiring=null;status();commit();return}}}
  if(wiring){wiring.pts.push({x:g10(m.x),y:g10(m.y)});drawTmp();return}
  if(ce){const c=byId(+ce.dataset.c);sel={t:'c',id:c.id};drag={type:'move',c,dx:m.x-c.x,dy:m.y-c.y,moved:false,before:ser()};render();props();return}
- if(we){sel={t:'w',id:+we.dataset.w};render();props();return}
+ if(we){sel={t:'w',id:+we.dataset.w,pt:{x:m.x,y:m.y}};render();props();return}
  if(sel){sel=null;render();props()}
  drag={type:'pan',sx:e.clientX,sy:e.clientY,tx:T.x,ty:T.y}});
 svg.addEventListener('pointermove',e=>{
@@ -847,6 +870,7 @@ function checkPlan(){const out=[],add=(l,t,id)=>out.push({l,t,id});
  for(const c of P){if(['drv','wu','thr','chk','ball','prv'].includes(c.k))u.j(c.id+':1',c.id+':2')}
  const outs=new Set();for(const c of P)for(const p of ['2','4'])if(DEFS[c.k].ports[p]&&/^v/.test(c.k))outs.add(u.f(c.id+':'+p));
  for(const c of P){const d=DEFS[c.k],nm=lbl(c);
+  if(isTee(c)){if((conn[c.id+':1']||0)<2)add('warn',`T-Stück: Es hängen weniger als zwei Leitungen daran.`,c.id);continue}
   for(const p in d.ports){if(has(c,p))continue;
    if(isCyl(c))add('err',`${nm}: Anschluss ${p} ist nicht angeschlossen.`,c.id);
    else if(p==='1'&&!['mano','drv','wu','tank','thr','chk','ball','prv','sil','psen','mot'].includes(c.k))add('err',`${nm}: Anschluss 1 (Druckluft) ist nicht angeschlossen.`,c.id);
@@ -868,6 +892,7 @@ function checkPlan(){const out=[],add=(l,t,id)=>out.push({l,t,id});
   for(const c of E)if(DEFS[c.k].sw)ue.j(c.id+':1',c.id+':2');
   const plus=new Set(E.filter(c=>c.k==='p24').map(c=>ue.f(c.id+':1'))),minus=new Set(E.filter(c=>c.k==='p0').map(c=>ue.f(c.id+':1')));
   for(const c of E){const d=DEFS[c.k],nm=lbl(c);
+   if(isTee(c)){if((conn[c.id+':1']||0)<2)add('warn',`Knotenpunkt: Es hängen weniger als zwei Leitungen daran.`,c.id);continue}
    for(const p in d.ports)if(!has(c,p))add('warn',`${nm}: Anschluss ${p==='1'?'oben':p==='2'?'unten':p} ist nicht angeschlossen.`,c.id);
    if(d.pref&&!P.some(z=>z.k==='psen'&&z.label===c.label))add('err',`${nm}: Es gibt keinen pneumatischen Druckschalter ${c.label||'?'} – dieser Kontakt schaltet nie.`,c.id);
    if(d.kref&&!E.some(z=>DEFS[z.k].coil&&z.label===c.label))add('err',`${nm}: Es gibt keine Relaisspule ${c.label||'?'} – dieser Kontakt schaltet nie.`,c.id);
