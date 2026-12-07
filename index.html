@@ -961,6 +961,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     if (!sel || sim) return;
     snap();
     if (sel.t === "c") {
+      if (wiring && wiring.a.c === sel.id) wiring = null;
+      if (linking && linking.id === sel.id) linking = null;
       comps = comps.filter((c) => c.id !== sel.id);
       for (const r of comps) if (r.link === sel.id) r.link = null;
       wires = wires.filter((w) => w.a.c !== sel.id && w.b.c !== sel.id);
@@ -1880,6 +1882,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       }
       status2();
       return;
+    }
+    if (wiring && !byId(wiring.a.c)) {
+      wiring = null;
+      drawTmp2();
+      status2();
     }
     if (pe) {
       const ref = { c: +pe.dataset.pc, p: pe.dataset.p };
