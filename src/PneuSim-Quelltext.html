@@ -540,7 +540,9 @@ function status(){const hc=sim?holdCount():0;$('#st').textContent=sim&&SHORT?'�
 function props(){const el=$('#props');
  if(sel&&sel.t==='c'&&byId(sel.id)){const c=byId(sel.id),d=DEFS[c.k];
   const cap=d.pref?'Gehört zu Druckschalter':d.kref?'Gehört zu Relais':d.coil?'Relais-Bezeichnung':c.k==='ys'?'Magnetspule':'Bezeichnung';
-  if(isTee(c)){el.innerHTML=`<h2>${esc(d.n)}</h2><p class="hint">Verbindet alle angeschlossenen Leitungen miteinander. Neue Leitung abzweigen: den Punkt antippen und zum Ziel ziehen. Löschen entfernt auch die angeschlossenen Leitungen.</p>`+(sim?'':`<div class="row"><button id="b-del" class="danger">Löschen</button></div>`);if($('#b-del'))$('#b-del').onclick=delSel;return}
+  if(isTee(c)){el.innerHTML=`<h2>${esc(d.n)}</h2><p class="hint">Verbindet alle angeschlossenen Leitungen miteinander. Zum Verschieben den Punkt ziehen.</p>`+(sim?'':`<div class="row"><button id="b-teew" class="pri">↳ Neue Leitung von hier</button></div><div class="row"><button id="b-del" class="danger">T-Stück löschen</button></div><p class="hint">Beim Löschen werden zwei Leitungen wieder zu einer verbunden. Hängen mehr Leitungen daran, werden sie mit entfernt.</p>`);
+  if($('#b-del'))$('#b-del').onclick=delSel;
+  if($('#b-teew'))$('#b-teew').onclick=()=>{wiring={a:{c:c.id,p:'1'},pts:[],m:{x:c.x,y:c.y}};sel=null;render();props();status();drawTmp()};return}
   let h=`<h2>${esc(d.n)}</h2>`+(c.k==='p24'||c.k==='p0'?'':`<label>${cap}<input type="text" id="f-label" value="${esc(c.label)}"></label>`);
   if(d.kref)h+=`<p class="hint">Schaltet, wenn die Relaisspule <b>${esc(c.label)}</b> Strom hat.</p>`;
   if(d.coil)h+=`<p class="hint">Betätigt alle Relaiskontakte mit der Bezeichnung <b>${esc(c.label)}</b>.</p>`+(c.k==='ktd'?`<label>Verzögerung in Sekunden<input type="number" id="f-t" min="0.2" max="20" step="0.1" value="${c.t}"></label><p class="hint">Die Kontakte schalten erst, wenn die Spule so lange ununterbrochen Strom hat. Fällt der Strom weg, fallen sie sofort ab.</p>`:'');
@@ -614,7 +616,12 @@ function startOverview(){const cs=comps.filter(isCyl),vs=comps.filter(hasStartOn
  +(sim?'<p class="hint">Gilt beim nächsten Start der Simulation.</p>':`<div class="row"><button id="b-sreset">Alles auf Grundstellung</button></div>`)}
 function atTxt(a){return a<=0?'0 % (hintere Endlage)':a>=100?'100 % (vordere Endlage)':a+' %'}
 function rotSel(){if(!sel||sel.t!=='c'||sim)return;const c=byId(sel.id);if(!c)return;snap();c.r=(c.r+90)%360;for(const w of wires)if(w.a.c===c.id||w.b.c===c.id)w.pts=[];commit()}
-function delSel(){if(!sel||sim)return;snap();if(sel.t==='c'){if(wiring&&wiring.a.c===sel.id)wiring=null;if(linking&&linking.id===sel.id)linking=null;comps=comps.filter(c=>c.id!==sel.id);for(const r of comps)if(r.link===sel.id)r.link=null;wires=wires.filter(w=>w.a.c!==sel.id&&w.b.c!==sel.id)}else wires=wires.filter(w=>w.id!==sel.id);sel=null;commit()}
+function delSel(){if(!sel||sim)return;snap();
+ if(sel.t==='c'&&isTee(byId(sel.id))){const t=byId(sel.id),ws=wires.filter(w=>w.a.c===t.id||w.b.c===t.id);
+  if(ws.length===2){const far=w=>w.a.c===t.id?w.b:w.a;const A=far(ws[0]),B=far(ws[1]);
+   if(!(A.c===B.c&&A.p===B.p)){wires=wires.filter(w=>!ws.includes(w));wires.push({id:nid++,a:A,b:B,pts:[]})}}
+  if(wiring&&wiring.a.c===t.id)wiring=null}
+ if(sel.t==='c'){if(wiring&&wiring.a.c===sel.id)wiring=null;if(linking&&linking.id===sel.id)linking=null;comps=comps.filter(c=>c.id!==sel.id);for(const r of comps)if(r.link===sel.id)r.link=null;wires=wires.filter(w=>w.a.c!==sel.id&&w.b.c!==sel.id)}else wires=wires.filter(w=>w.id!==sel.id);sel=null;commit()}
 /* ---------- Eingabe auf der Fläche ---------- */
 /* Zwei-Finger-Zoom und -Verschieben auf Touch-Geräten */
 const ptrs=new Map();let pinch=null;
@@ -637,6 +644,7 @@ svg.addEventListener('pointerdown',e=>{if(e.button>0)return;
    r.at=lx>=170?Math.min(100,Math.max(0,Math.round((lx-184)/1.4/5)*5)):(lx<80?0:100);sel={t:'c',id:r.id};commit()}
   else{drawTmp()}status();return}
  if(wiring&&!byId(wiring.a.c)){wiring=null;drawTmp();status()}
+ if(pe&&!wiring&&isTee(byId(+pe.dataset.pc))){const c=byId(+pe.dataset.pc);sel={t:'c',id:c.id};drag={type:'move',c,dx:m.x-c.x,dy:m.y-c.y,moved:false,before:ser()};render();props();return}
  if(pe){const ref={c:+pe.dataset.pc,p:pe.dataset.p};
   if(!wiring){wiring={a:ref,pts:[],m};status()}
   else if(!(ref.c===wiring.a.c&&ref.p===wiring.a.p)){
