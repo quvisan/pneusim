@@ -178,7 +178,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
 <b>Lösung:</b> Datei herunterladen und am Computer im Browser öffnen – oder PneuSim über eine Webadresse (https://…) in Safari öffnen.</div></div>
 <script>document.getElementById('nojs').remove()</script>
 <header>
- <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.5 · T-Stücke, Wahrheitstabelle, Normsymbole, Druck, E-Pneumatik & Assistent</span></div>
+ <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.6 · Geräusche, T-Stücke, Wahrheitstabelle, Normsymbole, Druck, E-Pneumatik & Assistent</span></div>
  <div class="tb">
   <button id="b-new" title="Leeren Schaltplan beginnen">Neu</button>
   <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
@@ -188,6 +188,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   <button id="b-inst" hidden title="PneuSim als App auf diesem Gerät installieren">⤓ Installieren</button>
   <button id="b-tt" title="Wahrheitstabelle aus dem Schaltplan erstellen">▦ Wahrheitstabelle</button>
   <button id="b-ai" aria-pressed="false" title="Assistent: Schaltung prüfen, Bauteile erklären, Vorlagen einfügen">✦ Assistent</button>
+  <button id="b-snd" aria-pressed="true" title="Druckluftgeräusche ein/aus">🔊 Ton</button>
   <button id="b-full" title="Nur den Schaltplan zeigen (F)">⛶ Vollbild</button>
   <button id="b-multi" aria-pressed="false" title="Mehrfachbetätigung wie Strg+Klick (für Touch)">Mehrfach</button>
   <button id="b-sim">▶ Simulation</button>
@@ -985,7 +986,39 @@ function ttDefaults(){const ins=ttInCand(),man=ins.filter(c=>DEFS[c.k].act==='m'
  const outs=ttOutCand(),main=outs.filter(o=>o.kind==='cyl'||o.kind==='load'||o.kind==='mot');
  TT.outputs=(main.length?main:outs).slice(0,8).map(o=>o.id)}
 /* ein Simulationsschritt ohne Darstellung (gleiche Reihenfolge wie in der Animation) */
-function simStep(dt){esolve(dt);solve(dt);for(const c of comps)if(c.rel){c.rel=false;c.press=false}moveCyl(dt);esolve(0);solve()}
+/* ---------- Druckluftgeräusche (Web Audio, leise, ohne Tondateien) ---------- */
+const SND=(()=>{let on=true;try{on=localStorage.getItem('pneusim-sound')!=='0'}catch(e){}
+ let ac=null,out=null,noise=null,hiss=null,hissF=null;
+ function init(){if(ac||!on)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ac=new AC();out=ac.createGain();out.gain.value=.35;out.connect(ac.destination);
+   const n=ac.sampleRate*2;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+   /* Dauerzischen beim Fahren der Zylinder */
+   const src=ac.createBufferSource();src.buffer=noise;src.loop=true;hissF=ac.createBiquadFilter();hissF.type='bandpass';hissF.frequency.value=4500;hissF.Q.value=.8;
+   hiss=ac.createGain();hiss.gain.value=0;src.connect(hissF);hissF.connect(hiss);hiss.connect(out);src.start(0)}catch(e){ac=null}}
+ function unlock(){init();if(ac&&ac.state==='suspended')try{ac.resume()}catch(e){}}
+ ['pointerdown','touchend','mousedown','keydown'].forEach(t=>document.addEventListener(t,unlock,true));
+ /* kurzes „Pfft“: Ventil schaltet bzw. entlüftet */
+ function puff(vol,freq,len){if(!ac||!on)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;s.playbackRate.value=.9+Math.random()*.2;f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+len);
+  s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+len+.05)}
+ /* leises „Klack“: Ventil schaltet um bzw. Kolben im Anschlag */
+ function click(vol,freq){if(!ac||!on)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+  o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.5,t+.06);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.08);o.connect(g);g.connect(out);o.start(t);o.stop(t+.1)}
+ function hissTo(v){if(!ac||!hiss)return;try{hiss.gain.setTargetAtTime(on?v:0,ac.currentTime,.06)}catch(e){}}
+ return{get on(){return on},set(v){on=v;try{localStorage.setItem('pneusim-sound',v?'1':'0')}catch(e){}if(v)unlock();else hissTo(0)},puff,click,hissTo}})();
+function sndBefore(){const v={},c0={};for(const c of comps){const d=DEFS[c.k];if(d.act&&!d.el)v[c.id]=!!c.on;if(isCyl(c))c0[c.id]=c.pos}return{v,c0}}
+function sndAfter(b){if(!SND.on)return;let sw=0,end=0,mov=0;
+ for(const c of comps){if(c.id in b.v&&b.v[c.id]!==!!c.on)sw++;
+  if(c.id in b.c0){if(c.pos!==b.c0[c.id]){mov++;if(c.pos<=0||c.pos>=1)end++}}
+  if(c.k==='mot'&&(PR[c.id+':1']||0)>1)mov++}
+ if(sw){SND.click(.06,1400);SND.puff(.10,2600,.22)}
+ if(end){SND.click(.09,180);SND.puff(.05,1800,.15)}
+ SND.hissTo(Math.min(.05,mov*.022))}
+setInterval(()=>{if(!sim)SND.hissTo(0)},250);
+{const b=$('#b-snd'),u=()=>{b.setAttribute('aria-pressed',SND.on);b.textContent=SND.on?'🔊 Ton':'🔇 Ton'};u();b.onclick=()=>{SND.set(!SND.on);u();if(SND.on)SND.puff(.08,2600,.2)}}
+function simStep(dt){const sb=sndBefore();esolve(dt);solve(dt);for(const c of comps)if(c.rel){c.rel=false;c.press=false}moveCyl(dt);esolve(0);solve();sndAfter(sb)}
 function ttRead(o){const c=byId(o.id);if(!c)return '~';
  if(o.kind==='cyl')return c.pos>=.98?1:c.pos<=.02?0:'~';
  if(o.kind==='load')return c.en?1:0;

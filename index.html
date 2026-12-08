@@ -211,7 +211,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
 <b>Lösung:</b> Datei herunterladen und am Computer im Browser öffnen – oder PneuSim über eine Webadresse (https://…) in Safari öffnen.</div></div>
 <script>document.getElementById('nojs').remove()</script>
 <header>
- <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.5 · T-Stücke, Wahrheitstabelle, Normsymbole, Druck, E-Pneumatik & Assistent</span></div>
+ <div class="brand"><b>Pneu<i>Sim</i></b><span>Pneumatik-Schaltpläne zeichnen und simulieren · Version 1.6 · Geräusche, T-Stücke, Wahrheitstabelle, Normsymbole, Druck, E-Pneumatik & Assistent</span></div>
  <div class="tb">
   <button id="b-new" title="Leeren Schaltplan beginnen">Neu</button>
   <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
@@ -221,6 +221,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   <button id="b-inst" hidden title="PneuSim als App auf diesem Gerät installieren">⤓ Installieren</button>
   <button id="b-tt" title="Wahrheitstabelle aus dem Schaltplan erstellen">▦ Wahrheitstabelle</button>
   <button id="b-ai" aria-pressed="false" title="Assistent: Schaltung prüfen, Bauteile erklären, Vorlagen einfügen">✦ Assistent</button>
+  <button id="b-snd" aria-pressed="true" title="Druckluftgeräusche ein/aus">🔊 Ton</button>
   <button id="b-full" title="Nur den Schaltplan zeigen (F)">⛶ Vollbild</button>
   <button id="b-multi" aria-pressed="false" title="Mehrfachbetätigung wie Strg+Klick (für Touch)">Mehrfach</button>
   <button id="b-sim">▶ Simulation</button>
@@ -1419,7 +1420,38 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     TT.inputs = (man.length ? man : ins).slice(0, 6).map((c) => c.id);
     const outs = ttOutCand2(), main = outs.filter((o) => o.kind === "cyl" || o.kind === "load" || o.kind === "mot");
     TT.outputs = (main.length ? main : outs).slice(0, 8).map((o) => o.id);
+  }, sndBefore2 = function() {
+    const v = {}, c0 = {};
+    for (const c of comps) {
+      const d = DEFS[c.k];
+      if (d.act && !d.el) v[c.id] = !!c.on;
+      if (isCyl(c)) c0[c.id] = c.pos;
+    }
+    return { v, c0 };
+  }, sndAfter2 = function(b) {
+    if (!SND.on) return;
+    let sw = 0, end = 0, mov = 0;
+    for (const c of comps) {
+      if (c.id in b.v && b.v[c.id] !== !!c.on) sw++;
+      if (c.id in b.c0) {
+        if (c.pos !== b.c0[c.id]) {
+          mov++;
+          if (c.pos <= 0 || c.pos >= 1) end++;
+        }
+      }
+      if (c.k === "mot" && (PR[c.id + ":1"] || 0) > 1) mov++;
+    }
+    if (sw) {
+      SND.click(0.06, 1400);
+      SND.puff(0.1, 2600, 0.22);
+    }
+    if (end) {
+      SND.click(0.09, 180);
+      SND.puff(0.05, 1800, 0.15);
+    }
+    SND.hissTo(Math.min(0.05, mov * 0.022));
   }, simStep2 = function(dt) {
+    const sb = sndBefore2();
     esolve2(dt);
     solve2(dt);
     for (const c of comps) if (c.rel) {
@@ -1429,6 +1461,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     moveCyl2(dt);
     esolve2(0);
     solve2();
+    sndAfter2(sb);
   }, ttRead2 = function(o) {
     const c = byId(o.id);
     if (!c) return "~";
@@ -1635,7 +1668,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     }
     requestAnimationFrame(frame2);
   };
-  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, sndBefore = sndBefore2, sndAfter = sndAfter2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
   const $ = (s) => document.querySelector(s);
   const TOUCH = matchMedia("(pointer:coarse)").matches;
   const svg = $("#cv"), view = $("#view"), gW = $("#wires"), gC = $("#comps"), gT = $("#tmp");
@@ -2496,6 +2529,115 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const a = DEFS[c.k].act;
     return a === "m" || a === "r";
   });
+  const SND = (() => {
+    let on = true;
+    try {
+      on = localStorage.getItem("pneusim-sound") !== "0";
+    } catch (e) {
+    }
+    let ac = null, out = null, noise = null, hiss = null, hissF = null;
+    function init() {
+      if (ac || !on) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        ac = new AC();
+        out = ac.createGain();
+        out.gain.value = 0.35;
+        out.connect(ac.destination);
+        const n = ac.sampleRate * 2;
+        noise = ac.createBuffer(1, n, ac.sampleRate);
+        const d = noise.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource();
+        src.buffer = noise;
+        src.loop = true;
+        hissF = ac.createBiquadFilter();
+        hissF.type = "bandpass";
+        hissF.frequency.value = 4500;
+        hissF.Q.value = 0.8;
+        hiss = ac.createGain();
+        hiss.gain.value = 0;
+        src.connect(hissF);
+        hissF.connect(hiss);
+        hiss.connect(out);
+        src.start(0);
+      } catch (e) {
+        ac = null;
+      }
+    }
+    function unlock() {
+      init();
+      if (ac && ac.state === "suspended") try {
+        ac.resume();
+      } catch (e) {
+      }
+    }
+    ["pointerdown", "touchend", "mousedown", "keydown"].forEach((t) => document.addEventListener(t, unlock, true));
+    function puff(vol, freq, len) {
+      if (!ac || !on) return;
+      const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = noise;
+      s.playbackRate.value = 0.9 + Math.random() * 0.2;
+      f.type = "bandpass";
+      f.frequency.value = freq;
+      f.Q.value = 1.2;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 8e-3);
+      g.gain.exponentialRampToValueAtTime(5e-4, t + len);
+      s.connect(f);
+      f.connect(g);
+      g.connect(out);
+      s.start(t, Math.random());
+      s.stop(t + len + 0.05);
+    }
+    function click(vol, freq) {
+      if (!ac || !on) return;
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.5, t + 0.06);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(5e-4, t + 0.08);
+      o.connect(g);
+      g.connect(out);
+      o.start(t);
+      o.stop(t + 0.1);
+    }
+    function hissTo(v) {
+      if (!ac || !hiss) return;
+      try {
+        hiss.gain.setTargetAtTime(on ? v : 0, ac.currentTime, 0.06);
+      } catch (e) {
+      }
+    }
+    return { get on() {
+      return on;
+    }, set(v) {
+      on = v;
+      try {
+        localStorage.setItem("pneusim-sound", v ? "1" : "0");
+      } catch (e) {
+      }
+      if (v) unlock();
+      else hissTo(0);
+    }, puff, click, hissTo };
+  })();
+  setInterval(() => {
+    if (!sim) SND.hissTo(0);
+  }, 250);
+  {
+    const b = $("#b-snd"), u = () => {
+      b.setAttribute("aria-pressed", SND.on);
+      b.textContent = SND.on ? "🔊 Ton" : "🔇 Ton";
+    };
+    u();
+    b.onclick = () => {
+      SND.set(!SND.on);
+      u();
+      if (SND.on) SND.puff(0.08, 2600, 0.2);
+    };
+  }
   $("#b-tt").onclick = openTT2;
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1"))
     addEventListener("load", () => {
