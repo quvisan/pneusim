@@ -2543,7 +2543,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       try {
         ac = new AC();
         out = ac.createGain();
-        out.gain.value = 0.35;
+        out.gain.value = 0.7;
         out.connect(ac.destination);
         const n = ac.sampleRate * 2;
         noise = ac.createBuffer(1, n, ac.sampleRate);
