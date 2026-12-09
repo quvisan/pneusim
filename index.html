@@ -193,8 +193,11 @@ body.sim .port{display:none}
 .lgdot{fill:var(--ink)}.lgdot.on{fill:var(--hot)}
 .lgwh{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}.lgpin{fill:transparent;stroke:var(--brand);stroke-width:1.2;stroke-dasharray:2 2;cursor:crosshair}.lgpend{fill:none;stroke:var(--acc);stroke-width:3}
 #lg.sim .lgpin,#lg.sim .lgwh{display:none}#lg.sim .lgb{cursor:default}#lg.sim rect.lgb[data-ln]{cursor:pointer}
-.lgs{font:700 16px Barlow,sans-serif;fill:var(--ink)}.lgt,.lgv{font:600 13px Barlow,sans-serif;fill:var(--ink)}.lgsm{font:600 10px Barlow,sans-serif;fill:var(--ink)}
-.lgl{fill:none;stroke:var(--ink)}.lgl.on{fill:#ffcf33}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
+.lgs{font:700 16px Barlow,sans-serif;fill:var(--ink)}.lgt,.lgv{font:600 13px Barlow,sans-serif;fill:var(--ink)}.lgsm{font:600 11px Barlow,sans-serif;fill:var(--ink)}
+.lgin{fill:transparent;stroke:none;cursor:move}.lgin.sel{stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}.lgin.on{fill:rgb(255 196 0/.4)}#lg.sim .lgin{cursor:pointer}
+.lgo{fill:var(--cv);stroke:var(--ink);stroke-width:1.6;cursor:move}.lgo.sel{stroke:var(--brand);stroke-width:2.6}.lgo.on{fill:#ffcf33}.lgeqs{font-size:15px}
+.lgst{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--cv);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:4px 0}
+.lgnis{display:flex;flex-wrap:wrap;gap:4px 14px}#lg-side .lgnis label.chk{display:flex;align-items:center;gap:6px;margin:4px 0;font-weight:500}#lg-side .lgnis input{display:inline-block;width:20px;min-height:20px;margin:0}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
 .lgtt{border-collapse:collapse;font:14px Barlow,sans-serif}.lgtt td,.lgtt th{border:1px solid var(--line);padding:2px 9px;text-align:center}.lgtt th.o,.lgtt td.o1{background:rgb(11 99 196/.15)}.lgtt td.o1{font-weight:700}.lgtt tr.cur td{outline:2px solid var(--acc);outline-offset:-2px}
 @media(max-width:900px){#lg main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
  #lg-pal{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}
@@ -1514,21 +1517,21 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     LG = {
       nid: 7,
       n: [
-        { id: 1, t: "in", x: 20, y: 40, name: "1S1", v: 0 },
-        { id: 2, t: "in", x: 20, y: 120, name: "1S2", v: 0 },
-        { id: 3, t: "in", x: 20, y: 220, name: "1S3", v: 0 },
-        { id: 4, t: "and", x: 200, y: 60, k: 2 },
-        { id: 5, t: "or", x: 360, y: 110, k: 2 },
-        { id: 6, t: "out", x: 530, y: 130, name: "1A1+" }
+        { id: 1, t: "in", x: 20, y: 50, name: "E11", v: 0 },
+        { id: 2, t: "in", x: 20, y: 70, name: "E12", v: 0 },
+        { id: 3, t: "in", x: 20, y: 170, name: "E13", v: 0 },
+        { id: 4, t: "and", x: 180, y: 40, k: 2 },
+        { id: 5, t: "or", x: 320, y: 90, k: 2 },
+        { id: 6, t: "out", x: 470, y: 110, name: "A10" }
       ],
       w: [{ a: 1, b: 4, i: 0 }, { a: 2, b: 4, i: 1 }, { a: 4, b: 5, i: 0 }, { a: 3, b: 5, i: 1 }, { a: 5, b: 6, i: 0 }]
     };
   }, lgInPos2 = function(n, i) {
-    if (n.t === "out") return { x: n.x - 16, y: n.y + 15 };
-    const k = lgK(n);
-    return { x: n.x - 16, y: k === 1 ? n.y + lgH(n) / 2 : n.y + 15 + i * 20 };
+    if (n.t === "out") return { x: n.x - 16, y: n.y + 30 };
+    if (n.t === "ton") return { x: n.x - 16, y: n.y + 20 };
+    return { x: n.x - 16, y: n.y + 20 + i * 20 };
   }, lgOutPos2 = function(n) {
-    return { x: n.x + lgW(n) + 16, y: n.y + lgH(n) / 2 };
+    return { x: n.x + lgW(n) + 16, y: n.t === "in" ? n.y + 10 : n.t === "ton" ? n.y + 20 : n.t === "rs" || n.t === "sr" ? n.y + 40 : n.y + lgH(n) / 2 };
   }, lgEval2 = function() {
     const V = {};
     for (const n of LG.n) V[n.id] = n.t === "in" ? n.v ? 1 : 0 : n.q || 0;
@@ -1536,10 +1539,12 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const a = [];
       for (let i = 0; i < lgK(n); i++) {
         const w = LG.w.find((w2) => w2.b === n.id && w2.i === i);
-        a.push(w ? V[w.a] || 0 : 0);
+        let v = w ? V[w.a] || 0 : 0;
+        if (lgNi(n, i)) v = v ? 0 : 1;
+        a.push(v);
       }
       return a;
-    };
+    }, now = Date.now();
     for (let it = 0; it < 30; it++) {
       let ch = false;
       for (const n of LG.n) {
@@ -1575,6 +1580,18 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
           case "rs":
             v = a[1] ? 0 : a[0] ? 1 : V[n.id] || 0;
             break;
+          case "sr":
+            v = a[0] ? 1 : a[1] ? 0 : V[n.id] || 0;
+            break;
+          case "ton":
+            if (a[0] && lgSim) {
+              if (!n.st) n.st = now;
+              v = now - n.st >= (n.pt || 2) * 1e3 ? 1 : 0;
+            } else {
+              n.st = 0;
+              v = 0;
+            }
+            break;
         }
         if (V[n.id] !== v) {
           V[n.id] = v;
@@ -1583,81 +1600,94 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       }
       if (!ch) break;
     }
-    for (const n of LG.n) if (n.t === "rs") n.q = V[n.id];
+    for (const n of LG.n) if (n.t === "rs" || n.t === "sr") n.q = V[n.id];
     return V;
-  }, lgExpr2 = function(n, seen) {
+  }, lgExpr2 = function(n, st, seen) {
     seen = seen || /* @__PURE__ */ new Set();
     if (n.t === "in") return n.name || "?";
-    if (seen.has(n.id)) return n.t === "rs" ? "Q" : "…";
+    const qn = () => {
+      const o = LG.w.find((w) => w.a === n.id), t = o && LG.n.find((x) => x.id === o.b && x.t === "out");
+      return t ? t.name : "Q";
+    };
+    if (seen.has(n.id)) return n.t === "rs" || n.t === "sr" ? qn() : "…";
     seen = new Set(seen);
     seen.add(n.id);
+    const NOT = (x) => st ? "NOT " + x : "¬" + x;
     const a = [];
     for (let i = 0; i < lgK(n); i++) {
       const w = LG.w.find((w2) => w2.b === n.id && w2.i === i), src = w && LG.n.find((x) => x.id === w.a);
-      a.push(src ? lgExpr2(src, seen) : "0");
+      let e = src ? lgExpr2(src, st, seen) : st ? "FALSE" : "0";
+      if (lgNi(n, i)) e = NOT(e);
+      a.push(e);
     }
-    const j = (op) => a.length > 1 ? "(" + a.join(" " + op + " ") + ")" : a[0];
+    const j = (op) => a.length > 1 ? "(" + a.join(" " + op + " ") + ")" : a[0], O = st ? { and: "AND", or: "OR", xor: "XOR" } : { and: "∧", or: "∨", xor: "⊕" };
     switch (n.t) {
       case "out":
         return a[0].replace(/^\((.*)\)$/, "$1");
       case "and":
-        return j("∧");
+        return j(O.and);
       case "or":
-        return j("∨");
+        return j(O.or);
       case "nand":
-        return "¬" + j("∧");
+        return NOT(j(O.and));
       case "nor":
-        return "¬" + j("∨");
+        return NOT(j(O.or));
       case "not":
-        return "¬" + a[0];
+        return NOT(a[0]);
       case "xor":
-        return j("⊕");
+        return j(O.xor);
       case "xnor":
-        return "¬" + j("⊕");
-      case "rs":
-        return "Speicher(S=" + a[0] + ", R=" + a[1] + ")";
+        return NOT(j(O.xor));
+      case "rs": {
+        const q = qn();
+        return "((" + a[0] + " " + O.or + " " + q + ") " + O.and + " " + NOT(a[1]) + ")";
+      }
+      case "sr": {
+        const q = qn();
+        return "(" + a[0] + " " + O.or + " (" + NOT(a[1]) + " " + O.and + " " + q + "))";
+      }
+      case "ton":
+        return st ? "T" + n.id + ".Q" : "TON(" + a[0] + "; " + (n.pt || 2) + " s)";
     }
     return "?";
   }, lgSym2 = function(n, V, pins) {
     const x = n.x, y = n.y, h = lgH(n), w = lgW(n), d = LGT[n.t], on = (v) => V && v ? " on" : "", r = TOUCH ? 12 : 7;
     let g = "";
-    for (let i = 0; i < lgK(n); i++) {
-      const p = lgInPos2(n, i), wv = V && LG.w.find((w2) => w2.b === n.id && w2.i === i);
-      g += '<line class="lgp'.concat(on(wv && V[wv.a]), '" x1="').concat(p.x, '" y1="').concat(p.y, '" x2="').concat(n.x, '" y2="').concat(p.y, '"/>') + (pins ? '<circle class="lgpin" data-lin="'.concat(n.id, '" data-i="').concat(i, '" cx="').concat(p.x, '" cy="').concat(p.y, '" r="').concat(r, '"/>') : "");
-      if (n.t === "rs") g += '<text class="lgsm" x="'.concat(x + 5, '" y="').concat(p.y + 4, '">').concat(i ? "R" : "S", "</text>");
+    const s = lgSel && lgSel.n === n.id ? " sel" : "", da = pins ? ' data-ln="'.concat(n.id, '"') : "";
+    if (n.t === "in") {
+      g += '<rect class="lgin'.concat(s).concat(on(n.v), '"').concat(da, ' x="').concat(x - 4, '" y="').concat(y, '" width="').concat(w + 8, '" height="').concat(h, '" rx="3"/><text class="lgt" x="').concat(x, '" y="').concat(y + 14, '" pointer-events="none">').concat(esc(n.name || ""), "</text>");
+      const p = lgOutPos2(n);
+      g += '<line class="lgp'.concat(on(V && n.v), '" x1="').concat(x + w - 6, '" y1="').concat(p.y, '" x2="').concat(p.x, '" y2="').concat(p.y, '"/>') + (pins ? '<circle class="lgpin" data-lout="'.concat(n.id, '" cx="').concat(p.x, '" cy="').concat(p.y, '" r="').concat(r, '"/>') : "");
+      return g;
     }
-    if (n.t !== "out") {
+    for (let i = 0; i < lgK(n); i++) {
+      const p = lgInPos2(n, i), wv = V && LG.w.find((w2) => w2.b === n.id && w2.i === i), ng = lgNi(n, i);
+      g += '<line class="lgp'.concat(on(wv && V[wv.a]), '" x1="').concat(p.x, '" y1="').concat(p.y, '" x2="').concat(ng ? n.x - 8 : n.x, '" y2="').concat(p.y, '"/>') + (ng ? '<circle class="lgb lgn" cx="'.concat(n.x - 4, '" cy="').concat(p.y, '" r="4"/>') : "") + (pins ? '<circle class="lgpin" data-lin="'.concat(n.id, '" data-i="').concat(i, '" cx="').concat(p.x, '" cy="').concat(p.y, '" r="').concat(r, '"/>') : "");
+    }
+    if (n.t === "out") {
+      return g + '<rect class="lgo'.concat(s).concat(on(V && V[n.id]), '"').concat(da, ' x="').concat(x, '" y="').concat(y + 21, '" width="18" height="18"/><text class="lgs lgeqs" x="').concat(x + 9, '" y="').concat(y + 35, '" text-anchor="middle" pointer-events="none">=</text><text class="lgt" x="').concat(x + 9, '" y="').concat(y + 14, '" text-anchor="middle" pointer-events="none">').concat(esc(n.name || ""), "</text>");
+    }
+    {
       const p = lgOutPos2(n), x0 = x + w + (d.neg ? 8 : 0);
       g += '<line class="lgp'.concat(on(V && V[n.id]), '" x1="').concat(x0, '" y1="').concat(p.y, '" x2="').concat(p.x, '" y2="').concat(p.y, '"/>') + (d.neg ? '<circle class="lgb lgn" cx="'.concat(x + w + 4, '" cy="').concat(p.y, '" r="4"/>') : "") + (pins ? '<circle class="lgpin" data-lout="'.concat(n.id, '" cx="').concat(p.x, '" cy="').concat(p.y, '" r="').concat(r, '"/>') : "");
     }
-    const s = lgSel && lgSel.n === n.id ? " sel" : "", da = pins ? ' data-ln="'.concat(n.id, '"') : "";
-    if (n.t === "in") {
-      const tast = n.m !== "r";
-      g += '<rect class="lgb'.concat(s).concat(on(n.v), '"').concat(da, ' x="').concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '" rx="4"/><text class="lgt" x="').concat(x + 8, '" y="').concat(y + 20, '" pointer-events="none">').concat(esc(n.name || ""), "</text>") + '<text class="lgv" x="'.concat(x + w - 8, '" y="').concat(y + 20, '" text-anchor="end" pointer-events="none">').concat(V ? n.v ? 1 : 0 : tast ? "⊥" : "⊤", "</text>");
-    } else if (n.t === "out") g += '<rect class="lgb'.concat(s, '"').concat(da, ' x="').concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '" rx="4"/><circle class="lgl').concat(on(V && V[n.id]), '" cx="').concat(x + 15, '" cy="').concat(y + 15, '" r="8" pointer-events="none"/><text class="lgt" x="').concat(x + 30, '" y="').concat(y + 20, '" pointer-events="none">').concat(esc(n.name || ""), "</text>");
-    else g += '<rect class="lgb'.concat(s, '"').concat(da, ' x="').concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '"/><text class="lgs" x="').concat(x + w / 2, '" y="').concat(y + 22, '" text-anchor="middle" pointer-events="none">').concat(d.s, "</text>") + (n.t === "rs" ? '<text class="lgsm" x="'.concat(x + w - 14, '" y="').concat(y + h / 2 + 4, '" pointer-events="none">Q</text>') : "");
+    g += '<rect class="lgb'.concat(s, '"').concat(da, ' x="').concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '"/>');
+    if (d.pin) {
+      d.pin.forEach((t, i) => {
+        const p = lgInPos2(n, i);
+        g += '<text class="lgsm" x="'.concat(x + 4, '" y="').concat(p.y + 4, '" pointer-events="none">').concat(t, "</text>");
+      });
+      g += '<text class="lgsm" x="'.concat(x + w - 4, '" y="').concat(lgOutPos2(n).y + 4, '" text-anchor="end" pointer-events="none">Q</text>');
+    }
+    if (n.t === "ton") g += '<text class="lgs" x="'.concat(x + w / 2, '" y="').concat(y + 14, '" text-anchor="middle" pointer-events="none" style="font-size:12px">TON</text><text class="lgsm" x="').concat(x + 4, '" y="').concat(y + 44, '" pointer-events="none">PT</text><text class="lgsm" x="').concat(x - 6, '" y="').concat(y + 44, '" text-anchor="end" pointer-events="none">').concat(n.pt || 2, ' s</text><line class="lgp" x1="').concat(x - 4, '" y1="').concat(y + 40, '" x2="').concat(x, '" y2="').concat(y + 40, '"/><text class="lgsm" x="').concat(x + w - 4, '" y="').concat(y + 44, '" text-anchor="end" pointer-events="none">ET</text>');
+    else if (d.s) g += '<text class="lgs" x="'.concat(x + w / 2, '" y="').concat(y + 17, '" text-anchor="middle" pointer-events="none">').concat(d.s, "</text>");
     return g;
   }, lgPath2 = function(w) {
     const a = LG.n.find((n) => n.id === w.a), b = LG.n.find((n) => n.id === w.b);
     if (!a || !b) return "";
     const p = lgOutPos2(a), q = lgInPos2(b, w.i);
     if (q.x >= p.x + 10) {
-      const y1 = Math.min(p.y, q.y), y2 = Math.max(p.y, q.y);
-      const hit = (x) => LG.n.some((o) => x > o.x - 18 && x < o.x + lgW(o) + 18 && y2 > o.y - 4 && y1 < o.y + lgH(o) + 4);
-      let xm = Math.round((p.x + q.x) / 20) * 10;
-      if (hit(xm)) {
-        for (let dx = 10; dx < q.x - p.x; dx += 10) {
-          const c1 = xm - dx, c2 = xm + dx;
-          if (c1 > p.x && !hit(c1)) {
-            xm = c1;
-            break;
-          }
-          if (c2 < q.x && !hit(c2)) {
-            xm = c2;
-            break;
-          }
-        }
-      }
+      const xm = Math.round((p.x + q.x) / 20) * 10;
       return "M".concat(p.x, ",").concat(p.y, "H").concat(xm, "V").concat(q.y, "H").concat(q.x);
     }
     const ym = Math.max(a.y + lgH(a), b.y + lgH(b)) + 20;
@@ -1699,16 +1729,28 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       h += "<h2>".concat(esc(LGT[n.t].n), "</h2>");
       if (n.t === "in" || n.t === "out") h += '<label>Bezeichnung<input type="text" id="lg-name" value="'.concat(esc(n.name || ""), '" maxlength="8"></label>');
       if (n.t === "in") h += '<label>Art des Signalgebers<select id="lg-m"><option value="t"'.concat(n.m !== "r" ? " selected" : "", '>Taster (tastend, nur solange gedrückt)</option><option value="r"').concat(n.m === "r" ? " selected" : "", ">Schalter (rastend, bleibt geschaltet)</option></select></label>");
+      if (n.t === "ton") h += '<label>Verzögerungszeit PT (Sekunden)<input type="number" id="lg-pt" min="0.1" max="60" step="0.1" value="'.concat(n.pt || 2, '"></label><p class="hint">Der Ausgang Q wird 1, wenn IN die eingestellte Zeit lang 1 ist.</p>');
+      if (n.t !== "in" && n.t !== "out" && n.t !== "ton" && n.t !== "not") {
+        h += '<label>Eingänge negieren (Kreis am Eingang)</label><div class="lgnis">'.concat(Array.from({ length: lgK(n) }, (_, i) => '<label class="chk"><input type="checkbox" data-ni="'.concat(i, '"').concat(lgNi(n, i) ? " checked" : "", "> ").concat(LGT[n.t].pin ? LGT[n.t].pin[i] : "Eingang " + (i + 1), "</label>")).join(""), "</div>");
+      }
       if (!LGT[n.t].k && n.t !== "in" && n.t !== "out") h += '<label>Anzahl Eingänge<select id="lg-k">'.concat([2, 3, 4].map((k2) => "<option".concat(lgK(n) === k2 ? " selected" : "", ">").concat(k2, "</option>")).join(""), "</select></label>");
-      if (n.t === "rs") h += '<p class="hint">S setzt den Speicher auf 1, R setzt ihn auf 0. Sind beide 1, gewinnt R (rücksetzdominant).</p>';
+      if (n.t === "rs") h += '<p class="hint">S setzt Q auf 1, R1 setzt Q auf 0. Sind beide 1, gewinnt R1 („1“ markiert den dominanten Eingang).</p>';
+      if (n.t === "sr") h += '<p class="hint">S1 setzt Q auf 1, R setzt Q auf 0. Sind beide 1, gewinnt S1 („1“ markiert den dominanten Eingang).</p>';
       h += '<div class="row"><button id="lg-del" class="danger">Löschen</button></div>';
     } else if (lgSel && lgSel.w && !lgSim) h += '<h2>Verbindung</h2><div class="row"><button id="lg-del" class="danger">Verbindung löschen</button></div>';
     else h += '<h2>Logikplan</h2><p class="hint">'.concat(lgSim ? "Simulation läuft. Zum Bearbeiten die Simulation stoppen." : "Nichts ausgewählt. Symbol antippen, um es zu bearbeiten.", "</p>");
     const outs = LG.n.filter((n2) => n2.t === "out"), ins = LG.n.filter((n2) => n2.t === "in");
     h += '<h2 class="lgsub">Funktionsgleichung</h2>' + (outs.length ? outs.map((o) => '<p class="lgeq"><b>'.concat(esc(o.name || "?"), "</b> = ").concat(esc(lgExpr2(o)), "</p>")).join("") : '<p class="hint">Noch kein Ausgang vorhanden.</p>');
+    if (outs.length) {
+      const tons = LG.n.filter((n2) => n2.t === "ton");
+      h += '<h2 class="lgsub">Strukturierter Text (ST)</h2><pre class="lgst">'.concat(tons.length ? "VAR\n" + tons.map((t) => "  T".concat(t.id, ":TON;")).join("\n") + "\nEND_VAR\n" : "").concat(tons.map((t) => {
+        const w = LG.w.find((w2) => w2.b === t.id), src = w && LG.n.find((x) => x.id === w.a);
+        return esc("T".concat(t.id, "(IN:=").concat(src ? lgExpr2(src, true) : "FALSE", ", PT:=T#").concat(t.pt || 2, "s);"));
+      }).join("\n")).concat(tons.length ? "\n" : "").concat(outs.map((o) => esc("".concat(o.name || "?", " := ").concat(lgExpr2(o, true), ";"))).join("\n"), "</pre>");
+    }
     if (ins.length && outs.length) {
       if (ins.length > 6) h += '<p class="hint">Wahrheitstabelle: höchstens 6 Eingänge.</p>';
-      else if (!LG.n.some((n2) => n2.t === "rs")) {
+      else if (!lgMem()) {
         const save = ins.map((n2) => n2.v), cur = ins.map((n2) => n2.v ? 1 : 0).join("");
         let rows = "";
         for (let m = 0; m < 1 << ins.length; m++) {
@@ -1719,7 +1761,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         ins.forEach((n2, i) => n2.v = save[i]);
         lgEval2();
         h += '<h2 class="lgsub">Wahrheitstabelle</h2><table class="lgtt"><tr>'.concat(ins.map((n2) => "<th>".concat(esc(n2.name), "</th>")).join("")).concat(outs.map((o) => '<th class="o">'.concat(esc(o.name), "</th>")).join(""), "</tr>").concat(rows, "</table>");
-      } else h += '<p class="hint">Mit Speicher hängt das Ergebnis von der Vorgeschichte ab – deshalb keine Wahrheitstabelle.</p>';
+      } else h += '<p class="hint">Mit Speicher oder Zeitglied hängt das Ergebnis von der Vorgeschichte ab – deshalb keine Wahrheitstabelle.</p>';
     }
     el.innerHTML = h;
     const nm = $("#lg-name");
@@ -1739,6 +1781,20 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       n.v = 0;
       lgRender2();
     };
+    for (const c of document.querySelectorAll("#lg-side [data-ni]")) c.onchange = () => {
+      lgSnap2();
+      n.ni = n.ni || [];
+      n.ni[+c.dataset.ni] = c.checked;
+      lgRender2();
+    };
+    const pt = $("#lg-pt");
+    if (pt) {
+      pt.onfocus = () => lgSnap2();
+      pt.onchange = () => {
+        n.pt = Math.min(60, Math.max(0.1, +pt.value || 2));
+        lgRender2();
+      };
+    }
     const k = $("#lg-k");
     if (k) k.onchange = () => {
       lgSnap2();
@@ -1785,10 +1841,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const st = $("#lg-stage"), cnt = LG.n.filter((n2) => n2.t === t).length + 1;
     const n = { id: LG.nid++, t, x: 0, y: 0 };
     if (t === "in") {
-      n.name = "1S" + cnt;
+      n.name = "E" + cnt;
       n.v = 0;
       n.m = "t";
-    } else if (t === "out") n.name = cnt === 1 ? "1A1+" : "Y" + cnt;
+    } else if (t === "out") n.name = "A" + cnt;
+    else if (t === "ton") n.pt = 2;
     else if (!LGT[t].k) n.k = 2;
     if (t === "out" || t === "in") {
       const used = new Set(LG.n.map((x) => x.name));
@@ -1797,7 +1854,13 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const free = (x, y) => LG.n.every((o) => x + lgW(n) + 40 < o.x - 20 || x - 40 > o.x + lgW(o) + 20 || y + lgH(n) + 20 < o.y || y - 20 > o.y + lgH(o));
     const x0 = Math.ceil((40 - LV.x) / LV.k / 10) * 10, y0 = Math.ceil((30 - LV.y) / LV.k / 10) * 10, xm = Math.max(x0 + 100, (st.clientWidth - 160 - LV.x) / LV.k), ym = Math.max(y0 + 100, (st.clientHeight - 110 - LV.y) / LV.k);
     let ok = false;
-    for (let y = y0; y <= ym && !ok; y += 20) for (let x = x0; x <= xm && !ok; x += 20) if (free(x, y)) {
+    if (t === "in") {
+      for (let x = x0; x <= xm && !ok; x += 20) for (let y = y0; y <= ym && !ok; y += 20) if (free(x, y)) {
+        n.x = x;
+        n.y = y;
+        ok = true;
+      }
+    } else for (let y = y0; y <= ym && !ok; y += 20) for (let x = x0; x <= xm && !ok; x += 20) if (free(x, y)) {
       n.x = x;
       n.y = y;
       ok = true;
@@ -1934,6 +1997,15 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     LV.y = (r.height - 40 - (y2 - y1) * k) / 2 - y1 * k;
     lgRender2();
   }, lgSetSim2 = function(on) {
+    clearInterval(lgTick);
+    if (on) lgTick = setInterval(() => {
+      if (!LG.n.some((n) => n.t === "ton")) return;
+      const V = lgEval2(), sg = LG.n.map((n) => V[n.id]).join("");
+      if (sg !== lgSig) {
+        lgSig = sg;
+        lgRender2();
+      }
+    }, 100);
     lgSim = on;
     lgPend = null;
     lgDrag = null;
@@ -1941,7 +2013,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       lgSel = null;
       for (const n of LG.n) {
         if (n.t === "in") n.v = 0;
-        if (n.t === "rs") n.q = 0;
+        if (n.t === "rs" || n.t === "sr") n.q = 0;
+        n.st = 0;
       }
     }
     $("#lg").classList.toggle("sim", on);
@@ -1990,8 +2063,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
   }, lgPalette2 = function() {
     $("#lg-pal").innerHTML = '<div class="lgtab">Logiksymbole</div>' + LGG.map(([g, ks]) => "<h3>".concat(g, "</h3>") + ks.map((k) => {
-      const n = { id: -1, t: k, x: 0, y: 0, name: k === "in" ? "S" : "A", k: LGT[k].k || 2, m: "t" };
-      const b = k === "in" ? [-4, -4, 110, 38] : k === "out" ? [-22, -4, 112, 38] : [-22, -6, 96, lgH(n) + 12];
+      const n = { id: -1, t: k, x: 0, y: 0, name: k === "in" ? "E1" : "A1", k: LGT[k].k || 2, m: "t", pt: 2 };
+      const b = k === "in" ? [-6, -10, 90, 40] : k === "out" ? [-30, -2, 70, 44] : k === "ton" ? [-30, -4, 112, 68] : [-22, -6, 96, lgH(n) + 12];
       return '<button class="pi" data-lt="'.concat(k, '" title="').concat(esc(LGT[k].n), '"><svg class="lgsym" viewBox="').concat(b.join(" "), '">').concat(lgSym2(n, null, false), "</svg><span>").concat(esc(LGT[k].n), "</span></button>");
     }).join("")).join("");
   }, openLG2 = function() {
@@ -3199,8 +3272,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   }
   const LGK = "pneusim-logik";
   const LGT = {
-    in: { n: "Eingang (Signalgeber)", s: "" },
-    out: { n: "Ausgang (Anzeige / Stellglied)", s: "" },
+    in: { n: "Eingang (Variable E)", s: "" },
+    out: { n: "Ausgang / Zuweisung (=)", s: "" },
     and: { n: "UND", s: "&" },
     or: { n: "ODER", s: "≥1" },
     not: { n: "NICHT", s: "1", neg: 1, k: 1 },
@@ -3208,14 +3281,19 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     nor: { n: "NOR (NICHT-ODER)", s: "≥1", neg: 1 },
     xor: { n: "XOR (Exklusiv-ODER)", s: "=1" },
     xnor: { n: "Äquivalenz (XNOR)", s: "=" },
-    rs: { n: "Speicher (RS, rücksetzdominant)", s: "", k: 2 }
+    rs: { n: "RS-Flipflop (Rücksetzen dominant)", s: "", k: 2, pin: ["S", "R1"] },
+    sr: { n: "SR-Flipflop (Setzen dominant)", s: "", k: 2, pin: ["S1", "R"] },
+    ton: { n: "Einschaltverzögerung (TON)", s: "TON", k: 1, pin: ["IN"] }
   };
-  const LGG = [["Signale", ["in", "out"]], ["Grundfunktionen", ["and", "or", "not"]], ["Zusammengesetzte Funktionen", ["nand", "nor", "xor", "xnor"]], ["Speicher", ["rs"]]];
+  const LGG = [["Signale", ["in", "out"]], ["Grundfunktionen", ["and", "or", "not"]], ["Zusammengesetzte Funktionen", ["nand", "nor", "xor", "xnor"]], ["Speicher und Zeit", ["rs", "sr", "ton"]]];
   let LG = null, lgSel = null, lgPend = null, lgDrag = null, lgSim = false, lgUndo = [];
   const LV = { x: 40, y: 30, k: 1 };
   const lgK = (n) => n.t === "in" ? 0 : n.t === "out" ? 1 : LGT[n.t].k || n.k || 2;
-  const lgH = (n) => n.t === "in" || n.t === "out" ? 30 : Math.max(2, lgK(n)) * 20 + 10;
-  const lgW = (n) => n.t === "in" ? 74 : n.t === "out" ? 84 : 50;
+  const lgH = (n) => n.t === "in" ? 20 : n.t === "out" ? 40 : n.t === "ton" ? 60 : Math.max(2, lgK(n)) * 20 + 20;
+  const lgW = (n) => n.t === "in" ? 44 : n.t === "out" ? 30 : n.t === "ton" || n.t === "rs" || n.t === "sr" ? 50 : 40;
+  const lgNi = (n, i) => !!(n.ni && n.ni[i]);
+  const lgMem = () => LG.n.some((n) => n.t === "rs" || n.t === "sr" || n.t === "ton");
+  let lgTick = null, lgSig = "";
   (() => {
     const sv = $("#lg-svg");
     sv.addEventListener("pointerdown", lgDown2);

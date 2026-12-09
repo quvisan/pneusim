@@ -154,8 +154,11 @@ body.sim .port{display:none}
 .lgdot{fill:var(--ink)}.lgdot.on{fill:var(--hot)}
 .lgwh{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}.lgpin{fill:transparent;stroke:var(--brand);stroke-width:1.2;stroke-dasharray:2 2;cursor:crosshair}.lgpend{fill:none;stroke:var(--acc);stroke-width:3}
 #lg.sim .lgpin,#lg.sim .lgwh{display:none}#lg.sim .lgb{cursor:default}#lg.sim rect.lgb[data-ln]{cursor:pointer}
-.lgs{font:700 16px Barlow,sans-serif;fill:var(--ink)}.lgt,.lgv{font:600 13px Barlow,sans-serif;fill:var(--ink)}.lgsm{font:600 10px Barlow,sans-serif;fill:var(--ink)}
-.lgl{fill:none;stroke:var(--ink)}.lgl.on{fill:#ffcf33}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
+.lgs{font:700 16px Barlow,sans-serif;fill:var(--ink)}.lgt,.lgv{font:600 13px Barlow,sans-serif;fill:var(--ink)}.lgsm{font:600 11px Barlow,sans-serif;fill:var(--ink)}
+.lgin{fill:transparent;stroke:none;cursor:move}.lgin.sel{stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}.lgin.on{fill:rgb(255 196 0/.4)}#lg.sim .lgin{cursor:pointer}
+.lgo{fill:var(--cv);stroke:var(--ink);stroke-width:1.6;cursor:move}.lgo.sel{stroke:var(--brand);stroke-width:2.6}.lgo.on{fill:#ffcf33}.lgeqs{font-size:15px}
+.lgst{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--cv);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:4px 0}
+.lgnis{display:flex;flex-wrap:wrap;gap:4px 14px}#lg-side .lgnis label.chk{display:flex;align-items:center;gap:6px;margin:4px 0;font-weight:500}#lg-side .lgnis input{display:inline-block;width:20px;min-height:20px;margin:0}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
 .lgtt{border-collapse:collapse;font:14px Barlow,sans-serif}.lgtt td,.lgtt th{border:1px solid var(--line);padding:2px 9px;text-align:center}.lgtt th.o,.lgtt td.o1{background:rgb(11 99 196/.15)}.lgtt td.o1{font-weight:700}.lgtt tr.cur td{outline:2px solid var(--acc);outline-offset:-2px}
 @media(max-width:900px){#lg main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
  #lg-pal{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}
@@ -1058,56 +1061,69 @@ setInterval(()=>{if(!sim)SND.hissTo(0)},250);
 /* ---------- Logikplan-Editor: aufgebaut wie der Pneumatik-Editor (Bibliothek links, Plan in der Mitte, Eigenschaften rechts) ---------- */
 const LGK='pneusim-logik';
 const LGT={
- in:{n:'Eingang (Signalgeber)',s:''},out:{n:'Ausgang (Anzeige / Stellglied)',s:''},
+ in:{n:'Eingang (Variable E)',s:''},out:{n:'Ausgang / Zuweisung (=)',s:''},
  and:{n:'UND',s:'&'},or:{n:'ODER',s:'≥1'},not:{n:'NICHT',s:'1',neg:1,k:1},
  nand:{n:'NAND (NICHT-UND)',s:'&',neg:1},nor:{n:'NOR (NICHT-ODER)',s:'≥1',neg:1},
  xor:{n:'XOR (Exklusiv-ODER)',s:'=1'},xnor:{n:'Äquivalenz (XNOR)',s:'='},
- rs:{n:'Speicher (RS, rücksetzdominant)',s:'',k:2}};
-const LGG=[['Signale',['in','out']],['Grundfunktionen',['and','or','not']],['Zusammengesetzte Funktionen',['nand','nor','xor','xnor']],['Speicher',['rs']]];
+ rs:{n:'RS-Flipflop (Rücksetzen dominant)',s:'',k:2,pin:['S','R1']},sr:{n:'SR-Flipflop (Setzen dominant)',s:'',k:2,pin:['S1','R']},
+ ton:{n:'Einschaltverzögerung (TON)',s:'TON',k:1,pin:['IN']}};
+const LGG=[['Signale',['in','out']],['Grundfunktionen',['and','or','not']],['Zusammengesetzte Funktionen',['nand','nor','xor','xnor']],['Speicher und Zeit',['rs','sr','ton']]];
 let LG=null,lgSel=null,lgPend=null,lgDrag=null,lgSim=false,lgUndo=[];const LV={x:40,y:30,k:1};
 function lgLoad(){try{const s=localStorage.getItem(LGK);if(s){LG=JSON.parse(s);return}}catch(e){}lgExample()}
 function lgSave(){try{localStorage.setItem(LGK,JSON.stringify(LG))}catch(e){}}
 function lgSnap(){lgUndo.push(JSON.stringify(LG));if(lgUndo.length>60)lgUndo.shift()}
-function lgExample(){LG={nid:7,n:[{id:1,t:'in',x:20,y:40,name:'1S1',v:0},{id:2,t:'in',x:20,y:120,name:'1S2',v:0},{id:3,t:'in',x:20,y:220,name:'1S3',v:0},
- {id:4,t:'and',x:200,y:60,k:2},{id:5,t:'or',x:360,y:110,k:2},{id:6,t:'out',x:530,y:130,name:'1A1+'}],
+function lgExample(){LG={nid:7,n:[{id:1,t:'in',x:20,y:50,name:'E11',v:0},{id:2,t:'in',x:20,y:70,name:'E12',v:0},{id:3,t:'in',x:20,y:170,name:'E13',v:0},
+ {id:4,t:'and',x:180,y:40,k:2},{id:5,t:'or',x:320,y:90,k:2},{id:6,t:'out',x:470,y:110,name:'A10'}],
  w:[{a:1,b:4,i:0},{a:2,b:4,i:1},{a:4,b:5,i:0},{a:3,b:5,i:1},{a:5,b:6,i:0}]}}
 const lgK=n=>n.t==='in'?0:n.t==='out'?1:(LGT[n.t].k||n.k||2);
-const lgH=n=>n.t==='in'||n.t==='out'?30:Math.max(2,lgK(n))*20+10;
-const lgW=n=>n.t==='in'?74:n.t==='out'?84:50;
-function lgInPos(n,i){if(n.t==='out')return{x:n.x-16,y:n.y+15};const k=lgK(n);return{x:n.x-16,y:k===1?n.y+lgH(n)/2:n.y+15+i*20}}
-function lgOutPos(n){return{x:n.x+lgW(n)+16,y:n.y+lgH(n)/2}}
+const lgH=n=>n.t==='in'?20:n.t==='out'?40:n.t==='ton'?60:Math.max(2,lgK(n))*20+20;
+const lgW=n=>n.t==='in'?44:n.t==='out'?30:n.t==='ton'||n.t==='rs'||n.t==='sr'?50:40;
+function lgInPos(n,i){if(n.t==='out')return{x:n.x-16,y:n.y+30};if(n.t==='ton')return{x:n.x-16,y:n.y+20};return{x:n.x-16,y:n.y+20+i*20}}
+function lgOutPos(n){return{x:n.x+lgW(n)+16,y:n.t==='in'?n.y+10:n.t==='ton'?n.y+20:n.t==='rs'||n.t==='sr'?n.y+40:n.y+lgH(n)/2}}
+const lgNi=(n,i)=>!!(n.ni&&n.ni[i]);
 function lgEval(){const V={};for(const n of LG.n)V[n.id]=n.t==='in'?(n.v?1:0):(n.q||0);
- const inp=n=>{const a=[];for(let i=0;i<lgK(n);i++){const w=LG.w.find(w=>w.b===n.id&&w.i===i);a.push(w?V[w.a]||0:0)}return a};
+ const inp=n=>{const a=[];for(let i=0;i<lgK(n);i++){const w=LG.w.find(w=>w.b===n.id&&w.i===i);let v=w?V[w.a]||0:0;if(lgNi(n,i))v=v?0:1;a.push(v)}return a},now=Date.now();
  for(let it=0;it<30;it++){let ch=false;for(const n of LG.n){if(n.t==='in')continue;const a=inp(n);let v;const s=a.reduce((x,y)=>x+y,0);
    switch(n.t){case'out':v=a[0];break;case'and':v=s===a.length?1:0;break;case'nand':v=s===a.length?0:1;break;case'or':v=s?1:0;break;case'nor':v=s?0:1;break;
-    case'not':v=a[0]?0:1;break;case'xor':v=s%2;break;case'xnor':v=s%2?0:1;break;case'rs':v=a[1]?0:a[0]?1:(V[n.id]||0);break}
+    case'not':v=a[0]?0:1;break;case'xor':v=s%2;break;case'xnor':v=s%2?0:1;break;case'rs':v=a[1]?0:a[0]?1:(V[n.id]||0);break;case'sr':v=a[0]?1:a[1]?0:(V[n.id]||0);break;
+    case'ton':if(a[0]&&lgSim){if(!n.st)n.st=now;v=now-n.st>=(n.pt||2)*1000?1:0}else{n.st=0;v=0}break}
    if(V[n.id]!==v){V[n.id]=v;ch=true}}if(!ch)break}
- for(const n of LG.n)if(n.t==='rs')n.q=V[n.id];return V}
-function lgExpr(n,seen){seen=seen||new Set();if(n.t==='in')return n.name||'?';if(seen.has(n.id))return n.t==='rs'?'Q':'…';seen=new Set(seen);seen.add(n.id);
- const a=[];for(let i=0;i<lgK(n);i++){const w=LG.w.find(w=>w.b===n.id&&w.i===i),src=w&&LG.n.find(x=>x.id===w.a);a.push(src?lgExpr(src,seen):'0')}
- const j=op=>a.length>1?'('+a.join(' '+op+' ')+')':a[0];
- switch(n.t){case'out':return a[0].replace(/^\((.*)\)$/,'$1');case'and':return j('∧');case'or':return j('∨');case'nand':return '¬'+j('∧');case'nor':return '¬'+j('∨');
-  case'not':return '¬'+a[0];case'xor':return j('⊕');case'xnor':return '¬'+j('⊕');case'rs':return 'Speicher(S='+a[0]+', R='+a[1]+')'}return '?'}
+ for(const n of LG.n)if(n.t==='rs'||n.t==='sr')n.q=V[n.id];return V}
+const lgMem=()=>LG.n.some(n=>n.t==='rs'||n.t==='sr'||n.t==='ton');
+/* st=false: Gleichung mit ∧ ∨ ¬, st=true: Strukturierter Text (ST) nach DIN EN 61131 */
+function lgExpr(n,st,seen){seen=seen||new Set();if(n.t==='in')return n.name||'?';
+ const qn=()=>{const o=LG.w.find(w=>w.a===n.id),t=o&&LG.n.find(x=>x.id===o.b&&x.t==='out');return t?t.name:'Q'};
+ if(seen.has(n.id))return n.t==='rs'||n.t==='sr'?qn():'…';seen=new Set(seen);seen.add(n.id);
+ const NOT=x=>st?'NOT '+x:'¬'+x;
+ const a=[];for(let i=0;i<lgK(n);i++){const w=LG.w.find(w=>w.b===n.id&&w.i===i),src=w&&LG.n.find(x=>x.id===w.a);let e=src?lgExpr(src,st,seen):(st?'FALSE':'0');if(lgNi(n,i))e=NOT(e);a.push(e)}
+ const j=op=>a.length>1?'('+a.join(' '+op+' ')+')':a[0],O=st?{and:'AND',or:'OR',xor:'XOR'}:{and:'∧',or:'∨',xor:'⊕'};
+ switch(n.t){case'out':return a[0].replace(/^\((.*)\)$/,'$1');case'and':return j(O.and);case'or':return j(O.or);case'nand':return NOT(j(O.and));case'nor':return NOT(j(O.or));
+  case'not':return NOT(a[0]);case'xor':return j(O.xor);case'xnor':return NOT(j(O.xor));
+  case'rs':{const q=qn();return '(('+a[0]+' '+O.or+' '+q+') '+O.and+' '+NOT(a[1])+')'}
+  case'sr':{const q=qn();return '('+a[0]+' '+O.or+' ('+NOT(a[1])+' '+O.and+' '+q+'))'}
+  case'ton':return st?'T'+n.id+'.Q':'TON('+a[0]+'; '+(n.pt||2)+' s)'}return '?'}
 /* Symbol zeichnen; V = Signalwerte (nur in der Simulation farbig), pins = Anschlusskreise zeichnen */
 function lgSym(n,V,pins){const x=n.x,y=n.y,h=lgH(n),w=lgW(n),d=LGT[n.t],on=v=>V&&v?' on':'',r=TOUCH?12:7;let g='';
- for(let i=0;i<lgK(n);i++){const p=lgInPos(n,i),wv=V&&LG.w.find(w=>w.b===n.id&&w.i===i);
-  g+=`<line class="lgp${on(wv&&V[wv.a])}" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${p.y}"/>`+(pins?`<circle class="lgpin" data-lin="${n.id}" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${r}"/>`:'');
-  if(n.t==='rs')g+=`<text class="lgsm" x="${x+5}" y="${p.y+4}">${i?'R':'S'}</text>`}
- if(n.t!=='out'){const p=lgOutPos(n),x0=x+w+(d.neg?8:0);
+ const s=lgSel&&lgSel.n===n.id?' sel':'',da=pins?` data-ln="${n.id}"`:'';
+ if(n.t==='in'){/* Eingangsvariable wie im Tabellenbuch: Name und Leitung */
+  g+=`<rect class="lgin${s}${on(n.v)}"${da} x="${x-4}" y="${y}" width="${w+8}" height="${h}" rx="3"/><text class="lgt" x="${x}" y="${y+14}" pointer-events="none">${esc(n.name||'')}</text>`;
+  const p=lgOutPos(n);g+=`<line class="lgp${on(V&&n.v)}" x1="${x+w-6}" y1="${p.y}" x2="${p.x}" y2="${p.y}"/>`+(pins?`<circle class="lgpin" data-lout="${n.id}" cx="${p.x}" cy="${p.y}" r="${r}"/>`:'');return g}
+ for(let i=0;i<lgK(n);i++){const p=lgInPos(n,i),wv=V&&LG.w.find(w=>w.b===n.id&&w.i===i),ng=lgNi(n,i);
+  g+=`<line class="lgp${on(wv&&V[wv.a])}" x1="${p.x}" y1="${p.y}" x2="${ng?n.x-8:n.x}" y2="${p.y}"/>`+(ng?`<circle class="lgb lgn" cx="${n.x-4}" cy="${p.y}" r="4"/>`:'')+
+   (pins?`<circle class="lgpin" data-lin="${n.id}" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${r}"/>`:'')}
+ if(n.t==='out'){/* Zuweisung: Kästchen mit „=“, Name darüber */
+  return g+`<rect class="lgo${s}${on(V&&V[n.id])}"${da} x="${x}" y="${y+21}" width="18" height="18"/><text class="lgs lgeqs" x="${x+9}" y="${y+35}" text-anchor="middle" pointer-events="none">=</text><text class="lgt" x="${x+9}" y="${y+14}" text-anchor="middle" pointer-events="none">${esc(n.name||'')}</text>`}
+ {const p=lgOutPos(n),x0=x+w+(d.neg?8:0);
   g+=`<line class="lgp${on(V&&V[n.id])}" x1="${x0}" y1="${p.y}" x2="${p.x}" y2="${p.y}"/>`+(d.neg?`<circle class="lgb lgn" cx="${x+w+4}" cy="${p.y}" r="4"/>`:'')+
    (pins?`<circle class="lgpin" data-lout="${n.id}" cx="${p.x}" cy="${p.y}" r="${r}"/>`:'')}
- const s=lgSel&&lgSel.n===n.id?' sel':'',da=pins?` data-ln="${n.id}"`:'';
- if(n.t==='in'){const tast=n.m!=='r';g+=`<rect class="lgb${s}${on(n.v)}"${da} x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text class="lgt" x="${x+8}" y="${y+20}" pointer-events="none">${esc(n.name||'')}</text>`+
-   `<text class="lgv" x="${x+w-8}" y="${y+20}" text-anchor="end" pointer-events="none">${V?(n.v?1:0):(tast?'⊥':'⊤')}</text>`}
- else if(n.t==='out')g+=`<rect class="lgb${s}"${da} x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><circle class="lgl${on(V&&V[n.id])}" cx="${x+15}" cy="${y+15}" r="8" pointer-events="none"/><text class="lgt" x="${x+30}" y="${y+20}" pointer-events="none">${esc(n.name||'')}</text>`;
- else g+=`<rect class="lgb${s}"${da} x="${x}" y="${y}" width="${w}" height="${h}"/><text class="lgs" x="${x+w/2}" y="${y+22}" text-anchor="middle" pointer-events="none">${d.s}</text>`+(n.t==='rs'?`<text class="lgsm" x="${x+w-14}" y="${y+h/2+4}" pointer-events="none">Q</text>`:'');
+ g+=`<rect class="lgb${s}"${da} x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+ if(d.pin){d.pin.forEach((t,i)=>{const p=lgInPos(n,i);g+=`<text class="lgsm" x="${x+4}" y="${p.y+4}" pointer-events="none">${t}</text>`});
+  g+=`<text class="lgsm" x="${x+w-4}" y="${lgOutPos(n).y+4}" text-anchor="end" pointer-events="none">Q</text>`}
+ if(n.t==='ton')g+=`<text class="lgs" x="${x+w/2}" y="${y+14}" text-anchor="middle" pointer-events="none" style="font-size:12px">TON</text><text class="lgsm" x="${x+4}" y="${y+44}" pointer-events="none">PT</text><text class="lgsm" x="${x-6}" y="${y+44}" text-anchor="end" pointer-events="none">${n.pt||2} s</text><line class="lgp" x1="${x-4}" y1="${y+40}" x2="${x}" y2="${y+40}"/><text class="lgsm" x="${x+w-4}" y="${y+44}" text-anchor="end" pointer-events="none">ET</text>`;
+ else if(d.s)g+=`<text class="lgs" x="${x+w/2}" y="${y+17}" text-anchor="middle" pointer-events="none">${d.s}</text>`;
  return g}
 function lgPath(w){const a=LG.n.find(n=>n.id===w.a),b=LG.n.find(n=>n.id===w.b);if(!a||!b)return'';const p=lgOutPos(a),q=lgInPos(b,w.i);
- if(q.x>=p.x+10){const y1=Math.min(p.y,q.y),y2=Math.max(p.y,q.y);
-  /* senkrechtes Stück so legen, dass es durch kein Symbol läuft */
-  const hit=x=>LG.n.some(o=>x>o.x-18&&x<o.x+lgW(o)+18&&y2>o.y-4&&y1<o.y+lgH(o)+4);
-  let xm=Math.round((p.x+q.x)/20)*10;if(hit(xm)){for(let dx=10;dx<q.x-p.x;dx+=10){const c1=xm-dx,c2=xm+dx;if(c1>p.x&&!hit(c1)){xm=c1;break}if(c2<q.x&&!hit(c2)){xm=c2;break}}}
-  return `M${p.x},${p.y}H${xm}V${q.y}H${q.x}`}
+ if(q.x>=p.x+10){const xm=Math.round((p.x+q.x)/20)*10;return `M${p.x},${p.y}H${xm}V${q.y}H${q.x}`}
  const ym=Math.max(a.y+lgH(a),b.y+lgH(b))+20;return `M${p.x},${p.y}H${p.x+10}V${ym}H${q.x-10}V${q.y}H${q.x}`}
 function lgRender(){const V=lgSim?lgEval():null;let h='';
  $('#lg-view').setAttribute('transform',`translate(${LV.x},${LV.y}) scale(${LV.k})`);
@@ -1125,23 +1141,30 @@ function lgProps(){const el=$('#lg-side'),n=lgSel&&lgSel.n&&LG.n.find(x=>x.id===
  if(n&&!lgSim){h+=`<h2>${esc(LGT[n.t].n)}</h2>`;
   if(n.t==='in'||n.t==='out')h+=`<label>Bezeichnung<input type="text" id="lg-name" value="${esc(n.name||'')}" maxlength="8"></label>`;
   if(n.t==='in')h+=`<label>Art des Signalgebers<select id="lg-m"><option value="t"${n.m!=='r'?' selected':''}>Taster (tastend, nur solange gedrückt)</option><option value="r"${n.m==='r'?' selected':''}>Schalter (rastend, bleibt geschaltet)</option></select></label>`;
+  if(n.t==='ton')h+=`<label>Verzögerungszeit PT (Sekunden)<input type="number" id="lg-pt" min="0.1" max="60" step="0.1" value="${n.pt||2}"></label><p class="hint">Der Ausgang Q wird 1, wenn IN die eingestellte Zeit lang 1 ist.</p>`;
+  if(n.t!=='in'&&n.t!=='out'&&n.t!=='ton'&&n.t!=='not'){h+=`<label>Eingänge negieren (Kreis am Eingang)</label><div class="lgnis">${Array.from({length:lgK(n)},(_,i)=>`<label class="chk"><input type="checkbox" data-ni="${i}"${lgNi(n,i)?' checked':''}> ${LGT[n.t].pin?LGT[n.t].pin[i]:'Eingang '+(i+1)}</label>`).join('')}</div>`}
   if(!LGT[n.t].k&&n.t!=='in'&&n.t!=='out')h+=`<label>Anzahl Eingänge<select id="lg-k">${[2,3,4].map(k=>`<option${lgK(n)===k?' selected':''}>${k}</option>`).join('')}</select></label>`;
-  if(n.t==='rs')h+=`<p class="hint">S setzt den Speicher auf 1, R setzt ihn auf 0. Sind beide 1, gewinnt R (rücksetzdominant).</p>`;
+  if(n.t==='rs')h+=`<p class="hint">S setzt Q auf 1, R1 setzt Q auf 0. Sind beide 1, gewinnt R1 („1“ markiert den dominanten Eingang).</p>`;
+  if(n.t==='sr')h+=`<p class="hint">S1 setzt Q auf 1, R setzt Q auf 0. Sind beide 1, gewinnt S1 („1“ markiert den dominanten Eingang).</p>`;
   h+=`<div class="row"><button id="lg-del" class="danger">Löschen</button></div>`}
  else if(lgSel&&lgSel.w&&!lgSim)h+=`<h2>Verbindung</h2><div class="row"><button id="lg-del" class="danger">Verbindung löschen</button></div>`;
  else h+=`<h2>Logikplan</h2><p class="hint">${lgSim?'Simulation läuft. Zum Bearbeiten die Simulation stoppen.':'Nichts ausgewählt. Symbol antippen, um es zu bearbeiten.'}</p>`;
  const outs=LG.n.filter(n=>n.t==='out'),ins=LG.n.filter(n=>n.t==='in');
  h+=`<h2 class="lgsub">Funktionsgleichung</h2>`+(outs.length?outs.map(o=>`<p class="lgeq"><b>${esc(o.name||'?')}</b> = ${esc(lgExpr(o))}</p>`).join(''):'<p class="hint">Noch kein Ausgang vorhanden.</p>');
- if(ins.length&&outs.length){if(ins.length>6)h+=`<p class="hint">Wahrheitstabelle: höchstens 6 Eingänge.</p>`;else if(!LG.n.some(n=>n.t==='rs')){
+ if(outs.length){const tons=LG.n.filter(n=>n.t==='ton');
+  h+=`<h2 class="lgsub">Strukturierter Text (ST)</h2><pre class="lgst">${tons.length?'VAR\n'+tons.map(t=>`  T${t.id}:TON;`).join('\n')+'\nEND_VAR\n':''}${tons.map(t=>{const w=LG.w.find(w=>w.b===t.id),src=w&&LG.n.find(x=>x.id===w.a);return esc(`T${t.id}(IN:=${src?lgExpr(src,true):'FALSE'}, PT:=T#${t.pt||2}s);`)}).join('\n')}${tons.length?'\n':''}${outs.map(o=>esc(`${o.name||'?'} := ${lgExpr(o,true)};`)).join('\n')}</pre>`}
+ if(ins.length&&outs.length){if(ins.length>6)h+=`<p class="hint">Wahrheitstabelle: höchstens 6 Eingänge.</p>`;else if(!lgMem()){
    const save=ins.map(n=>n.v),cur=ins.map(n=>n.v?1:0).join('');let rows='';
    for(let m=0;m<1<<ins.length;m++){ins.forEach((n,i)=>n.v=(m>>(ins.length-1-i))&1);const W=lgEval(),me=lgSim&&ins.map(n=>n.v).join('')===cur;
     rows+=`<tr${me?' class="cur"':''}>${ins.map(n=>`<td>${n.v}</td>`).join('')}${outs.map(o=>`<td class="o${W[o.id]}">${W[o.id]}</td>`).join('')}</tr>`}
    ins.forEach((n,i)=>n.v=save[i]);lgEval();
    h+=`<h2 class="lgsub">Wahrheitstabelle</h2><table class="lgtt"><tr>${ins.map(n=>`<th>${esc(n.name)}</th>`).join('')}${outs.map(o=>`<th class="o">${esc(o.name)}</th>`).join('')}</tr>${rows}</table>`}
-  else h+=`<p class="hint">Mit Speicher hängt das Ergebnis von der Vorgeschichte ab – deshalb keine Wahrheitstabelle.</p>`}
+  else h+=`<p class="hint">Mit Speicher oder Zeitglied hängt das Ergebnis von der Vorgeschichte ab – deshalb keine Wahrheitstabelle.</p>`}
  el.innerHTML=h;
  const nm=$('#lg-name');if(nm){nm.onfocus=()=>lgSnap();nm.oninput=()=>{n.name=nm.value.trim();lgSave();$('#lg-g').innerHTML='';lgRenderKeep()}}
  const md=$('#lg-m');if(md)md.onchange=()=>{lgSnap();n.m=md.value;n.v=0;lgRender()};
+ for(const c of document.querySelectorAll('#lg-side [data-ni]'))c.onchange=()=>{lgSnap();n.ni=n.ni||[];n.ni[+c.dataset.ni]=c.checked;lgRender()};
+ const pt=$('#lg-pt');if(pt){pt.onfocus=()=>lgSnap();pt.onchange=()=>{n.pt=Math.min(60,Math.max(.1,+pt.value||2));lgRender()}}
  const k=$('#lg-k');if(k)k.onchange=()=>{lgSnap();n.k=+k.value;LG.w=LG.w.filter(w=>!(w.b===n.id&&w.i>=n.k));lgRender()};
  const d=$('#lg-del');if(d)d.onclick=lgDel}
 /* beim Tippen im Namensfeld nur den Plan neu zeichnen, damit der Fokus im Feld bleibt */
@@ -1152,12 +1175,13 @@ function lgRenderKeep(){const V=lgSim?lgEval():null;const f=document.activeEleme
  const eq=[...document.querySelectorAll('#lg-side .lgeq')],outs=LG.n.filter(n=>n.t==='out');outs.forEach((o,i)=>{if(eq[i])eq[i].innerHTML=`<b>${esc(o.name||'?')}</b> = ${esc(lgExpr(o))}`});if(f)f.focus()}
 function lgDel(){if(!lgSel||lgSim)return;lgSnap();if(lgSel.n){const id=lgSel.n;LG.n=LG.n.filter(n=>n.id!==id);LG.w=LG.w.filter(w=>w.a!==id&&w.b!==id)}else if(lgSel.w)LG.w=LG.w.filter(w=>w!==lgSel.w);lgSel=null;lgRender()}
 function lgAdd(t){if(lgSim)return;lgSnap();const st=$('#lg-stage'),cnt=LG.n.filter(n=>n.t===t).length+1;
- const n={id:LG.nid++,t,x:0,y:0};if(t==='in'){n.name='1S'+cnt;n.v=0;n.m='t'}else if(t==='out')n.name=cnt===1?'1A1+':'Y'+cnt;else if(!LGT[t].k)n.k=2;
+ const n={id:LG.nid++,t,x:0,y:0};if(t==='in'){n.name='E'+cnt;n.v=0;n.m='t'}else if(t==='out')n.name='A'+cnt;else if(t==='ton')n.pt=2;else if(!LGT[t].k)n.k=2;
  if(t==='out'||t==='in'){const used=new Set(LG.n.map(x=>x.name));while(used.has(n.name))n.name=n.name.replace(/\d+(\+?)$/,(m,p)=>(parseInt(m)+1)+p)}
  /* freien Platz im sichtbaren Bereich suchen */
  const free=(x,y)=>LG.n.every(o=>x+lgW(n)+40<o.x-20||x-40>o.x+lgW(o)+20||y+lgH(n)+20<o.y||y-20>o.y+lgH(o));
  const x0=Math.ceil(((40-LV.x)/LV.k)/10)*10,y0=Math.ceil(((30-LV.y)/LV.k)/10)*10,xm=Math.max(x0+100,(st.clientWidth-160-LV.x)/LV.k),ym=Math.max(y0+100,(st.clientHeight-110-LV.y)/LV.k);
- let ok=false;for(let y=y0;y<=ym&&!ok;y+=20)for(let x=x0;x<=xm&&!ok;x+=20)if(free(x,y)){n.x=x;n.y=y;ok=true}
+ let ok=false;if(t==='in'){for(let x=x0;x<=xm&&!ok;x+=20)for(let y=y0;y<=ym&&!ok;y+=20)if(free(x,y)){n.x=x;n.y=y;ok=true}}
+ else for(let y=y0;y<=ym&&!ok;y+=20)for(let x=x0;x<=xm&&!ok;x+=20)if(free(x,y)){n.x=x;n.y=y;ok=true}
  if(!ok){n.x=x0;n.y=Math.max(y0,...LG.n.map(o=>o.y+lgH(o)+40))}
  LG.n.push(n);lgSel={n:n.id};lgPend=null;lgRender()}
 function lgPt(e){const m=$('#lg-view').getScreenCTM().inverse(),p=$('#lg-svg').createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m)}
@@ -1183,7 +1207,8 @@ function lgZoom(f,mx,my){const r=$('#lg-svg').getBoundingClientRect();if(mx===un
 function lgFit(){if(!LG.n.length){LV.x=40;LV.y=30;LV.k=1;lgRender();return}const r=$('#lg-svg').getBoundingClientRect();
  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const n of LG.n){x1=Math.min(x1,n.x-30);y1=Math.min(y1,n.y-20);x2=Math.max(x2,n.x+lgW(n)+30);y2=Math.max(y2,n.y+lgH(n)+40)}
  const k=Math.min(1.6,Math.max(.3,Math.min((r.width-40)/(x2-x1),(r.height-60)/(y2-y1))));LV.k=k;LV.x=(r.width-(x2-x1)*k)/2-x1*k;LV.y=(r.height-40-(y2-y1)*k)/2-y1*k;lgRender()}
-function lgSetSim(on){lgSim=on;lgPend=null;lgDrag=null;if(on){lgSel=null;for(const n of LG.n){if(n.t==='in')n.v=0;if(n.t==='rs')n.q=0}}
+let lgTick=null,lgSig='';
+function lgSetSim(on){clearInterval(lgTick);if(on)lgTick=setInterval(()=>{if(!LG.n.some(n=>n.t==='ton'))return;const V=lgEval(),sg=LG.n.map(n=>V[n.id]).join('');if(sg!==lgSig){lgSig=sg;lgRender()}},100);lgSim=on;lgPend=null;lgDrag=null;if(on){lgSel=null;for(const n of LG.n){if(n.t==='in')n.v=0;if(n.t==='rs'||n.t==='sr')n.q=0;n.st=0}}
  $('#lg').classList.toggle('sim',on);const b=$('#lg-sim');b.textContent=on?'■ Stopp':'▶ Simulation';lgRender()}
 function lgSVGExport(){const V=lgSim?lgEval():null,r=lgBox();let h='';
  for(const w of LG.w){const d=lgPath(w);if(d)h+=`<path class="lgw${V&&V[w.a]?' on':''}" d="${d}"/>`}
@@ -1194,7 +1219,7 @@ function lgSVGExport(){const V=lgSim?lgEval():null,r=lgBox();let h='';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='Logikplan.svg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function lgBox(){let x1=0,y1=0,x2=300,y2=200;if(LG.n.length){x1=1e9;y1=1e9;x2=-1e9;y2=-1e9;for(const n of LG.n){x1=Math.min(x1,n.x-30);y1=Math.min(y1,n.y-20);x2=Math.max(x2,n.x+lgW(n)+30);y2=Math.max(y2,n.y+lgH(n)+40)}}return{x:x1,y:y1,w:x2-x1,h:y2-y1}}
 function lgPalette(){$('#lg-pal').innerHTML=`<div class="lgtab">Logiksymbole</div>`+LGG.map(([g,ks])=>`<h3>${g}</h3>`+ks.map(k=>{
-  const n={id:-1,t:k,x:0,y:0,name:k==='in'?'S':'A',k:LGT[k].k||2,m:'t'};const b=k==='in'?[-4,-4,110,38]:k==='out'?[-22,-4,112,38]:[-22,-6,96,lgH(n)+12];
+  const n={id:-1,t:k,x:0,y:0,name:k==='in'?'E1':'A1',k:LGT[k].k||2,m:'t',pt:2};const b=k==='in'?[-6,-10,90,40]:k==='out'?[-30,-2,70,44]:k==='ton'?[-30,-4,112,68]:[-22,-6,96,lgH(n)+12];
   return `<button class="pi" data-lt="${k}" title="${esc(LGT[k].n)}"><svg class="lgsym" viewBox="${b.join(' ')}">${lgSym(n,null,false)}</svg><span>${esc(LGT[k].n)}</span></button>`}).join('')).join('')}
 function openLG(){if(!LG)lgLoad();if(sim)setSim(false);$('#lg').classList.add('open');lgPalette();lgSel=null;lgPend=null;lgUndo=[];lgSetSim(false);requestAnimationFrame(lgFit)}
 function closeLG(){if(lgSim)lgSetSim(false);$('#lg').classList.remove('open');lgPend=null;lgDrag=null}
