@@ -42,13 +42,13 @@ early = r"""<script>
  if(window.PointerEvent)return;
  /* Pointer-Events aus Touch- und Mausereignissen nachbilden (iPadOS 12 und älter) */
  var roots={},lastTouch=0,mouseRoot=null;
- function rootOf(t){while(t&&t!==document){if(t.id==='cv'||t.id==='pal'||t.id==='lg-cv')return t;t=t.parentNode}return null}
+ function rootOf(t){while(t&&t!==document){if(t.id==='cv'||t.id==='pal'||t.id==='lg-stage')return t;t=t.parentNode}return null}
  function fire(type,target,x,y,id,kind,src){var e=document.createEvent('Event');e.initEvent(type,true,true);
   e.clientX=x;e.clientY=y;e.pointerId=id;e.pointerType=kind;e.button=0;e.isPrimary=true;
   e.ctrlKey=!!src.ctrlKey;e.metaKey=!!src.metaKey;e.shiftKey=!!src.shiftKey;target.dispatchEvent(e)}
  function each(ev,fn){for(var i=0;i<ev.changedTouches.length;i++)fn(ev.changedTouches[i])}
  document.addEventListener('touchstart',function(ev){lastTouch=Date.now();var onCv=false;
-  each(ev,function(t){var r=rootOf(t.target);if(!r)return;roots[t.identifier]=r;if(r.id==='cv'||r.id==='lg-cv')onCv=true;
+  each(ev,function(t){var r=rootOf(t.target);if(!r)return;roots[t.identifier]=r;if(r.id==='cv'||r.id==='lg-stage')onCv=true;
    /* Wird das berührte Element beim Neuzeichnen ersetzt, erreichen spätere Touch-Ereignisse das Dokument nicht mehr – deshalb direkt am Element mithören */
    var tg=t.target,off=function(){return !document.documentElement.contains(tg)};if(!tg.__pf){tg.__pf=1;
     tg.addEventListener('touchmove',function(e){if(off())tMove(e)},{passive:false});
@@ -56,7 +56,7 @@ early = r"""<script>
     tg.addEventListener('touchcancel',function(e){if(off())tEnd('pointercancel')(e)},{passive:false})}fire('pointerdown',t.target,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
   if(onCv)ev.preventDefault()},{passive:false});
  var tMove=function(ev){lastTouch=Date.now();var onCv=false;
-  each(ev,function(t){var r=roots[t.identifier];if(!r)return;if(r.id==='cv'||r.id==='lg-cv')onCv=true;fire('pointermove',r,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
+  each(ev,function(t){var r=roots[t.identifier];if(!r)return;if(r.id==='cv'||r.id==='lg-stage')onCv=true;fire('pointermove',r,t.clientX,t.clientY,t.identifier+2,'touch',ev)});
   if(onCv)ev.preventDefault()};
  document.addEventListener('touchmove',tMove,{passive:false});
  function tEnd(type){return function(ev){lastTouch=Date.now();each(ev,function(t){var r=roots[t.identifier];if(!r)return;delete roots[t.identifier];fire(type,r,t.clientX,t.clientY,t.identifier+2,'touch',ev)})}}

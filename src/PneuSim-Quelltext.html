@@ -133,21 +133,34 @@ body.sim .port{display:none}
 #props .rl{margin:4px 0;padding-left:18px;font-size:14px}
 .ghost{opacity:.5}
 #gridp circle{fill:var(--dot)}
-#lg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);display:none;flex-direction:column}#lg.open{display:flex}
-.lgh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.lgh b{font-size:18px}
-#lg-pal{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
-#lg-pal button{display:flex;align-items:center;gap:6px;white-space:nowrap}.lgi{display:inline-grid;place-items:center;min-width:30px;height:26px;border:2px solid var(--ink);font-size:13px;position:relative;padding:0 3px}.lgi i{position:absolute;right:-9px;font-style:normal;font-size:10px}
-.lgm{flex:1;display:flex;min-height:0}#lg-cv{flex:1;overflow:auto;background:var(--cv);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:20px 20px;touch-action:none}
-#lg-side{width:320px;max-width:45%;overflow-y:auto;padding:10px 14px;background:var(--panel);border-left:1px solid var(--line)}#lg-side h2{font-size:15px;margin:12px 0 6px}
-#lg-svg{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-.lgb{fill:var(--panel);stroke:var(--ink);stroke-width:2;cursor:move}.lgb.sel{stroke:var(--brand);stroke-width:3}rect.lgb.on{fill:rgb(255 196 0/.35)}
+#lg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);display:none;grid-template-rows:auto minmax(0,1fr)}#lg.open{display:grid}
+#lg main{position:relative;display:grid;grid-template-columns:204px minmax(0,1fr) 256px;min-height:0}
+#lg-pal{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:6px 10px 14px}
+#lg-pal h3{font:600 13px 'Barlow Condensed',sans-serif;color:var(--mute);margin:12px 4px 6px}
+.lgtab{margin:10px 0 2px;min-height:40px;display:grid;place-items:center;border-radius:6px;background:var(--brand);color:#fff;font-weight:600}
+#lg.sim #lg-pal{opacity:.45;pointer-events:none}#lg.sim #lg-sim{background:var(--acc);border-color:var(--acc)}
+#lg-sim{background:var(--brand);border-color:var(--brand);color:#fff;min-width:136px}
+#lg-stage{position:relative;min-height:0}
+#lg-svg{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--cv);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lggrid circle{fill:var(--dot)}
+#lg-st{position:absolute;left:12px;bottom:10px;right:12px;font-size:13px;color:var(--mute);pointer-events:none}
+#lg-side{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;overflow-y:auto}
+#lg-side h2{font:700 19px/1.15 Barlow;margin:2px 0 6px}#lg-side h2.lgsub{font-size:15px;margin-top:20px}
+#lg-side label{display:block;font-weight:600;font-size:13px;margin:14px 0 4px}
+#lg-side input,#lg-side select{display:block;width:100%;min-height:42px;margin-top:4px;font:16px Barlow,sans-serif;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)}
+.lgsym{width:64px;height:40px;pointer-events:none}
+.lgb{fill:var(--cv);stroke:var(--ink);stroke-width:2;cursor:move}.lgb.sel{stroke:var(--brand);stroke-width:3}rect.lgb.on{fill:rgb(255 196 0/.35)}.lgn{cursor:default}
 .lgp,.lgw{stroke:var(--ink);stroke-width:1.6;fill:none}.lgp.on,.lgw.on{stroke:var(--hot);stroke-width:2.6}.lgw.sel{stroke:var(--acc);stroke-width:3}
+.lgdot{fill:var(--ink)}.lgdot.on{fill:var(--hot)}
 .lgwh{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}.lgpin{fill:transparent;stroke:var(--brand);stroke-width:1.2;stroke-dasharray:2 2;cursor:crosshair}.lgpend{fill:none;stroke:var(--acc);stroke-width:3}
+#lg.sim .lgpin,#lg.sim .lgwh{display:none}#lg.sim .lgb{cursor:default}#lg.sim rect.lgb[data-ln]{cursor:pointer}
 .lgs{font:700 16px Barlow,sans-serif;fill:var(--ink)}.lgt,.lgv{font:600 13px Barlow,sans-serif;fill:var(--ink)}.lgsm{font:600 10px Barlow,sans-serif;fill:var(--ink)}
-.lgl{fill:none;stroke:var(--ink)}.lgl.on{fill:#ffcf33}rect.lgb[data-ln]{}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
-.lgtt{border-collapse:collapse;font:14px Barlow,sans-serif}.lgtt td,.lgtt th{border:1px solid var(--line);padding:2px 9px;text-align:center}.lgtt th.o,.lgtt td.o1{background:rgb(11 99 196/.15)}.lgtt td.o1{font-weight:700}
-.fld{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:13px}.fld input,.fld select{font:15px Barlow,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)}
-@media (max-width:700px){.lgm{flex-direction:column}#lg-side{width:auto;max-width:none;max-height:40%;border-left:0;border-top:1px solid var(--line)}}
+.lgl{fill:none;stroke:var(--ink)}.lgl.on{fill:#ffcf33}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
+.lgtt{border-collapse:collapse;font:14px Barlow,sans-serif}.lgtt td,.lgtt th{border:1px solid var(--line);padding:2px 9px;text-align:center}.lgtt th.o,.lgtt td.o1{background:rgb(11 99 196/.15)}.lgtt td.o1{font-weight:700}.lgtt tr.cur td{outline:2px solid var(--acc);outline-offset:-2px}
+@media(max-width:900px){#lg main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #lg-pal{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}
+ #lg-pal h3,.lgtab{display:none}#lg-pal .pi{flex:none;width:auto;grid-template-columns:52px auto;margin:0;max-width:170px}
+ #lg-side{border-left:0;border-top:1px solid var(--line);max-height:34vh}}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
 #modal.open{display:grid}
 .box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
@@ -224,8 +237,13 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
  <aside id="props"></aside>
  <aside id="ai" hidden aria-label="PneuSim-Assistent"><div class="aih"><b>✦ Assistent</b><span>offline</span><button id="ai-x" aria-label="Assistent schließen">✕</button></div><div id="ai-log" aria-live="polite"></div><div id="ai-chips" class="aichips"></div><form id="ai-f" class="aif"><input id="ai-in" autocomplete="off" enterkeyhint="send" placeholder="Frag mich … z. B. „Prüfe meine Schaltung“"><button class="go">Senden</button></form></aside>
 </main>
-<div id="lg" role="dialog" aria-label="Logikplan-Editor"><div class="lgh"><b>Logikplan</b><span class="hint">Logiksymbole nach DIN EN 60617-12</span><span style="flex:1"></span><button id="lg-ex">Beispiel</button><button id="lg-new">Neu</button><button id="lg-svgx" title="Logikplan als Bild (SVG) speichern">Als Bild</button><button id="lg-x" class="pri">Schließen</button></div>
-<div id="lg-pal"></div><div class="lgm"><div id="lg-cv"><svg id="lg-svg" xmlns="http://www.w3.org/2000/svg"></svg></div><aside id="lg-side"></aside></div></div>
+<div id="lg" role="dialog" aria-label="Logikplan-Editor">
+<header><div class="brand"><b>Logik<i>plan</i></b><span>Logiksymbole nach DIN EN 60617-12 zusammenbauen und simulieren</span></div>
+ <div class="tb"><button id="lg-new" title="Leeren Logikplan beginnen">Neu</button><button id="lg-ex" title="Beispiel laden">Beispiel</button><button id="lg-undo" title="Rückgängig (Strg+Z)">Rückgängig</button><button id="lg-svgx" title="Logikplan als Bild (SVG) speichern">Als Bild</button><button id="lg-x" title="Zurück zum Pneumatik-Schaltplan">← Schaltplan</button><button id="lg-sim">▶ Simulation</button></div></header>
+<main><nav id="lg-pal" aria-label="Logiksymbole"></nav>
+ <div id="lg-stage"><svg id="lg-svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="lggrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.1"/></pattern></defs><g id="lg-view"><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#lggrid)"/><g id="lg-g"></g></g></svg>
+  <div class="zm"><button id="lg-zin" aria-label="Vergrößern">+</button><button id="lg-zout" aria-label="Verkleinern">−</button><button id="lg-zfit" aria-label="Einpassen">⤢</button></div><div id="lg-st"></div></div>
+ <aside id="lg-side"></aside></main></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
 <script>
 {
@@ -1036,19 +1054,22 @@ function sndAfter(b){if(!SND.on)return;let sw=0,end=0,mov=0;
  SND.hissTo(Math.min(.05,mov*.022))}
 setInterval(()=>{if(!sim)SND.hissTo(0)},250);
 {const b=$('#b-snd'),u=()=>{b.setAttribute('aria-pressed',SND.on);b.textContent=SND.on?'🔊 Ton':'🔇 Ton'};u();b.onclick=()=>{SND.set(!SND.on);u();if(SND.on)SND.puff(.08,2600,.2)}}
-/* ---------- Logikplan-Editor: Logiksymbole nach DIN EN 60617-12 selbst zusammenbauen ---------- */
+/*LG-START*/
+/* ---------- Logikplan-Editor: aufgebaut wie der Pneumatik-Editor (Bibliothek links, Plan in der Mitte, Eigenschaften rechts) ---------- */
 const LGK='pneusim-logik';
 const LGT={
- in:{n:'Eingang (Signalgeber)',s:''},out:{n:'Ausgang (Stellglied)',s:''},
+ in:{n:'Eingang (Signalgeber)',s:''},out:{n:'Ausgang (Anzeige / Stellglied)',s:''},
  and:{n:'UND',s:'&'},or:{n:'ODER',s:'≥1'},not:{n:'NICHT',s:'1',neg:1,k:1},
  nand:{n:'NAND (NICHT-UND)',s:'&',neg:1},nor:{n:'NOR (NICHT-ODER)',s:'≥1',neg:1},
- xor:{n:'XOR (Exklusiv-ODER)',s:'=1'},xnor:{n:'Äquivalenz (XNOR)',s:'=',},
+ xor:{n:'XOR (Exklusiv-ODER)',s:'=1'},xnor:{n:'Äquivalenz (XNOR)',s:'='},
  rs:{n:'Speicher (RS, rücksetzdominant)',s:'',k:2}};
-let LG=null,lgSel=null,lgPend=null,lgDrag=null;
+const LGG=[['Signale',['in','out']],['Grundfunktionen',['and','or','not']],['Zusammengesetzte Funktionen',['nand','nor','xor','xnor']],['Speicher',['rs']]];
+let LG=null,lgSel=null,lgPend=null,lgDrag=null,lgSim=false,lgUndo=[];const LV={x:40,y:30,k:1};
 function lgLoad(){try{const s=localStorage.getItem(LGK);if(s){LG=JSON.parse(s);return}}catch(e){}lgExample()}
 function lgSave(){try{localStorage.setItem(LGK,JSON.stringify(LG))}catch(e){}}
-function lgExample(){LG={nid:7,n:[{id:1,t:'in',x:60,y:60,name:'1S1',v:0},{id:2,t:'in',x:60,y:140,name:'1S2',v:0},{id:3,t:'in',x:60,y:240,name:'1S3',v:0},
- {id:4,t:'and',x:240,y:80,k:2},{id:5,t:'or',x:400,y:130,k:2},{id:6,t:'out',x:570,y:150,name:'1A1+'}],
+function lgSnap(){lgUndo.push(JSON.stringify(LG));if(lgUndo.length>60)lgUndo.shift()}
+function lgExample(){LG={nid:7,n:[{id:1,t:'in',x:20,y:40,name:'1S1',v:0},{id:2,t:'in',x:20,y:120,name:'1S2',v:0},{id:3,t:'in',x:20,y:220,name:'1S3',v:0},
+ {id:4,t:'and',x:200,y:60,k:2},{id:5,t:'or',x:360,y:110,k:2},{id:6,t:'out',x:530,y:130,name:'1A1+'}],
  w:[{a:1,b:4,i:0},{a:2,b:4,i:1},{a:4,b:5,i:0},{a:3,b:5,i:1},{a:5,b:6,i:0}]}}
 const lgK=n=>n.t==='in'?0:n.t==='out'?1:(LGT[n.t].k||n.k||2);
 const lgH=n=>n.t==='in'||n.t==='out'?30:Math.max(2,lgK(n))*20+10;
@@ -1057,8 +1078,7 @@ function lgInPos(n,i){if(n.t==='out')return{x:n.x-16,y:n.y+15};const k=lgK(n);re
 function lgOutPos(n){return{x:n.x+lgW(n)+16,y:n.y+lgH(n)/2}}
 function lgEval(){const V={};for(const n of LG.n)V[n.id]=n.t==='in'?(n.v?1:0):(n.q||0);
  const inp=n=>{const a=[];for(let i=0;i<lgK(n);i++){const w=LG.w.find(w=>w.b===n.id&&w.i===i);a.push(w?V[w.a]||0:0)}return a};
- for(let it=0;it<30;it++){let ch=false;for(const n of LG.n){if(n.t==='in')continue;const a=inp(n);let v;
-   const s=a.reduce((x,y)=>x+y,0);
+ for(let it=0;it<30;it++){let ch=false;for(const n of LG.n){if(n.t==='in')continue;const a=inp(n);let v;const s=a.reduce((x,y)=>x+y,0);
    switch(n.t){case'out':v=a[0];break;case'and':v=s===a.length?1:0;break;case'nand':v=s===a.length?0:1;break;case'or':v=s?1:0;break;case'nor':v=s?0:1;break;
     case'not':v=a[0]?0:1;break;case'xor':v=s%2;break;case'xnor':v=s%2?0:1;break;case'rs':v=a[1]?0:a[0]?1:(V[n.id]||0);break}
    if(V[n.id]!==v){V[n.id]=v;ch=true}}if(!ch)break}
@@ -1068,87 +1088,131 @@ function lgExpr(n,seen){seen=seen||new Set();if(n.t==='in')return n.name||'?';if
  const j=op=>a.length>1?'('+a.join(' '+op+' ')+')':a[0];
  switch(n.t){case'out':return a[0].replace(/^\((.*)\)$/,'$1');case'and':return j('∧');case'or':return j('∨');case'nand':return '¬'+j('∧');case'nor':return '¬'+j('∨');
   case'not':return '¬'+a[0];case'xor':return j('⊕');case'xnor':return '¬'+j('⊕');case'rs':return 'Speicher(S='+a[0]+', R='+a[1]+')'}return '?'}
-function lgSym(n,V){const x=n.x,y=n.y,h=lgH(n),w=lgW(n),d=LGT[n.t],on=v=>v?' on':'';let g='';
- for(let i=0;i<lgK(n);i++){const p=lgInPos(n,i),wv=LG.w.find(w=>w.b===n.id&&w.i===i);
-  g+=`<line class="lgp${on(wv&&V[wv.a])}" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${p.y}"/><circle class="lgpin" data-lin="${n.id}" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${TOUCH?11:7}"/>`;
+/* Symbol zeichnen; V = Signalwerte (nur in der Simulation farbig), pins = Anschlusskreise zeichnen */
+function lgSym(n,V,pins){const x=n.x,y=n.y,h=lgH(n),w=lgW(n),d=LGT[n.t],on=v=>V&&v?' on':'',r=TOUCH?12:7;let g='';
+ for(let i=0;i<lgK(n);i++){const p=lgInPos(n,i),wv=V&&LG.w.find(w=>w.b===n.id&&w.i===i);
+  g+=`<line class="lgp${on(wv&&V[wv.a])}" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${p.y}"/>`+(pins?`<circle class="lgpin" data-lin="${n.id}" data-i="${i}" cx="${p.x}" cy="${p.y}" r="${r}"/>`:'');
   if(n.t==='rs')g+=`<text class="lgsm" x="${x+5}" y="${p.y+4}">${i?'R':'S'}</text>`}
  if(n.t!=='out'){const p=lgOutPos(n),x0=x+w+(d.neg?8:0);
-  g+=`<line class="lgp${on(V[n.id])}" x1="${x0}" y1="${p.y}" x2="${p.x}" y2="${p.y}"/>`+(d.neg?`<circle class="lgb" cx="${x+w+4}" cy="${p.y}" r="4"/>`:'')+
-   `<circle class="lgpin" data-lout="${n.id}" cx="${p.x}" cy="${p.y}" r="${TOUCH?11:7}"/>`}
- const s=lgSel&&lgSel.n===n.id?' sel':'';
- if(n.t==='in')g+=`<rect class="lgb${s}${on(n.v)}" data-ln="${n.id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text class="lgt" x="${x+8}" y="${y+20}" pointer-events="none">${esc(n.name||'')}</text><text class="lgv" x="${x+w-8}" y="${y+20}" text-anchor="end" pointer-events="none">${n.v?1:0}</text>`;
- else if(n.t==='out')g+=`<rect class="lgb${s}" data-ln="${n.id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><circle class="lgl${on(V[n.id])}" cx="${x+15}" cy="${y+15}" r="8" pointer-events="none"/><text class="lgt" x="${x+30}" y="${y+20}" pointer-events="none">${esc(n.name||'')}</text>`;
- else g+=`<rect class="lgb${s}" data-ln="${n.id}" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="lgs" x="${x+w/2}" y="${y+22}" text-anchor="middle" pointer-events="none">${d.s}</text>`+(n.t==='rs'?`<text class="lgsm" x="${x+w-14}" y="${y+h/2+4}" pointer-events="none">Q</text>`:'');
+  g+=`<line class="lgp${on(V&&V[n.id])}" x1="${x0}" y1="${p.y}" x2="${p.x}" y2="${p.y}"/>`+(d.neg?`<circle class="lgb lgn" cx="${x+w+4}" cy="${p.y}" r="4"/>`:'')+
+   (pins?`<circle class="lgpin" data-lout="${n.id}" cx="${p.x}" cy="${p.y}" r="${r}"/>`:'')}
+ const s=lgSel&&lgSel.n===n.id?' sel':'',da=pins?` data-ln="${n.id}"`:'';
+ if(n.t==='in'){const tast=n.m!=='r';g+=`<rect class="lgb${s}${on(n.v)}"${da} x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text class="lgt" x="${x+8}" y="${y+20}" pointer-events="none">${esc(n.name||'')}</text>`+
+   `<text class="lgv" x="${x+w-8}" y="${y+20}" text-anchor="end" pointer-events="none">${V?(n.v?1:0):(tast?'⊥':'⊤')}</text>`}
+ else if(n.t==='out')g+=`<rect class="lgb${s}"${da} x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><circle class="lgl${on(V&&V[n.id])}" cx="${x+15}" cy="${y+15}" r="8" pointer-events="none"/><text class="lgt" x="${x+30}" y="${y+20}" pointer-events="none">${esc(n.name||'')}</text>`;
+ else g+=`<rect class="lgb${s}"${da} x="${x}" y="${y}" width="${w}" height="${h}"/><text class="lgs" x="${x+w/2}" y="${y+22}" text-anchor="middle" pointer-events="none">${d.s}</text>`+(n.t==='rs'?`<text class="lgsm" x="${x+w-14}" y="${y+h/2+4}" pointer-events="none">Q</text>`:'');
  return g}
 function lgPath(w){const a=LG.n.find(n=>n.id===w.a),b=LG.n.find(n=>n.id===w.b);if(!a||!b)return'';const p=lgOutPos(a),q=lgInPos(b,w.i);
- if(q.x>=p.x+10){const xm=Math.round((p.x+q.x)/2);return `M${p.x},${p.y}H${xm}V${q.y}H${q.x}`}
- const ym=Math.max(a.y+lgH(a),b.y+lgH(b))+15;return `M${p.x},${p.y}H${p.x+10}V${ym}H${q.x-10}V${q.y}H${q.x}`}
-function lgRender(){const V=lgEval(),sv=$('#lg-svg');let h='';
- for(const w of LG.w){const d=lgPath(w);if(!d)continue;const s=lgSel&&lgSel.w===w?' sel':'';h+=`<path class="lgw${V[w.a]?' on':''}${s}" d="${d}"/><path class="lgwh" data-lw="${LG.w.indexOf(w)}" d="${d}"/>`}
- for(const n of LG.n)h+=lgSym(n,V);
+ if(q.x>=p.x+10){const y1=Math.min(p.y,q.y),y2=Math.max(p.y,q.y);
+  /* senkrechtes Stück so legen, dass es durch kein Symbol läuft */
+  const hit=x=>LG.n.some(o=>x>o.x-18&&x<o.x+lgW(o)+18&&y2>o.y-4&&y1<o.y+lgH(o)+4);
+  let xm=Math.round((p.x+q.x)/20)*10;if(hit(xm)){for(let dx=10;dx<q.x-p.x;dx+=10){const c1=xm-dx,c2=xm+dx;if(c1>p.x&&!hit(c1)){xm=c1;break}if(c2<q.x&&!hit(c2)){xm=c2;break}}}
+  return `M${p.x},${p.y}H${xm}V${q.y}H${q.x}`}
+ const ym=Math.max(a.y+lgH(a),b.y+lgH(b))+20;return `M${p.x},${p.y}H${p.x+10}V${ym}H${q.x-10}V${q.y}H${q.x}`}
+function lgRender(){const V=lgSim?lgEval():null;let h='';
+ $('#lg-view').setAttribute('transform',`translate(${LV.x},${LV.y}) scale(${LV.k})`);
+ const cnt={};for(const w of LG.w)cnt[w.a]=(cnt[w.a]||0)+1;
+ for(const w of LG.w){const d=lgPath(w);if(!d)continue;const s=lgSel&&lgSel.w===w?' sel':'';h+=`<path class="lgw${V&&V[w.a]?' on':''}${s}" d="${d}"/><path class="lgwh" data-lw="${LG.w.indexOf(w)}" d="${d}"/>`}
+ /* Verzweigungspunkt, wenn ein Ausgang mehrere Eingänge speist */
+ for(const n of LG.n)if(cnt[n.id]>1){const p=lgOutPos(n);h+=`<circle class="lgdot${V&&V[n.id]?' on':''}" cx="${p.x}" cy="${p.y}" r="3.2"/>`}
+ for(const n of LG.n)h+=lgSym(n,V,true);
  if(lgPend){const n=LG.n.find(x=>x.id===lgPend.id);if(n){const p=lgPend.out?lgOutPos(n):lgInPos(n,lgPend.i);h+=`<circle class="lgpend" cx="${p.x}" cy="${p.y}" r="10"/>`}}
- sv.innerHTML=h;
- let mx=700,my=420;for(const n of LG.n){mx=Math.max(mx,n.x+lgW(n)+80);my=Math.max(my,n.y+lgH(n)+80)}sv.setAttribute('width',mx);sv.setAttribute('height',my);
- lgSide(V);lgSave()}
-function lgSide(V){const el=$('#lg-side'),n=lgSel&&lgSel.n&&LG.n.find(x=>x.id===lgSel.n);let h='';
- if(lgPend)h+=`<p class="hint"><b>Verbinden:</b> jetzt den passenden ${lgPend.out?'Eingang eines Gatters':'Ausgang'} antippen. Antippen der freien Fläche bricht ab.</p>`;
- if(n){h+=`<h2>${esc(LGT[n.t].n)}</h2>`;
-  if(n.t==='in'||n.t==='out')h+=`<label class="fld">Bezeichnung <input id="lg-name" value="${esc(n.name||'')}" maxlength="8"></label>`;
-  if(n.t==='in')h+=`<p class="hint">Antippen schaltet zwischen 0 und 1 um.</p>`;
-  if(!LGT[n.t].k&&n.t!=='in'&&n.t!=='out')h+=`<label class="fld">Anzahl Eingänge <select id="lg-k">${[2,3,4].map(k=>`<option${lgK(n)===k?' selected':''}>${k}</option>`).join('')}</select></label>`;
+ $('#lg-g').innerHTML=h;lgProps();lgStatus();lgSave()}
+function lgStatus(){$('#lg-st').textContent=lgSim?'Simulation läuft: Eingänge antippen (Taster = solange gedrückt, Schalter = umschalten). Leitungen mit Signal 1 sind blau.'
+ :lgPend?'Verbinden: jetzt einen '+(lgPend.out?'Eingang (links an einem Symbol)':'Ausgang (rechts an einem Symbol)')+' antippen. Freie Fläche oder Esc bricht ab.'
+ :'Symbol links antippen, um es einzufügen · Ziehen verschiebt · Anschluss antippen, dann zweiten Anschluss = Verbindung · Fläche ziehen verschiebt die Ansicht'}
+function lgProps(){const el=$('#lg-side'),n=lgSel&&lgSel.n&&LG.n.find(x=>x.id===lgSel.n);let h='';
+ if(n&&!lgSim){h+=`<h2>${esc(LGT[n.t].n)}</h2>`;
+  if(n.t==='in'||n.t==='out')h+=`<label>Bezeichnung<input type="text" id="lg-name" value="${esc(n.name||'')}" maxlength="8"></label>`;
+  if(n.t==='in')h+=`<label>Art des Signalgebers<select id="lg-m"><option value="t"${n.m!=='r'?' selected':''}>Taster (tastend, nur solange gedrückt)</option><option value="r"${n.m==='r'?' selected':''}>Schalter (rastend, bleibt geschaltet)</option></select></label>`;
+  if(!LGT[n.t].k&&n.t!=='in'&&n.t!=='out')h+=`<label>Anzahl Eingänge<select id="lg-k">${[2,3,4].map(k=>`<option${lgK(n)===k?' selected':''}>${k}</option>`).join('')}</select></label>`;
+  if(n.t==='rs')h+=`<p class="hint">S setzt den Speicher auf 1, R setzt ihn auf 0. Sind beide 1, gewinnt R (rücksetzdominant).</p>`;
   h+=`<div class="row"><button id="lg-del" class="danger">Löschen</button></div>`}
- else if(lgSel&&lgSel.w)h+=`<h2>Verbindung</h2><div class="row"><button id="lg-del" class="danger">Verbindung löschen</button></div>`;
- else if(!lgPend)h+=`<p class="hint">Symbol oben hinzufügen, verschieben durch Ziehen. Verbinden: Ausgang (Punkt rechts) antippen, dann einen Eingang (Punkt links). Eingänge antippen = 0/1 umschalten.</p>`;
- const outs=LG.n.filter(n=>n.t==='out');
- h+=`<h2>Funktionsgleichung</h2>`+(outs.length?outs.map(o=>`<p class="lgeq"><b>${esc(o.name||'?')}</b> = ${esc(lgExpr(o))}</p>`).join(''):'<p class="hint">Noch kein Ausgang vorhanden.</p>');
- const ins=LG.n.filter(n=>n.t==='in');
+ else if(lgSel&&lgSel.w&&!lgSim)h+=`<h2>Verbindung</h2><div class="row"><button id="lg-del" class="danger">Verbindung löschen</button></div>`;
+ else h+=`<h2>Logikplan</h2><p class="hint">${lgSim?'Simulation läuft. Zum Bearbeiten die Simulation stoppen.':'Nichts ausgewählt. Symbol antippen, um es zu bearbeiten.'}</p>`;
+ const outs=LG.n.filter(n=>n.t==='out'),ins=LG.n.filter(n=>n.t==='in');
+ h+=`<h2 class="lgsub">Funktionsgleichung</h2>`+(outs.length?outs.map(o=>`<p class="lgeq"><b>${esc(o.name||'?')}</b> = ${esc(lgExpr(o))}</p>`).join(''):'<p class="hint">Noch kein Ausgang vorhanden.</p>');
  if(ins.length&&outs.length){if(ins.length>6)h+=`<p class="hint">Wahrheitstabelle: höchstens 6 Eingänge.</p>`;else if(!LG.n.some(n=>n.t==='rs')){
-   const save=ins.map(n=>n.v);let rows='';for(let m=0;m<1<<ins.length;m++){ins.forEach((n,i)=>n.v=(m>>(ins.length-1-i))&1);const W=lgEval();
-    rows+=`<tr>${ins.map(n=>`<td>${n.v}</td>`).join('')}${outs.map(o=>`<td class="o${W[o.id]}">${W[o.id]}</td>`).join('')}</tr>`}
+   const save=ins.map(n=>n.v),cur=ins.map(n=>n.v?1:0).join('');let rows='';
+   for(let m=0;m<1<<ins.length;m++){ins.forEach((n,i)=>n.v=(m>>(ins.length-1-i))&1);const W=lgEval(),me=lgSim&&ins.map(n=>n.v).join('')===cur;
+    rows+=`<tr${me?' class="cur"':''}>${ins.map(n=>`<td>${n.v}</td>`).join('')}${outs.map(o=>`<td class="o${W[o.id]}">${W[o.id]}</td>`).join('')}</tr>`}
    ins.forEach((n,i)=>n.v=save[i]);lgEval();
-   h+=`<h2>Wahrheitstabelle</h2><table class="lgtt"><tr>${ins.map(n=>`<th>${esc(n.name)}</th>`).join('')}${outs.map(o=>`<th class="o">${esc(o.name)}</th>`).join('')}</tr>${rows}</table>`}
+   h+=`<h2 class="lgsub">Wahrheitstabelle</h2><table class="lgtt"><tr>${ins.map(n=>`<th>${esc(n.name)}</th>`).join('')}${outs.map(o=>`<th class="o">${esc(o.name)}</th>`).join('')}</tr>${rows}</table>`}
   else h+=`<p class="hint">Mit Speicher hängt das Ergebnis von der Vorgeschichte ab – deshalb keine Wahrheitstabelle.</p>`}
  el.innerHTML=h;
- const nm=$('#lg-name');if(nm)nm.oninput=()=>{n.name=nm.value.trim();const sv=lgSel;lgRender();lgSel=sv;const f=$('#lg-name');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}};
- const k=$('#lg-k');if(k)k.onchange=()=>{n.k=+k.value;LG.w=LG.w.filter(w=>!(w.b===n.id&&w.i>=n.k));lgRender()};
+ const nm=$('#lg-name');if(nm){nm.onfocus=()=>lgSnap();nm.oninput=()=>{n.name=nm.value.trim();lgSave();$('#lg-g').innerHTML='';lgRenderKeep()}}
+ const md=$('#lg-m');if(md)md.onchange=()=>{lgSnap();n.m=md.value;n.v=0;lgRender()};
+ const k=$('#lg-k');if(k)k.onchange=()=>{lgSnap();n.k=+k.value;LG.w=LG.w.filter(w=>!(w.b===n.id&&w.i>=n.k));lgRender()};
  const d=$('#lg-del');if(d)d.onclick=lgDel}
-function lgDel(){if(!lgSel)return;if(lgSel.n){const id=lgSel.n;LG.n=LG.n.filter(n=>n.id!==id);LG.w=LG.w.filter(w=>w.a!==id&&w.b!==id)}else if(lgSel.w)LG.w=LG.w.filter(w=>w!==lgSel.w);lgSel=null;lgRender()}
-function lgAdd(t){const sc=$('#lg-cv'),cnt=LG.n.filter(n=>n.t===t).length+1;
- const n={id:LG.nid++,t,x:0,y:0};if(t==='in'){n.name='1S'+cnt;n.v=0}else if(t==='out')n.name=cnt===1?'1A1+':'Y'+cnt;else if(!LGT[t].k)n.k=2;
- /* freien Platz im sichtbaren Bereich suchen (mit Abstand für Anschlüsse und Leitungen) */
+/* beim Tippen im Namensfeld nur den Plan neu zeichnen, damit der Fokus im Feld bleibt */
+function lgRenderKeep(){const V=lgSim?lgEval():null;const f=document.activeElement;let h='';const cnt={};for(const w of LG.w)cnt[w.a]=(cnt[w.a]||0)+1;
+ for(const w of LG.w){const d=lgPath(w);if(d)h+=`<path class="lgw" d="${d}"/><path class="lgwh" data-lw="${LG.w.indexOf(w)}" d="${d}"/>`}
+ for(const n of LG.n)if(cnt[n.id]>1){const p=lgOutPos(n);h+=`<circle class="lgdot" cx="${p.x}" cy="${p.y}" r="3.2"/>`}
+ for(const n of LG.n)h+=lgSym(n,V,true);$('#lg-g').innerHTML=h;
+ const eq=[...document.querySelectorAll('#lg-side .lgeq')],outs=LG.n.filter(n=>n.t==='out');outs.forEach((o,i)=>{if(eq[i])eq[i].innerHTML=`<b>${esc(o.name||'?')}</b> = ${esc(lgExpr(o))}`});if(f)f.focus()}
+function lgDel(){if(!lgSel||lgSim)return;lgSnap();if(lgSel.n){const id=lgSel.n;LG.n=LG.n.filter(n=>n.id!==id);LG.w=LG.w.filter(w=>w.a!==id&&w.b!==id)}else if(lgSel.w)LG.w=LG.w.filter(w=>w!==lgSel.w);lgSel=null;lgRender()}
+function lgAdd(t){if(lgSim)return;lgSnap();const st=$('#lg-stage'),cnt=LG.n.filter(n=>n.t===t).length+1;
+ const n={id:LG.nid++,t,x:0,y:0};if(t==='in'){n.name='1S'+cnt;n.v=0;n.m='t'}else if(t==='out')n.name=cnt===1?'1A1+':'Y'+cnt;else if(!LGT[t].k)n.k=2;
+ if(t==='out'||t==='in'){const used=new Set(LG.n.map(x=>x.name));while(used.has(n.name))n.name=n.name.replace(/\d+(\+?)$/,(m,p)=>(parseInt(m)+1)+p)}
+ /* freien Platz im sichtbaren Bereich suchen */
  const free=(x,y)=>LG.n.every(o=>x+lgW(n)+40<o.x-20||x-40>o.x+lgW(o)+20||y+lgH(n)+20<o.y||y-20>o.y+lgH(o));
- const x0=Math.ceil((sc.scrollLeft+40)/10)*10,y0=Math.ceil((sc.scrollTop+30)/10)*10,xm=Math.max(x0+100,sc.scrollLeft+sc.clientWidth-140),ym=Math.max(y0+100,sc.scrollTop+sc.clientHeight-90);
+ const x0=Math.ceil(((40-LV.x)/LV.k)/10)*10,y0=Math.ceil(((30-LV.y)/LV.k)/10)*10,xm=Math.max(x0+100,(st.clientWidth-160-LV.x)/LV.k),ym=Math.max(y0+100,(st.clientHeight-110-LV.y)/LV.k);
  let ok=false;for(let y=y0;y<=ym&&!ok;y+=20)for(let x=x0;x<=xm&&!ok;x+=20)if(free(x,y)){n.x=x;n.y=y;ok=true}
  if(!ok){n.x=x0;n.y=Math.max(y0,...LG.n.map(o=>o.y+lgH(o)+40))}
-  if(t==='out'||t==='in'){const used=new Set(LG.n.map(x=>x.name));while(used.has(n.name))n.name=n.name.replace(/\d+(\+?)$/,(m,p)=>(parseInt(m)+1)+p)}
- LG.n.push(n);lgSel={n:n.id};lgRender()}
-function lgPt(e){const sv=$('#lg-svg'),m=sv.getScreenCTM().inverse(),p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m)}
-function lgConnect(outId,inId,i){if(outId===inId)return;LG.w=LG.w.filter(w=>!(w.b===inId&&w.i===i));LG.w.push({a:outId,b:inId,i})}
+ LG.n.push(n);lgSel={n:n.id};lgPend=null;lgRender()}
+function lgPt(e){const m=$('#lg-view').getScreenCTM().inverse(),p=$('#lg-svg').createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m)}
+function lgConnect(outId,inId,i){if(outId===inId)return;lgSnap();LG.w=LG.w.filter(w=>!(w.b===inId&&w.i===i));LG.w.push({a:outId,b:inId,i})}
 function lgDown(e){const t=e.target,d=t.dataset||{};
+ if(lgSim){if(d.ln!==undefined){const n=LG.n.find(x=>x.id===+d.ln);if(n&&n.t==='in'){e.preventDefault();if(n.m==='r')n.v=n.v?0:1;else{n.v=1;lgDrag={press:n}}SND.click(.06,1400);lgRender();return}}
+  lgPanStart(e);return}
  if(d.lout!==undefined||d.lin!==undefined){e.preventDefault();const p=d.lout!==undefined?{id:+d.lout,out:true}:{id:+d.lin,i:+d.i,out:false};
   if(lgPend&&lgPend.out!==p.out){if(p.out)lgConnect(p.id,lgPend.id,lgPend.i);else lgConnect(lgPend.id,p.id,p.i);lgPend=null}else lgPend=p;lgSel=null;lgRender();return}
- if(d.ln!==undefined){e.preventDefault();const n=LG.n.find(x=>x.id===+d.ln),q=lgPt(e);lgPend=null;lgSel={n:n.id};lgDrag={n,dx:q.x-n.x,dy:q.y-n.y,moved:false,sx:e.clientX,sy:e.clientY};lgRender();return}
+ if(d.ln!==undefined){e.preventDefault();const n=LG.n.find(x=>x.id===+d.ln),q=lgPt(e);lgPend=null;lgSel={n:n.id};lgDrag={n,dx:q.x-n.x,dy:q.y-n.y,moved:false,sx:e.clientX,sy:e.clientY,before:JSON.stringify(LG)};lgRender();return}
  if(d.lw!==undefined){lgSel={w:LG.w[+d.lw]};lgPend=null;lgRender();return}
- if(lgPend||lgSel){lgPend=null;lgSel=null;lgRender()}}
-function lgMove(e){if(!lgDrag)return;if(!lgDrag.moved&&Math.hypot(e.clientX-lgDrag.sx,e.clientY-lgDrag.sy)<6)return;e.preventDefault&&e.preventDefault();lgDrag.moved=true;const q=lgPt(e);
- lgDrag.n.x=Math.max(20,Math.round((q.x-lgDrag.dx)/10)*10);lgDrag.n.y=Math.max(10,Math.round((q.y-lgDrag.dy)/10)*10);lgRender()}
-function lgUp(){if(!lgDrag)return;const d=lgDrag;lgDrag=null;if(!d.moved&&d.n.t==='in'){d.n.v=d.n.v?0:1;if(SND&&SND.on)SND.click(.06,1400);lgRender()}}
-function lgSVGExport(){const V=lgEval(),sv=$('#lg-svg'),cs=getComputedStyle(document.documentElement);
- const css=`.lgb{fill:#fff;stroke:#000;stroke-width:2}.lgb.on{fill:#ffe9a8}.lgp,.lgw{stroke:#000;stroke-width:1.6;fill:none}.lgwh,.lgpin,.lgpend{display:none}.lgs{font:700 16px sans-serif}.lgt,.lgv{font:600 13px sans-serif}.lgsm{font:600 10px sans-serif}.lgl{fill:#fff;stroke:#000}.lgl.on{fill:#ffcf33}`;
- const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${sv.getAttribute('width')}" height="${sv.getAttribute('height')}"><style>${css}</style><rect width="100%" height="100%" fill="#fff"/>${sv.innerHTML}</svg>`;
+ if(lgPend||lgSel){lgPend=null;lgSel=null;lgRender()}
+ lgPanStart(e)}
+function lgPanStart(e){lgDrag={pan:true,sx:e.clientX,sy:e.clientY,x:LV.x,y:LV.y}}
+function lgMove(e){if(!lgDrag||lgDrag.press)return;
+ if(lgDrag.pan){LV.x=lgDrag.x+e.clientX-lgDrag.sx;LV.y=lgDrag.y+e.clientY-lgDrag.sy;$('#lg-view').setAttribute('transform',`translate(${LV.x},${LV.y}) scale(${LV.k})`);return}
+ if(!lgDrag.moved&&Math.hypot(e.clientX-lgDrag.sx,e.clientY-lgDrag.sy)<6)return;e.preventDefault&&e.preventDefault();
+ if(!lgDrag.moved){lgUndo.push(lgDrag.before);lgDrag.moved=true}const q=lgPt(e);
+ lgDrag.n.x=Math.round((q.x-lgDrag.dx)/10)*10;lgDrag.n.y=Math.round((q.y-lgDrag.dy)/10)*10;lgRender()}
+function lgUp(){if(!lgDrag)return;const d=lgDrag;lgDrag=null;if(d.press){d.press.v=0;lgRender()}}
+function lgZoom(f,mx,my){const r=$('#lg-svg').getBoundingClientRect();if(mx===undefined){mx=r.width/2;my=r.height/2}
+ const k=Math.min(3,Math.max(.3,LV.k*f));LV.x=mx-(mx-LV.x)*k/LV.k;LV.y=my-(my-LV.y)*k/LV.k;LV.k=k;lgRender()}
+function lgFit(){if(!LG.n.length){LV.x=40;LV.y=30;LV.k=1;lgRender();return}const r=$('#lg-svg').getBoundingClientRect();
+ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const n of LG.n){x1=Math.min(x1,n.x-30);y1=Math.min(y1,n.y-20);x2=Math.max(x2,n.x+lgW(n)+30);y2=Math.max(y2,n.y+lgH(n)+40)}
+ const k=Math.min(1.6,Math.max(.3,Math.min((r.width-40)/(x2-x1),(r.height-60)/(y2-y1))));LV.k=k;LV.x=(r.width-(x2-x1)*k)/2-x1*k;LV.y=(r.height-40-(y2-y1)*k)/2-y1*k;lgRender()}
+function lgSetSim(on){lgSim=on;lgPend=null;lgDrag=null;if(on){lgSel=null;for(const n of LG.n){if(n.t==='in')n.v=0;if(n.t==='rs')n.q=0}}
+ $('#lg').classList.toggle('sim',on);const b=$('#lg-sim');b.textContent=on?'■ Stopp':'▶ Simulation';lgRender()}
+function lgSVGExport(){const V=lgSim?lgEval():null,r=lgBox();let h='';
+ for(const w of LG.w){const d=lgPath(w);if(d)h+=`<path class="lgw${V&&V[w.a]?' on':''}" d="${d}"/>`}
+ const cnt={};for(const w of LG.w)cnt[w.a]=(cnt[w.a]||0)+1;for(const n of LG.n)if(cnt[n.id]>1){const p=lgOutPos(n);h+=`<circle class="lgdot" cx="${p.x}" cy="${p.y}" r="3.2"/>`}
+ for(const n of LG.n)h+=lgSym(n,V,false);
+ const css=`.lgb{fill:#fff;stroke:#000;stroke-width:2}.lgb.on{fill:#ffe9a8}.lgp,.lgw{stroke:#000;stroke-width:1.6;fill:none}.on.lgp,.on.lgw{stroke:#0039a6;stroke-width:2.4}.lgdot{fill:#000}.lgs{font:700 16px sans-serif}.lgt,.lgv{font:600 13px sans-serif}.lgsm{font:600 10px sans-serif}.lgl{fill:#fff;stroke:#000}.lgl.on{fill:#ffcf33}`;
+ const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r.x} ${r.y} ${r.w} ${r.h}" width="${r.w}" height="${r.h}"><style>${css}</style><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff"/>${h}</svg>`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='Logikplan.svg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function openLG(){if(!LG)lgLoad();if(sim)setSim(false);$('#lg').classList.add('open');
- $('#lg-pal').innerHTML=Object.keys(LGT).map(k=>`<button data-lt="${k}" title="${esc(LGT[k].n)}">${lgIcon(k)}<span>${esc(LGT[k].n.replace(/ \(.*\)/,''))}</span></button>`).join('');
- lgSel=null;lgPend=null;lgRender()}
-function lgIcon(k){const d=LGT[k];if(k==='in')return '<b class="lgi">S</b>';if(k==='out')return '<b class="lgi">◉</b>';return `<b class="lgi">${d.s||'RS'}${d.neg?'<i>○</i>':''}</b>`}
-function closeLG(){$('#lg').classList.remove('open');lgPend=null;lgDrag=null}
+function lgBox(){let x1=0,y1=0,x2=300,y2=200;if(LG.n.length){x1=1e9;y1=1e9;x2=-1e9;y2=-1e9;for(const n of LG.n){x1=Math.min(x1,n.x-30);y1=Math.min(y1,n.y-20);x2=Math.max(x2,n.x+lgW(n)+30);y2=Math.max(y2,n.y+lgH(n)+40)}}return{x:x1,y:y1,w:x2-x1,h:y2-y1}}
+function lgPalette(){$('#lg-pal').innerHTML=`<div class="lgtab">Logiksymbole</div>`+LGG.map(([g,ks])=>`<h3>${g}</h3>`+ks.map(k=>{
+  const n={id:-1,t:k,x:0,y:0,name:k==='in'?'S':'A',k:LGT[k].k||2,m:'t'};const b=k==='in'?[-4,-4,110,38]:k==='out'?[-22,-4,112,38]:[-22,-6,96,lgH(n)+12];
+  return `<button class="pi" data-lt="${k}" title="${esc(LGT[k].n)}"><svg class="lgsym" viewBox="${b.join(' ')}">${lgSym(n,null,false)}</svg><span>${esc(LGT[k].n)}</span></button>`}).join('')).join('')}
+function openLG(){if(!LG)lgLoad();if(sim)setSim(false);$('#lg').classList.add('open');lgPalette();lgSel=null;lgPend=null;lgUndo=[];lgSetSim(false);requestAnimationFrame(lgFit)}
+function closeLG(){if(lgSim)lgSetSim(false);$('#lg').classList.remove('open');lgPend=null;lgDrag=null}
 (()=>{const sv=$('#lg-svg');sv.addEventListener('pointerdown',lgDown);window.addEventListener('pointermove',lgMove);window.addEventListener('pointerup',lgUp);window.addEventListener('pointercancel',lgUp);
+ sv.addEventListener('wheel',e=>{e.preventDefault();const r=sv.getBoundingClientRect();lgZoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  $('#lg-pal').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(b)lgAdd(b.dataset.lt)});
- $('#lg-x').onclick=closeLG;$('#lg-new').onclick=()=>{if(LG.n.length&&!confirm('Logikplan leeren?'))return;LG={nid:1,n:[],w:[]};lgSel=null;lgPend=null;lgRender()};
- $('#lg-ex').onclick=()=>{lgExample();lgSel=null;lgPend=null;lgRender()};$('#lg-svgx').onclick=lgSVGExport;
- document.addEventListener('keydown',e=>{if(!$('#lg').classList.contains('open'))return;if(e.key==='Escape'){e.stopPropagation();if(lgPend||lgSel){lgPend=null;lgSel=null;lgRender()}else closeLG()}
-  else if((e.key==='Delete'||e.key==='Backspace')&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();e.stopPropagation();lgDel()}},true);
+ $('#lg-x').onclick=closeLG;$('#lg-new').onclick=()=>{if(LG.n.length&&!confirm('Logikplan leeren?'))return;lgSnap();lgSetSim(false);LG={nid:1,n:[],w:[]};lgSel=null;lgPend=null;lgRender()};
+ $('#lg-ex').onclick=()=>{lgSnap();lgSetSim(false);lgExample();lgSel=null;lgPend=null;lgFit()};$('#lg-svgx').onclick=lgSVGExport;
+ $('#lg-undo').onclick=()=>{if(lgSim||!lgUndo.length)return;LG=JSON.parse(lgUndo.pop());lgSel=null;lgPend=null;lgRender()};
+ $('#lg-sim').onclick=()=>lgSetSim(!lgSim);
+ $('#lg-zin').onclick=()=>lgZoom(1.25);$('#lg-zout').onclick=()=>lgZoom(.8);$('#lg-zfit').onclick=lgFit;
+ document.addEventListener('keydown',e=>{if(!$('#lg').classList.contains('open'))return;const inField=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if(e.key==='Escape'){e.stopPropagation();if(lgPend||lgSel){lgPend=null;lgSel=null;lgRender()}else if(lgSim)lgSetSim(false);else closeLG()}
+  else if((e.key==='Delete'||e.key==='Backspace')&&!inField){e.preventDefault();e.stopPropagation();lgDel()}
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!inField){e.preventDefault();e.stopPropagation();$('#lg-undo').click()}
+  else if(!inField)e.stopPropagation()},true);
  $('#b-lg').onclick=openLG})();
+/*LG-END*/
 function simStep(dt){const sb=sndBefore();esolve(dt);solve(dt);for(const c of comps)if(c.rel){c.rel=false;c.press=false}moveCyl(dt);esolve(0);solve();sndAfter(sb)}
 function ttRead(o){const c=byId(o.id);if(!c)return '~';
  if(o.kind==='cyl')return c.pos>=.98?1:c.pos<=.02?0:'~';
