@@ -204,6 +204,7 @@ body.sim .port{display:none}
  #lg-pal{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}
  #lg-pal h3,.lgtab{display:none}#lg-pal .pi{flex:none;width:auto;grid-template-columns:52px auto;margin:0;max-width:170px}
  #lg-side{border-left:0;border-top:1px solid var(--line);max-height:34vh}}
+.pngv{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;text-align:center}.pngv img{max-width:100%;height:auto;display:block;margin:0 auto;-webkit-touch-callout:default}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
 #modal.open{display:grid}
 .box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
@@ -255,6 +256,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   <button id="b-ex" title="Beispielschaltung laden">Beispiel</button>
   <button id="b-undo" title="Rückgängig (Strg+Z)">Rückgängig</button>
   <button id="b-exp">Exportieren</button>
+  <button id="b-png" title="Schaltplan als Bild (PNG) speichern">🖼 PNG</button>
   <button id="b-imp">Importieren</button>
   <button id="b-inst" hidden title="PneuSim als App auf diesem Gerät installieren">⤓ Installieren</button>
   <button id="b-lg" title="Logikplan mit Logiksymbolen (UND, ODER, NICHT …) selbst zusammenbauen">⊕ Logikplan</button>
@@ -281,8 +283,8 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
  <aside id="ai" hidden aria-label="PneuSim-Assistent"><div class="aih"><b>✦ Assistent</b><span>offline</span><button id="ai-x" aria-label="Assistent schließen">✕</button></div><div id="ai-log" aria-live="polite"></div><div id="ai-chips" class="aichips"></div><form id="ai-f" class="aif"><input id="ai-in" autocomplete="off" enterkeyhint="send" placeholder="Frag mich … z. B. „Prüfe meine Schaltung“"><button class="go">Senden</button></form></aside>
 </main>
 <div id="lg" role="dialog" aria-label="Logikplan-Editor">
-<header><div class="brand"><b>Logik<i>plan</i></b><span>Logiksymbole nach DIN EN 60617-12 zusammenbauen und simulieren</span></div>
- <div class="tb"><button id="lg-new" title="Leeren Logikplan beginnen">Neu</button><button id="lg-ex" title="Beispiel laden">Beispiel</button><button id="lg-undo" title="Rückgängig (Strg+Z)">Rückgängig</button><button id="lg-svgx" title="Logikplan als Bild (SVG) speichern">Als Bild</button><button id="lg-x" title="Zurück zum Pneumatik-Schaltplan">← Schaltplan</button><button id="lg-sim">▶ Simulation</button></div></header>
+<header><div class="brand"><b>Logik<i>plan</i></b><span>Logiksymbole (FBS/FUP) zusammenbauen</span></div>
+ <div class="tb"><button id="lg-new" title="Leeren Logikplan beginnen">Neu</button><button id="lg-ex" title="Beispiel laden">Beispiel</button><button id="lg-undo" title="Rückgängig (Strg+Z)">Rückgängig</button><button id="lg-svgx" title="Logikplan als Bild (PNG) speichern">🖼 Als PNG</button><button id="lg-x" title="Zurück zum Pneumatik-Schaltplan">← Schaltplan</button></div></header>
 <main><nav id="lg-pal" aria-label="Logiksymbole"></nav>
  <div id="lg-stage"><svg id="lg-svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="lggrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.1"/></pattern></defs><g id="lg-view"><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#lggrid)"/><g id="lg-g"></g></g></svg>
   <div class="zm"><button id="lg-zin" aria-label="Vergrößern">+</button><button id="lg-zout" aria-label="Verkleinern">−</button><button id="lg-zfit" aria-label="Einpassen">⤢</button></div><div id="lg-st"></div></div>
@@ -1681,7 +1683,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       g += '<text class="lgsm" x="'.concat(x + w - 4, '" y="').concat(lgOutPos2(n).y + 4, '" text-anchor="end" pointer-events="none">Q</text>');
     }
     if (n.t === "ton") g += '<text class="lgs" x="'.concat(x + w / 2, '" y="').concat(y + 14, '" text-anchor="middle" pointer-events="none" style="font-size:12px">TON</text><text class="lgsm" x="').concat(x + 4, '" y="').concat(y + 44, '" pointer-events="none">PT</text><text class="lgsm" x="').concat(x - 6, '" y="').concat(y + 44, '" text-anchor="end" pointer-events="none">').concat(n.pt || 2, ' s</text><line class="lgp" x1="').concat(x - 4, '" y1="').concat(y + 40, '" x2="').concat(x, '" y2="').concat(y + 40, '"/><text class="lgsm" x="').concat(x + w - 4, '" y="').concat(y + 44, '" text-anchor="end" pointer-events="none">ET</text>');
-    else if (d.s) g += '<text class="lgs" x="'.concat(x + w / 2, '" y="').concat(y + 17, '" text-anchor="middle" pointer-events="none">').concat(d.s, "</text>");
+    else if (d.s) g += '<text class="lgs" x="'.concat(x + w / 2, '" y="').concat(y + 17, '" text-anchor="middle" pointer-events="none">').concat(esc(d.s), "</text>");
     return g;
   }, lgPath2 = function(w) {
     const a = LG.n.find((n) => n.id === w.a), b = LG.n.find((n) => n.id === w.b);
@@ -1722,14 +1724,13 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     lgStatus2();
     lgSave2();
   }, lgStatus2 = function() {
-    $("#lg-st").textContent = lgSim ? "Simulation läuft: Eingänge antippen (Taster = solange gedrückt, Schalter = umschalten). Leitungen mit Signal 1 sind blau." : lgPend ? "Verbinden: jetzt einen " + (lgPend.out ? "Eingang (links an einem Symbol)" : "Ausgang (rechts an einem Symbol)") + " antippen. Freie Fläche oder Esc bricht ab." : "Symbol links antippen, um es einzufügen · Ziehen verschiebt · Anschluss antippen, dann zweiten Anschluss = Verbindung · Fläche ziehen verschiebt die Ansicht";
+    $("#lg-st").textContent = lgPend ? "Verbinden: jetzt einen " + (lgPend.out ? "Eingang (links an einem Symbol)" : "Ausgang (rechts an einem Symbol)") + " antippen. Freie Fläche oder Esc bricht ab." : "Symbol links antippen, um es einzufügen · Ziehen verschiebt · Anschluss antippen, dann zweiten Anschluss = Verbindung · Fläche ziehen verschiebt die Ansicht";
   }, lgProps2 = function() {
     const el = $("#lg-side"), n = lgSel && lgSel.n && LG.n.find((x) => x.id === lgSel.n);
     let h = "";
     if (n && !lgSim) {
       h += "<h2>".concat(esc(LGT[n.t].n), "</h2>");
       if (n.t === "in" || n.t === "out") h += '<label>Bezeichnung<input type="text" id="lg-name" value="'.concat(esc(n.name || ""), '" maxlength="8"></label>');
-      if (n.t === "in") h += '<label>Art des Signalgebers<select id="lg-m"><option value="t"'.concat(n.m !== "r" ? " selected" : "", '>Taster (tastend, nur solange gedrückt)</option><option value="r"').concat(n.m === "r" ? " selected" : "", ">Schalter (rastend, bleibt geschaltet)</option></select></label>");
       if (!LGT[n.t].k && n.t !== "in" && n.t !== "out") h += '<label>Anzahl Eingänge (mindestens 2)</label><div class="lgstep"><button id="lg-km" aria-label="Einen Eingang weniger"'.concat(lgK(n) <= 2 ? " disabled" : "", '>−</button><input type="number" id="lg-k" min="2" max="16" step="1" value="').concat(lgK(n), '" inputmode="numeric"><button id="lg-kp" aria-label="Einen Eingang mehr"').concat(lgK(n) >= 16 ? " disabled" : "", ">+</button></div>");
       if (n.t === "ton") h += '<label>Verzögerungszeit PT (Sekunden)<input type="number" id="lg-pt" min="0.1" max="60" step="0.1" value="'.concat(n.pt || 2, '"></label><p class="hint">Der Ausgang Q wird 1, wenn IN die eingestellte Zeit lang 1 ist.</p>');
       if (n.t !== "in" && n.t !== "out" && n.t !== "ton" && n.t !== "not") {
@@ -1739,7 +1740,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       if (n.t === "sr") h += '<p class="hint">S1 setzt Q auf 1, R setzt Q auf 0. Sind beide 1, gewinnt S1 („1“ markiert den dominanten Eingang).</p>';
       h += '<div class="row"><button id="lg-del" class="danger">Löschen</button></div>';
     } else if (lgSel && lgSel.w && !lgSim) h += '<h2>Verbindung</h2><div class="row"><button id="lg-del" class="danger">Verbindung löschen</button></div>';
-    else h += '<h2>Logikplan</h2><p class="hint">'.concat(lgSim ? "Simulation läuft. Zum Bearbeiten die Simulation stoppen." : "Nichts ausgewählt. Symbol antippen, um es zu bearbeiten.", "</p>");
+    else h += '<h2>Logikplan</h2><p class="hint">Nichts ausgewählt. Symbol antippen, um es zu bearbeiten.</p>';
     const outs = LG.n.filter((n2) => n2.t === "out"), ins = LG.n.filter((n2) => n2.t === "in");
     h += '<h2 class="lgsub">Funktionsgleichung</h2>' + (outs.length ? outs.map((o) => '<p class="lgeq"><b>'.concat(esc(o.name || "?"), "</b> = ").concat(esc(lgExpr2(o)), "</p>")).join("") : '<p class="hint">Noch kein Ausgang vorhanden.</p>');
     if (outs.length) {
@@ -1775,13 +1776,6 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         lgRenderKeep2();
       };
     }
-    const md = $("#lg-m");
-    if (md) md.onchange = () => {
-      lgSnap2();
-      n.m = md.value;
-      n.v = 0;
-      lgRender2();
-    };
     for (const c of document.querySelectorAll("#lg-side [data-ni]")) c.onchange = () => {
       lgSnap2();
       n.ni = n.ni || [];
@@ -2032,12 +2026,14 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     const b = $("#lg-sim");
     b.textContent = on ? "■ Stopp" : "▶ Simulation";
     lgRender2();
-  }, lgSVGExport2 = function() {
-    const V = lgSim ? lgEval2() : null, r = lgBox2();
+  }, lgSVGString2 = function() {
+    const r = lgBox2(), sl = lgSel, pe = lgPend;
+    lgSel = null;
+    lgPend = null;
     let h = "";
     for (const w of LG.w) {
       const d = lgPath2(w);
-      if (d) h += '<path class="lgw'.concat(V && V[w.a] ? " on" : "", '" d="').concat(d, '"/>');
+      if (d) h += '<path class="lgw" d="'.concat(d, '"/>');
     }
     const cnt = {};
     for (const w of LG.w) cnt[w.a] = (cnt[w.a] || 0) + 1;
@@ -2045,18 +2041,11 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const p = lgOutPos2(n);
       h += '<circle class="lgdot" cx="'.concat(p.x, '" cy="').concat(p.y, '" r="3.2"/>');
     }
-    for (const n of LG.n) h += lgSym2(n, V, false);
-    const css = ".lgb{fill:#fff;stroke:#000;stroke-width:2}.lgb.on{fill:#ffe9a8}.lgp,.lgw{stroke:#000;stroke-width:1.6;fill:none}.on.lgp,.on.lgw{stroke:#0039a6;stroke-width:2.4}.lgdot{fill:#000}.lgs{font:700 16px sans-serif}.lgt,.lgv{font:600 13px sans-serif}.lgsm{font:600 10px sans-serif}.lgl{fill:#fff;stroke:#000}.lgl.on{fill:#ffcf33}";
-    const s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'.concat(r.x, " ").concat(r.y, " ").concat(r.w, " ").concat(r.h, '" width="').concat(r.w, '" height="').concat(r.h, '"><style>').concat(css, '</style><rect x="').concat(r.x, '" y="').concat(r.y, '" width="').concat(r.w, '" height="').concat(r.h, '" fill="#fff"/>').concat(h, "</svg>");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" }));
-    a.download = "Logikplan.svg";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(a.href);
-      a.remove();
-    }, 500);
+    for (const n of LG.n) h += lgSym2(n, null, false);
+    lgSel = sl;
+    lgPend = pe;
+    const css = ".lgb,.lgo{fill:#fff;stroke:#000;stroke-width:2}.lgin{fill:none;stroke:none}.lgp,.lgw{stroke:#000;stroke-width:1.6;fill:none}.lgdot{fill:#000}text{font-family:Barlow,Arial,Helvetica,sans-serif;fill:#000}.lgs{font-weight:700;font-size:16px}.lgt{font-weight:600;font-size:13px}.lgsm{font-weight:600;font-size:11px}";
+    return { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'.concat(r.x, " ").concat(r.y, " ").concat(r.w, " ").concat(r.h, '" width="').concat(r.w, '" height="').concat(r.h, '"><style>').concat(css, '</style><rect x="').concat(r.x, '" y="').concat(r.y, '" width="').concat(r.w, '" height="').concat(r.h, '" fill="#fff"/>').concat(h, "</svg>"), w: r.w, h: r.h };
   }, lgBox2 = function() {
     let x1 = 0, y1 = 0, x2 = 300, y2 = 200;
     if (LG.n.length) {
@@ -2086,13 +2075,71 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     lgSel = null;
     lgPend = null;
     lgUndo = [];
-    lgSetSim2(false);
+    lgSim = false;
     requestAnimationFrame(lgFit2);
   }, closeLG2 = function() {
-    if (lgSim) lgSetSim2(false);
     $("#lg").classList.remove("open");
     lgPend = null;
     lgDrag = null;
+  }, svgToPng2 = function(svg2, w, h, name) {
+    const sc = Math.max(1, Math.min(3, 4e3 / Math.max(w, h))), img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = Math.round(w * sc);
+        c.height = Math.round(h * sc);
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        showPng2(c.toDataURL("image/png"), name);
+      } catch (e) {
+        MB.innerHTML = '<h2>Export nicht möglich</h2><p class="hint">Dieser Browser kann das Bild nicht erzeugen.</p><div class="row"><button id="m-x">Schließen</button></div>';
+        M.classList.add("open");
+        $("#m-x").onclick = closeM2;
+      }
+    };
+    img.onerror = () => {
+      MB.innerHTML = '<h2>Export nicht möglich</h2><p class="hint">Das Bild konnte nicht erzeugt werden.</p><div class="row"><button id="m-x">Schließen</button></div>';
+      M.classList.add("open");
+      $("#m-x").onclick = closeM2;
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg2);
+  }, showPng2 = function(url, name) {
+    const fn = name.replace(/[\\/:*?"<>|]/g, "_") + ".png", top = window.top === window;
+    MB.innerHTML = "<h2>".concat(esc(name), ' als PNG</h2><div class="pngv"><img id="m-img" alt="').concat(esc(name), '" src="').concat(url, '"></div><p class="hint">').concat(top ? "„Herunterladen“ speichert das Bild. " : "", 'Auf dem iPad: Bild lange gedrückt halten → „In Fotos sichern“ oder „Teilen“. Am PC: Rechtsklick → „Bild speichern unter“.</p><div class="row">').concat(top ? '<button id="m-d" class="pri">Herunterladen</button>' : "", '<button id="m-x">Schließen</button></div>');
+    MB.classList.add("wide");
+    M.classList.add("open");
+    $("#m-x").onclick = closeM2;
+    if ($("#m-d")) $("#m-d").onclick = () => {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fn;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+  }, planSVGString2 = function() {
+    const sl = sel, wi = wiring;
+    sel = null;
+    wiring = null;
+    render2();
+    const W = $("#wires"), C2 = $("#comps");
+    let b1 = W.getBBox(), b2 = C2.getBBox();
+    if (!comps.length) {
+      sel = sl;
+      wiring = wi;
+      render2();
+      return null;
+    }
+    if (!wires.length) b1 = b2;
+    const x1 = Math.min(b1.x, b2.x) - 30, y1 = Math.min(b1.y, b2.y) - 30, x2 = Math.max(b1.x + b1.width, b2.x + b2.width) + 30, y2 = Math.max(b1.y + b1.height, b2.y + b2.height) + 30, w = Math.round(x2 - x1), h = Math.round(y2 - y1);
+    const css = [...document.querySelectorAll("style")].map((s) => s.textContent).join("\n"), light = "--bg:#e9edf1!important;--panel:#fff!important;--cv:#fff!important;--dot:#c3ccd6!important;--ink:#1a1e23!important;--mute:#5d6874!important;--line:#d5dbe2!important;--wire:#8cbcf0!important;--hot:#0039a6!important;--acc:#e2470e!important;--brand:#0b63c4!important";
+    const svg2 = '<svg xmlns="http://www.w3.org/2000/svg" id="cv" class="sym" viewBox="'.concat(x1, " ").concat(y1, " ").concat(w, " ").concat(h, '" width="').concat(w, '" height="').concat(h, '"><style>').concat(css.replace(/<\/?style>/g, ""), "\n #cv{").concat(light, ";position:static!important;width:").concat(w, "px!important;height:").concat(h, 'px!important;background:#fff!important;border:0!important;outline:0!important;box-shadow:none!important}#cv .port,#cv .pthit,#cv .wh{display:none!important}text{font-family:Barlow,Arial,Helvetica,sans-serif}</style>\n <rect x="').concat(x1, '" y="').concat(y1, '" width="').concat(w, '" height="').concat(h, '" fill="#fff"/><g id="view">').concat(W.outerHTML).concat(C2.outerHTML, "</g></svg>");
+    sel = sl;
+    wiring = wi;
+    render2();
+    return { svg: svg2, w, h };
   }, simStep2 = function(dt) {
     const sb = sndBefore2();
     esolve2(dt);
@@ -2311,7 +2358,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     }
     requestAnimationFrame(frame2);
   };
-  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, sndBefore = sndBefore2, sndAfter = sndAfter2, lgLoad = lgLoad2, lgSave = lgSave2, lgSnap = lgSnap2, lgExample = lgExample2, lgInPos = lgInPos2, lgOutPos = lgOutPos2, lgEval = lgEval2, lgExpr = lgExpr2, lgSym = lgSym2, lgPath = lgPath2, lgRender = lgRender2, lgStatus = lgStatus2, lgProps = lgProps2, lgRenderKeep = lgRenderKeep2, lgDel = lgDel2, lgAdd = lgAdd2, lgPt = lgPt2, lgConnect = lgConnect2, lgDown = lgDown2, lgPanStart = lgPanStart2, lgMove = lgMove2, lgUp = lgUp2, lgZoom = lgZoom2, lgFit = lgFit2, lgSetSim = lgSetSim2, lgSVGExport = lgSVGExport2, lgBox = lgBox2, lgPalette = lgPalette2, openLG = openLG2, closeLG = closeLG2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, sndBefore = sndBefore2, sndAfter = sndAfter2, lgLoad = lgLoad2, lgSave = lgSave2, lgSnap = lgSnap2, lgExample = lgExample2, lgInPos = lgInPos2, lgOutPos = lgOutPos2, lgEval = lgEval2, lgExpr = lgExpr2, lgSym = lgSym2, lgPath = lgPath2, lgRender = lgRender2, lgStatus = lgStatus2, lgProps = lgProps2, lgRenderKeep = lgRenderKeep2, lgDel = lgDel2, lgAdd = lgAdd2, lgPt = lgPt2, lgConnect = lgConnect2, lgDown = lgDown2, lgPanStart = lgPanStart2, lgMove = lgMove2, lgUp = lgUp2, lgZoom = lgZoom2, lgFit = lgFit2, lgSetSim = lgSetSim2, lgSVGString = lgSVGString2, lgBox = lgBox2, lgPalette = lgPalette2, openLG = openLG2, closeLG = closeLG2, svgToPng = svgToPng2, showPng = showPng2, planSVGString = planSVGString2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
   const $ = (s) => document.querySelector(s);
   const TOUCH = matchMedia("(pointer:coarse)").matches;
   const svg = $("#cv"), view = $("#view"), gW = $("#wires"), gC = $("#comps"), gT = $("#tmp");
@@ -2976,6 +3023,16 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   M.addEventListener("pointerdown", (e) => {
     if (e.target === M) closeM2();
   });
+  $("#b-png").onclick = () => {
+    const o = planSVGString2();
+    if (!o) {
+      MB.innerHTML = '<h2>Schaltplan ist leer</h2><p class="hint">Füge zuerst Bauteile ein.</p><div class="row"><button id="m-x">Schließen</button></div>';
+      M.classList.add("open");
+      $("#m-x").onclick = closeM2;
+      return;
+    }
+    svgToPng2(o.svg, o.w, o.h, "Schaltplan");
+  };
   $("#b-exp").onclick = () => {
     MB.innerHTML = '<h2>Schaltplan exportieren</h2><label class="hint" style="display:block;margin-bottom:8px">Dateiname <input id="m-n" value="schaltplan" style="min-height:36px;font:15px Barlow;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)">.pneu.json</label><textarea id="m-t" readonly></textarea><div class="row"><span class="hint" id="m-s" style="margin-right:auto"></span>'.concat(window.top === window ? '<button id="m-d" class="pri">Als Datei speichern</button>' : "", '<button id="m-c">Text kopieren</button><button id="m-x">Schließen</button></div>');
     if ($("#m-d")) $("#m-d").onclick = () => {
@@ -3324,7 +3381,6 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     $("#lg-new").onclick = () => {
       if (LG.n.length && !confirm("Logikplan leeren?")) return;
       lgSnap2();
-      lgSetSim2(false);
       LG = { nid: 1, n: [], w: [] };
       lgSel = null;
       lgPend = null;
@@ -3332,13 +3388,15 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     };
     $("#lg-ex").onclick = () => {
       lgSnap2();
-      lgSetSim2(false);
       lgExample2();
       lgSel = null;
       lgPend = null;
       lgFit2();
     };
-    $("#lg-svgx").onclick = lgSVGExport2;
+    $("#lg-svgx").onclick = () => {
+      const o = lgSVGString2();
+      svgToPng2(o.svg, o.w, o.h, "Logikplan");
+    };
     $("#lg-undo").onclick = () => {
       if (lgSim || !lgUndo.length) return;
       LG = JSON.parse(lgUndo.pop());
@@ -3346,7 +3404,6 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       lgPend = null;
       lgRender2();
     };
-    $("#lg-sim").onclick = () => lgSetSim2(!lgSim);
     $("#lg-zin").onclick = () => lgZoom2(1.25);
     $("#lg-zout").onclick = () => lgZoom2(0.8);
     $("#lg-zfit").onclick = lgFit2;
@@ -3355,12 +3412,12 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       const inField = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
       if (e.key === "Escape") {
         e.stopPropagation();
+        if ($("#modal").classList.contains("open")) return closeM2();
         if (lgPend || lgSel) {
           lgPend = null;
           lgSel = null;
           lgRender2();
-        } else if (lgSim) lgSetSim2(false);
-        else closeLG2();
+        } else closeLG2();
       } else if ((e.key === "Delete" || e.key === "Backspace") && !inField) {
         e.preventDefault();
         e.stopPropagation();
