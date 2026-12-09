@@ -158,6 +158,7 @@ body.sim .port{display:none}
 .lgin{fill:transparent;stroke:none;cursor:move}.lgin.sel{stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}.lgin.on{fill:rgb(255 196 0/.4)}#lg.sim .lgin{cursor:pointer}
 .lgo{fill:var(--cv);stroke:var(--ink);stroke-width:1.6;cursor:move}.lgo.sel{stroke:var(--brand);stroke-width:2.6}.lgo.on{fill:#ffcf33}.lgeqs{font-size:15px}
 .lgst{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--cv);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:4px 0}
+.lgstep{display:flex;gap:6px;align-items:center}.lgstep button{min-width:44px;min-height:42px;font-size:20px;padding:0}.lgstep button:disabled{opacity:.4}#lg-side .lgstep input{width:70px;text-align:center;margin:0}
 .lgnis{display:flex;flex-wrap:wrap;gap:4px 14px}#lg-side .lgnis label.chk{display:flex;align-items:center;gap:6px;margin:4px 0;font-weight:500}#lg-side .lgnis input{display:inline-block;width:20px;min-height:20px;margin:0}.lgeq{font:15px/1.4 Barlow,sans-serif;margin:4px 0;word-break:break-word}
 .lgtt{border-collapse:collapse;font:14px Barlow,sans-serif}.lgtt td,.lgtt th{border:1px solid var(--line);padding:2px 9px;text-align:center}.lgtt th.o,.lgtt td.o1{background:rgb(11 99 196/.15)}.lgtt td.o1{font-weight:700}.lgtt tr.cur td{outline:2px solid var(--acc);outline-offset:-2px}
 @media(max-width:900px){#lg main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
@@ -1141,9 +1142,9 @@ function lgProps(){const el=$('#lg-side'),n=lgSel&&lgSel.n&&LG.n.find(x=>x.id===
  if(n&&!lgSim){h+=`<h2>${esc(LGT[n.t].n)}</h2>`;
   if(n.t==='in'||n.t==='out')h+=`<label>Bezeichnung<input type="text" id="lg-name" value="${esc(n.name||'')}" maxlength="8"></label>`;
   if(n.t==='in')h+=`<label>Art des Signalgebers<select id="lg-m"><option value="t"${n.m!=='r'?' selected':''}>Taster (tastend, nur solange gedrückt)</option><option value="r"${n.m==='r'?' selected':''}>Schalter (rastend, bleibt geschaltet)</option></select></label>`;
+  if(!LGT[n.t].k&&n.t!=='in'&&n.t!=='out')h+=`<label>Anzahl Eingänge (mindestens 2)</label><div class="lgstep"><button id="lg-km" aria-label="Einen Eingang weniger"${lgK(n)<=2?' disabled':''}>−</button><input type="number" id="lg-k" min="2" max="16" step="1" value="${lgK(n)}" inputmode="numeric"><button id="lg-kp" aria-label="Einen Eingang mehr"${lgK(n)>=16?' disabled':''}>+</button></div>`;
   if(n.t==='ton')h+=`<label>Verzögerungszeit PT (Sekunden)<input type="number" id="lg-pt" min="0.1" max="60" step="0.1" value="${n.pt||2}"></label><p class="hint">Der Ausgang Q wird 1, wenn IN die eingestellte Zeit lang 1 ist.</p>`;
   if(n.t!=='in'&&n.t!=='out'&&n.t!=='ton'&&n.t!=='not'){h+=`<label>Eingänge negieren (Kreis am Eingang)</label><div class="lgnis">${Array.from({length:lgK(n)},(_,i)=>`<label class="chk"><input type="checkbox" data-ni="${i}"${lgNi(n,i)?' checked':''}> ${LGT[n.t].pin?LGT[n.t].pin[i]:'Eingang '+(i+1)}</label>`).join('')}</div>`}
-  if(!LGT[n.t].k&&n.t!=='in'&&n.t!=='out')h+=`<label>Anzahl Eingänge<select id="lg-k">${[2,3,4].map(k=>`<option${lgK(n)===k?' selected':''}>${k}</option>`).join('')}</select></label>`;
   if(n.t==='rs')h+=`<p class="hint">S setzt Q auf 1, R1 setzt Q auf 0. Sind beide 1, gewinnt R1 („1“ markiert den dominanten Eingang).</p>`;
   if(n.t==='sr')h+=`<p class="hint">S1 setzt Q auf 1, R setzt Q auf 0. Sind beide 1, gewinnt S1 („1“ markiert den dominanten Eingang).</p>`;
   h+=`<div class="row"><button id="lg-del" class="danger">Löschen</button></div>`}
@@ -1165,7 +1166,8 @@ function lgProps(){const el=$('#lg-side'),n=lgSel&&lgSel.n&&LG.n.find(x=>x.id===
  const md=$('#lg-m');if(md)md.onchange=()=>{lgSnap();n.m=md.value;n.v=0;lgRender()};
  for(const c of document.querySelectorAll('#lg-side [data-ni]'))c.onchange=()=>{lgSnap();n.ni=n.ni||[];n.ni[+c.dataset.ni]=c.checked;lgRender()};
  const pt=$('#lg-pt');if(pt){pt.onfocus=()=>lgSnap();pt.onchange=()=>{n.pt=Math.min(60,Math.max(.1,+pt.value||2));lgRender()}}
- const k=$('#lg-k');if(k)k.onchange=()=>{lgSnap();n.k=+k.value;LG.w=LG.w.filter(w=>!(w.b===n.id&&w.i>=n.k));lgRender()};
+ const k=$('#lg-k'),setK=v=>{v=Math.min(16,Math.max(2,Math.round(+v)||2));if(v===lgK(n)){k.value=v;return}lgSnap();n.k=v;LG.w=LG.w.filter(w=>!(w.b===n.id&&w.i>=n.k));if(n.ni)n.ni=n.ni.slice(0,v);lgRender()};
+ if(k){k.onchange=()=>setK(k.value);$('#lg-km').onclick=()=>setK(lgK(n)-1);$('#lg-kp').onclick=()=>setK(lgK(n)+1)}
  const d=$('#lg-del');if(d)d.onclick=lgDel}
 /* beim Tippen im Namensfeld nur den Plan neu zeichnen, damit der Fokus im Feld bleibt */
 function lgRenderKeep(){const V=lgSim?lgEval():null;const f=document.activeElement;let h='';const cnt={};for(const w of LG.w)cnt[w.a]=(cnt[w.a]||0)+1;
