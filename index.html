@@ -205,6 +205,7 @@ body.sim .port{display:none}
  #lg-pal h3,.lgtab{display:none}#lg-pal .pi{flex:none;width:auto;grid-template-columns:52px auto;margin:0;max-width:170px}
  #lg-side{border-left:0;border-top:1px solid var(--line);max-height:34vh}}
 .pngv{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;text-align:center}.pngv img{max-width:100%;height:auto;display:block;margin:0 auto;-webkit-touch-callout:default}
+#wbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:8px;z-index:3;padding:6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgb(0 0 0/.18)}#wbar[hidden]{display:none}#wbar button{min-height:44px;padding:0 16px;font-size:16px;white-space:nowrap}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
 #modal.open{display:grid}
 .box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
@@ -276,6 +277,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
    <g id="view"><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#gridp)" style="stroke:none"/><g id="wires"></g><g id="comps"></g><g id="tmp"></g></g>
   </svg>
   <div class="fbar" role="toolbar" aria-label="Vollbild-Steuerung"><button id="f-sim" class="go">▶ Simulation</button><button id="f-multi" aria-pressed="false">Mehrfach</button><button id="f-exit" title="Vollbild beenden (Esc oder F)">✕ Vollbild beenden</button></div>
+  <div id="wbar" hidden><button id="w-undo" title="Letzten Stützpunkt entfernen">↶ Letzter Punkt</button><button id="w-cancel" class="danger">✕ Leitung abbrechen</button></div>
   <div class="zm"><button id="z-in" aria-label="Vergrößern">+</button><button id="z-out" aria-label="Verkleinern">−</button><button id="z-fit" aria-label="Einpassen">⤢</button></div>
   <div id="st"></div>
  </div>
@@ -827,7 +829,15 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       return g + "</g>";
     }).join("");
     drawTmp2();
+  }, wbarUpd2 = function() {
+    const b = $("#wbar");
+    if (!b) return;
+    const on = !!(wiring || linking);
+    b.hidden = !on;
+    $("#w-undo").hidden = !(wiring && wiring.pts.length);
+    $("#w-cancel").textContent = linking ? "✕ Verknüpfen abbrechen" : "✕ Leitung abbrechen";
   }, drawTmp2 = function() {
+    wbarUpd2();
     let h = "";
     if (wiring) {
       const c = byId(wiring.a.c);
@@ -871,6 +881,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     if (!v) releaseHolds2();
     status2();
   }, status2 = function() {
+    wbarUpd2();
     const hc = sim ? holdCount() : 0;
     $("#st").textContent = sim && SHORT ? "⚠ Kurzschluss: +24 V ist ohne Verbraucher direkt mit 0 V verbunden. Alle Verbraucher sind abgeschaltet." : hc ? "".concat(hc, " Ventil").concat(hc > 1 ? "e" : "", " vorgemerkt und betätigt. ").concat(multi ? "„Mehrfach“ ausschalten" : "Strg loslassen", ", um alle gleichzeitig loszulassen.") : linking ? "Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab." : sim ? "Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken." : wiring ? "Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Klick auf eine Leitung setzt dort ein T-Stück, Esc bricht ab." : "Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Leitung antippen → „Hier abzweigen“ für ein T-Stück · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt";
   }, props2 = function() {
@@ -2358,7 +2369,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     }
     requestAnimationFrame(frame2);
   };
-  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, sndBefore = sndBefore2, sndAfter = sndAfter2, lgLoad = lgLoad2, lgSave = lgSave2, lgSnap = lgSnap2, lgExample = lgExample2, lgInPos = lgInPos2, lgOutPos = lgOutPos2, lgEval = lgEval2, lgExpr = lgExpr2, lgSym = lgSym2, lgPath = lgPath2, lgRender = lgRender2, lgStatus = lgStatus2, lgProps = lgProps2, lgRenderKeep = lgRenderKeep2, lgDel = lgDel2, lgAdd = lgAdd2, lgPt = lgPt2, lgConnect = lgConnect2, lgDown = lgDown2, lgPanStart = lgPanStart2, lgMove = lgMove2, lgUp = lgUp2, lgZoom = lgZoom2, lgFit = lgFit2, lgSetSim = lgSetSim2, lgSVGString = lgSVGString2, lgBox = lgBox2, lgPalette = lgPalette2, openLG = openLG2, closeLG = closeLG2, svgToPng = svgToPng2, showPng = showPng2, planSVGString = planSVGString2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
+  var AR = AR2, ACT = ACT2, mk32 = mk322, mk52 = mk522, cylBody = cylBody2, CT = CT2, nextLabel = nextLabel2, nextY = nextY2, newComp = newComp2, load = load2, appSave = appSave2, commit = commit2, applyStart = applyStart2, rot = rot2, portW = portW2, route = route2, world = world2, UF = UF2, solve = solve2, esolve = esolve2, splitWire = splitWire2, hitR = hitR2, moveCyl = moveCyl2, render = render2, wbarUpd = wbarUpd2, drawTmp = drawTmp2, linkLines = linkLines2, releaseHolds = releaseHolds2, setMulti = setMulti2, status = status2, props = props2, startSel = startSel2, startOverview = startOverview2, atTxt = atTxt2, rotSel = rotSel2, delSel = delSel2, zoomAt = zoomAt2, fit = fit2, buildPal = buildPal2, setCat = setCat2, setFull = setFull2, doUndo = doUndo2, loadEx = loadEx2, setSim = setSim2, closeM = closeM2, tplData = tplData2, insertTpl = insertTpl2, checkPlan = checkPlan2, stateText = stateText2, say = say2, chips = chips2, focusComp = focusComp2, bestMatch = bestMatch2, answer = answer2, openAI = openAI2, ttOutCand = ttOutCand2, ttDefaults = ttDefaults2, sndBefore = sndBefore2, sndAfter = sndAfter2, lgLoad = lgLoad2, lgSave = lgSave2, lgSnap = lgSnap2, lgExample = lgExample2, lgInPos = lgInPos2, lgOutPos = lgOutPos2, lgEval = lgEval2, lgExpr = lgExpr2, lgSym = lgSym2, lgPath = lgPath2, lgRender = lgRender2, lgStatus = lgStatus2, lgProps = lgProps2, lgRenderKeep = lgRenderKeep2, lgDel = lgDel2, lgAdd = lgAdd2, lgPt = lgPt2, lgConnect = lgConnect2, lgDown = lgDown2, lgPanStart = lgPanStart2, lgMove = lgMove2, lgUp = lgUp2, lgZoom = lgZoom2, lgFit = lgFit2, lgSetSim = lgSetSim2, lgSVGString = lgSVGString2, lgBox = lgBox2, lgPalette = lgPalette2, openLG = openLG2, closeLG = closeLG2, svgToPng = svgToPng2, showPng = showPng2, planSVGString = planSVGString2, simStep = simStep2, ttRead = ttRead2, ttRow = ttRow2, qm = qm2, ttExpr = ttExpr2, ttFunc = ttFunc2, openTT = openTT2, runTT = runTT2, showTT = showTT2, frame = frame2;
   const $ = (s) => document.querySelector(s);
   const TOUCH = matchMedia("(pointer:coarse)").matches;
   const svg = $("#cv"), view = $("#view"), gW = $("#wires"), gC = $("#comps"), gT = $("#tmp");
@@ -2701,7 +2712,10 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       if (!wiring) {
         wiring = { a: ref, pts: [], m };
         status2();
-      } else if (!(ref.c === wiring.a.c && ref.p === wiring.a.p)) {
+      } else if (ref.c === wiring.a.c && ref.p === wiring.a.p) {
+        wiring = null;
+        status2();
+      } else {
         if (!!DEFS[byId(ref.c).k].el !== !!DEFS[byId(wiring.a.c).k].el) {
           wiring = null;
           drawTmp2();
@@ -3024,6 +3038,21 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
   M.addEventListener("pointerdown", (e) => {
     if (e.target === M) closeM2();
   });
+  $("#w-cancel").onclick = (e) => {
+    e.stopPropagation();
+    wiring = null;
+    linking = null;
+    drawTmp2();
+    status2();
+  };
+  $("#w-undo").onclick = (e) => {
+    e.stopPropagation();
+    if (wiring && wiring.pts.length) {
+      wiring.pts.pop();
+      drawTmp2();
+    }
+  };
+  for (const id of ["#w-cancel", "#w-undo"]) $(id).addEventListener("pointerdown", (e) => e.stopPropagation());
   $("#b-png").onclick = () => {
     const o = planSVGString2();
     if (!o) {

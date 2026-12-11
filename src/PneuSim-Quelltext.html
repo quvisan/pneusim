@@ -166,6 +166,7 @@ body.sim .port{display:none}
  #lg-pal h3,.lgtab{display:none}#lg-pal .pi{flex:none;width:auto;grid-template-columns:52px auto;margin:0;max-width:170px}
  #lg-side{border-left:0;border-top:1px solid var(--line);max-height:34vh}}
 .pngv{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;text-align:center}.pngv img{max-width:100%;height:auto;display:block;margin:0 auto;-webkit-touch-callout:default}
+#wbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:8px;z-index:3;padding:6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgb(0 0 0/.18)}#wbar[hidden]{display:none}#wbar button{min-height:44px;padding:0 16px;font-size:16px;white-space:nowrap}
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
 #modal.open{display:grid}
 .box{background:var(--panel);border-radius:10px;padding:18px 20px;width:min(580px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
@@ -237,6 +238,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
    <g id="view"><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#gridp)" style="stroke:none"/><g id="wires"></g><g id="comps"></g><g id="tmp"></g></g>
   </svg>
   <div class="fbar" role="toolbar" aria-label="Vollbild-Steuerung"><button id="f-sim" class="go">▶ Simulation</button><button id="f-multi" aria-pressed="false">Mehrfach</button><button id="f-exit" title="Vollbild beenden (Esc oder F)">✕ Vollbild beenden</button></div>
+  <div id="wbar" hidden><button id="w-undo" title="Letzten Stützpunkt entfernen">↶ Letzter Punkt</button><button id="w-cancel" class="danger">✕ Leitung abbrechen</button></div>
   <div class="zm"><button id="z-in" aria-label="Vergrößern">+</button><button id="z-out" aria-label="Verkleinern">−</button><button id="z-fit" aria-label="Einpassen">⤢</button></div>
   <div id="st"></div>
  </div>
@@ -562,7 +564,8 @@ function render(){
   for(const n in d.ports){const[x,y]=d.ports[n];g+=(TOUCH?`<circle class="pthit" data-pc="${c.id}" data-p="${esc(n)}" cx="${x}" cy="${y}" r="${isTee(c)?6:Math.max(10,14/T.k)}"/>`:'')+`<circle class="port${d.el?' ep':''}${cnt[c.id+':'+n]?' on':''}" data-pc="${c.id}" data-p="${esc(n)}" cx="${x}" cy="${y}" r="${TOUCH?5:4}"/>`}
   return g+'</g>'}).join('');
  drawTmp()}
-function drawTmp(){let h='';
+function wbarUpd(){const b=$('#wbar');if(!b)return;const on=!!(wiring||linking);b.hidden=!on;$('#w-undo').hidden=!(wiring&&wiring.pts.length);$('#w-cancel').textContent=linking?'✕ Verknüpfen abbrechen':'✕ Leitung abbrechen'}
+function drawTmp(){wbarUpd();let h='';
  if(wiring){const c=byId(wiring.a.c);if(c){const pa=portW(c,wiring.a.p),m=wiring.m||pa;h+=`<polyline class="pre" points="${ptsStr(route(pa,{x:m.x,y:m.y,dx:0,dy:0},wiring.pts))}"/>`}}
  h+=linkLines();
  if(ghost)h+=`<g class="ghost" transform="translate(${ghost.x},${ghost.y})">${DEFS[ghost.k].draw(pv(ghost.k),()=>false)}</g>`;
@@ -578,7 +581,7 @@ let multi=false;
 const holdCount=()=>comps.filter(c=>c.hold).length;
 function releaseHolds(){let n=0;for(const c of comps)if(c.hold){c.hold=false;n++}if(n)status()}
 function setMulti(v){multi=v;for(const b of [$('#b-multi'),$('#f-multi')]){b.setAttribute('aria-pressed',v);b.textContent=v?'Mehrfach: an':'Mehrfach'}if(!v)releaseHolds();status()}
-function status(){const hc=sim?holdCount():0;$('#st').textContent=sim&&SHORT?'⚠ Kurzschluss: +24 V ist ohne Verbraucher direkt mit 0 V verbunden. Alle Verbraucher sind abgeschaltet.':hc?`${hc} Ventil${hc>1?'e':''} vorgemerkt und betätigt. ${multi?'„Mehrfach“ ausschalten':'Strg loslassen'}, um alle gleichzeitig loszulassen.`:linking?'Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab.':sim?'Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken.'
+function status(){wbarUpd();const hc=sim?holdCount():0;$('#st').textContent=sim&&SHORT?'⚠ Kurzschluss: +24 V ist ohne Verbraucher direkt mit 0 V verbunden. Alle Verbraucher sind abgeschaltet.':hc?`${hc} Ventil${hc>1?'e':''} vorgemerkt und betätigt. ${multi?'„Mehrfach“ ausschalten':'Strg loslassen'}, um alle gleichzeitig loszulassen.`:linking?'Verknüpfen: Klicke auf den Zylinder – auf die Kolbenstange für eine Zwischenposition, auf den Zylinderkörper hinten/vorne für die Endlagen. Esc bricht ab.':sim?'Simulation läuft: Taster anklicken und gedrückt halten. Strg+Klick betätigt mehrere Taster oder Rollentaster gleichzeitig, solange Strg gedrückt bleibt. Rollenhebel reagieren auf die Zylindermarken.'
  :wiring?'Leitung zeichnen: Klick auf freie Fläche setzt einen Stützpunkt, Klick auf einen Anschluss schließt ab, Klick auf eine Leitung setzt dort ein T-Stück, Esc bricht ab.'
  :'Bauteil aus der Bibliothek ziehen · Anschluss (blauer Kreis) anklicken, um eine Leitung zu ziehen · Leitung antippen → „Hier abzweigen“ für ein T-Stück · Mausrad oder zwei Finger zoomen · leere Fläche ziehen verschiebt'}
 /* ---------- Eigenschaften ---------- */
@@ -692,7 +695,8 @@ svg.addEventListener('pointerdown',e=>{if(e.button>0)return;
  if(pe&&!wiring&&isTee(byId(+pe.dataset.pc))){const c=byId(+pe.dataset.pc);sel={t:'c',id:c.id};drag={type:'move',c,dx:m.x-c.x,dy:m.y-c.y,moved:false,before:ser()};render();props();return}
  if(pe){const ref={c:+pe.dataset.pc,p:pe.dataset.p};
   if(!wiring){wiring={a:ref,pts:[],m};status()}
-  else if(!(ref.c===wiring.a.c&&ref.p===wiring.a.p)){
+  else if(ref.c===wiring.a.c&&ref.p===wiring.a.p){wiring=null;status()}
+  else{
    if(!!DEFS[byId(ref.c).k].el!==!!DEFS[byId(wiring.a.c).k].el){wiring=null;drawTmp();$('#st').textContent='Elektrische und pneumatische Anschlüsse lassen sich nicht miteinander verbinden. Die Kopplung läuft über die Bezeichnung (z. B. Magnetspule Y1 ↔ Ventil mit Y1).';return}
    snap();wires.push({id:nid++,a:wiring.a,b:ref,pts:wiring.pts});wiring=null;status();commit()}
   drawTmp();return}
@@ -803,6 +807,9 @@ function setSim(on){sim=on;if(!on&&multi){multi=false;for(const b of [$('#b-mult
 const M=$('#modal'),MB=$('#mbox');
 function closeM(){M.classList.remove('open');MB.classList.remove('wide')}
 M.addEventListener('pointerdown',e=>{if(e.target===M)closeM()});
+$('#w-cancel').onclick=e=>{e.stopPropagation();wiring=null;linking=null;drawTmp();status()};
+$('#w-undo').onclick=e=>{e.stopPropagation();if(wiring&&wiring.pts.length){wiring.pts.pop();drawTmp()}};
+for(const id of ['#w-cancel','#w-undo'])$(id).addEventListener('pointerdown',e=>e.stopPropagation());
 $('#b-png').onclick=()=>{const o=planSVGString();if(!o){MB.innerHTML=`<h2>Schaltplan ist leer</h2><p class="hint">Füge zuerst Bauteile ein.</p><div class="row"><button id="m-x">Schließen</button></div>`;M.classList.add('open');$('#m-x').onclick=closeM;return}svgToPng(o.svg,o.w,o.h,'Schaltplan')};
 $('#b-exp').onclick=()=>{MB.innerHTML=`<h2>Schaltplan exportieren</h2><label class="hint" style="display:block;margin-bottom:8px">Dateiname <input id="m-n" value="schaltplan" style="min-height:36px;font:15px Barlow;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--cv);color:var(--ink)">.pneu.json</label><textarea id="m-t" readonly></textarea><div class="row"><span class="hint" id="m-s" style="margin-right:auto"></span>${window.top===window?'<button id="m-d" class="pri">Als Datei speichern</button>':''}<button id="m-c">Text kopieren</button><button id="m-x">Schließen</button></div>`;
  if($('#m-d'))$('#m-d').onclick=()=>{try{const n=($('#m-n').value.trim()||'schaltplan').replace(/[\\/:*?"<>|]/g,'_')+'.pneu.json',u=URL.createObjectURL(new Blob([$('#m-t').value],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#m-s').textContent='Gespeichert als '+n+' (Download-Ordner).'}catch(_){$('#m-s').textContent='Speichern nicht möglich – bitte „Text kopieren“ nutzen.'}};
