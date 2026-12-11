@@ -339,7 +339,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       }
     };
   }, cylBody2 = function(c, single) {
-    const px = 6 + (c.pos || 0) * 140;
+    const px = CX0 + (c.pos || 0) * CS;
     let s = R(0, -20, 160, 40) + R(px + 8, -4, 170, 8, "rod") + R(px, -17, 8, 34, "fill") + L(160, -20, 160, 20) + L(20, 20, 20, 40) + TX(0, -26, c.label);
     if (single) {
       const x0 = px + 8, st = (156 - x0) / 8;
@@ -347,12 +347,12 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       for (let k = 0; k < 8; k++) d += " L".concat((x0 + st * (k + 0.5)).toFixed(1), ",").concat(k % 2 ? 12 : -12);
       s += P(d + " L156,0") + L(150, -20, 150, -26);
     } else s += L(140, 20, 140, 40);
-    const re = 184 + (c.pos || 0) * 140;
+    const re = CX0 + 178 + (c.pos || 0) * CS;
     s += R(re - 9, -8, 7, 4, "fill");
     if (c.id != null) {
       const xs = [];
       for (const r of comps.filter((r2) => DEFS[r2.k].act === "r" && r2.link === c.id).sort((a, b) => a.at - b.at)) {
-        const x = 184 + r.at * 1.4, n = xs.filter((v) => x - v < 24).length + 1;
+        const x = CX0 + 178 + r.at * CS / 100, n = xs.filter((v) => x - v < 24).length + 1;
         xs.push(x);
         s += '<g class="smk'.concat(r.on ? " act" : "", '">').concat(L(x, -6, x, -14) + C(x, -18, 4) + TX(x, -16 - 10 * n, r.label || "?", "mk"), "</g>");
       }
@@ -2401,6 +2401,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
       if (c.on) o.l.push(["1", "2"]);
     }
   };
+  const CX0 = 24, CS = 106;
   let YS = {}, ER = {}, SHORT = false, PS = {};
   const EP = { "1": [0, -30, "u"], "2": [0, 30, "d"] };
   const eL = (c, x) => TX(x || 12, 4, c.label);
@@ -2438,7 +2439,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     cyl1: { n: "Einfachwirkender Zylinder", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"] }, draw: (c) => cylBody2(c, true), net() {
     } },
     cyl2d: { n: "Doppeltwirkender Zylinder mit Endlagendämpfung", bb: [-4, -40, 192, 84], ports: { A: [20, 40, "d"], B: [140, 40, "d"] }, draw: (c) => {
-      const px = 6 + (c.pos || 0) * 140;
+      const px = CX0 + (c.pos || 0) * CS;
       return cylBody2(c, false) + R(px - 7, -6, 7, 12) + R(px + 8, -6, 7, 12) + AR2(2, 32, 16, 8) + AR2(144, 32, 158, 8);
     }, net() {
     } },
@@ -2596,7 +2597,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
     return { x: r.x + x, y: r.y + y };
   };
   const markW = (y, at2) => {
-    const [x, v] = rot2(184 + at2 * 1.4, -18, y.r);
+    const [x, v] = rot2(CX0 + 178 + at2 * CS / 100, -18, y.r);
     return { x: y.x + x, y: y.y + v };
   };
   let multi = false;
@@ -2673,7 +2674,7 @@ Diese Ansicht führt keine Programme (JavaScript) aus. Das passiert z.&nbsp;B. i
         const [lx] = rot2(m.x - y.x, m.y - y.y, (360 - y.r) % 360);
         snap();
         r.link = y.id;
-        r.at = lx >= 170 ? Math.min(100, Math.max(0, Math.round((lx - 184) / 1.4 / 5) * 5)) : lx < 80 ? 0 : 100;
+        r.at = lx >= CX0 + 164 ? Math.min(100, Math.max(0, Math.round((lx - CX0 - 178) / (CS / 100) / 5) * 5)) : lx < 80 ? 0 : 100;
         sel = { t: "c", id: r.id };
         commit2();
       } else {
